@@ -133,6 +133,36 @@ export type Projekt = {
 
 const VSETKY_PROJEKTY: Projekt[] = [
   {
+    slug: "4from-media",
+    nazov: "4FROM MEDIA",
+    /* Čierna, nie firemná oranžová: 4from robia svetelnú reklamu a tá
+       je vidieť na tmavom. Navyše #FFAE00 už majú ROZSVIEŤTO aj
+       VYTLAČTO 3D a tri rovnaké panely v koláži splývajú. */
+    farba: "#0A0A0A",
+    href: "https://www.4from.media",
+    klikNa: "https://www.4from.media",
+    logo: "/realizacie/4from-media-logo.svg",
+    popis: "2026 — Web a video",
+    tagline: "Výroba svetelnej reklamy — web s realizáciami, cenníkovou kalkulačkou aj dopytovým formulárom.",
+    text: [],                       // TODO: odstavce na stránku projektu
+    sluzby: [],                     // TODO: čo sme pre klienta spravili
+    ukazky: [],                     // TODO: obrázky do galérie
+    karty: [
+      /* Logo levituje napravo vedľa čierneho panela, na svetlom pozadí —
+         preto čierna verzia. Panel zaberá x 356 – 663 z plochy 1000 × 640,
+         takže logo začína až za jeho pravým okrajom. */
+      { typ: "logo", x: 688, y: 198, w: 232, h: 82, z: 160, rot: -2, src: "/realizacie/4from-media-logo.svg", alt: "Logo 4FROM MEDIA" },
+      /* Video je naše — robili sme ho ku klientovej realizácii. Je na
+         výšku 9 : 16, tak je aj kartička v tomto pomere, nech sa nič
+         neoreže. Originál mal 22 MB a 1080 × 1920; na kartičku širokú
+         200 px to je zbytočné, preto je prepočítané na 540 px bez zvuku
+         (v koláži je video aj tak stlmené). */
+      { typ: "video", x: 330, y: 214, w: 214, h: 380, z: 150, rot: -3, src: "/realizacie/4from-1.mp4", poster: "/realizacie/4from-1.webp", alt: "4FROM MEDIA — svetelné logo Mestskej polície" },
+      { typ: "stitok", x: 520, y: 150, z: 150, rot: -2, text: { sk: "Nový web", cs: "Nový web", en: "New website", hu: "Új weboldal", de: "Neue Website" } },
+      { typ: "stitok", x: 514, y: 470, z: 150, rot: 3, text: { sk: "Web aj videá", cs: "Web i videa", en: "Website and video", hu: "Weboldal és videó", de: "Website und Video" } },
+    ],
+  },
+  {
     slug: "clever",
     nazov: "CLEVER",
     farba: "#E4191F",
@@ -172,36 +202,6 @@ const VSETKY_PROJEKTY: Projekt[] = [
       { typ: "obrazok", x: 410, y: 470, w: 215, h: 150, z: 100, rot: 2, src: "/realizacie/clever-3.png", alt: "CLEVER — sekcia Postráži pred podvodom" },
       { typ: "stitok", x: 430, y: 118, z: 150, rot: -2, text: { sk: "Nový web", cs: "Nový web", en: "New website", hu: "Új weboldal", de: "Neue Website" } },
       { typ: "stitok", x: 455, y: 385, z: 150, rot: 3, text: { sk: "Identita značky", cs: "Identita značky", en: "Brand identity", hu: "Arculat", de: "Markenidentität" } },
-    ],
-  },
-  {
-    slug: "4from-media",
-    nazov: "4FROM MEDIA",
-    /* Čierna, nie firemná oranžová: 4from robia svetelnú reklamu a tá
-       je vidieť na tmavom. Navyše #FFAE00 už majú ROZSVIEŤTO aj
-       VYTLAČTO 3D a tri rovnaké panely v koláži splývajú. */
-    farba: "#0A0A0A",
-    href: "https://www.4from.media",
-    klikNa: "https://www.4from.media",
-    logo: "/realizacie/4from-media-logo.svg",
-    popis: "2026 — Web a video",
-    tagline: "Výroba svetelnej reklamy — web s realizáciami, cenníkovou kalkulačkou aj dopytovým formulárom.",
-    text: [],                       // TODO: odstavce na stránku projektu
-    sluzby: [],                     // TODO: čo sme pre klienta spravili
-    ukazky: [],                     // TODO: obrázky do galérie
-    karty: [
-      /* Logo hore na paneli, v bielej verzii — čierne by na čiernom
-         zaniklo. Pozor pri posúvaní: panel zaberá len x 356 – 663,
-         nie celú pravú polovicu. Čokoľvek biele mimo neho zmizne. */
-      { typ: "logo", x: 386, y: 104, w: 224, h: 79, z: 160, rot: -2, src: "/realizacie/4from-media-logo-biele.svg", alt: "Logo 4FROM MEDIA" },
-      /* Video je naše — robili sme ho ku klientovej realizácii. Je na
-         výšku 9 : 16, tak je aj kartička v tomto pomere, nech sa nič
-         neoreže. Originál mal 22 MB a 1080 × 1920; na kartičku širokú
-         200 px to je zbytočné, preto je prepočítané na 540 px bez zvuku
-         (v koláži je video aj tak stlmené). */
-      { typ: "video", x: 330, y: 214, w: 214, h: 380, z: 150, rot: -3, src: "/realizacie/4from-1.mp4", poster: "/realizacie/4from-1.webp", alt: "4FROM MEDIA — svetelné logo Mestskej polície" },
-      { typ: "stitok", x: 540, y: 256, z: 150, rot: -2, text: { sk: "Nový web", cs: "Nový web", en: "New website", hu: "Új weboldal", de: "Neue Website" } },
-      { typ: "stitok", x: 540, y: 330, z: 150, rot: 3, text: { sk: "Web aj videá", cs: "Web i videa", en: "Website and video", hu: "Weboldal és videó", de: "Website und Video" } },
     ],
   },
   {
