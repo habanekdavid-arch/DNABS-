@@ -2,14 +2,17 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import type { Cennik } from "@/lib/stavitel/platby";
 import type { Stav } from "@/lib/stavitel/typy";
 import { normalizuj } from "@/lib/stavitel/normalizuj";
 import { nastav } from "@/lib/stavitel/cesta";
+import { noveId, SCHEMA } from "@/lib/stavitel/schema";
 import { skontroluj } from "@/lib/stavitel/kontrola";
 import { vsetkyPismaUrl } from "@/lib/stavitel/vykresli";
 import { nacitajRozrobene, stiahni, ulozRozrobene, zmensi, type Rozrobene } from "@/lib/stavitel/lokalne";
 import Nahlad, { type SpravaNahladu, type Zariadenie } from "./Nahlad";
 import { PanelFirma, PanelKontrola, PanelSekcia, PanelSekcie, PanelStyl, PanelWeb, type Uprav } from "./Panely";
+import Kroky from "./Kroky";
 import Sprievodca from "./Sprievodca";
 import { DialogObjednavka, DialogStiahnut, DialogZdielat } from "./Dialogy";
 import { Tl } from "./Prvky";
@@ -19,13 +22,15 @@ const KARTY = [["sekcie", "Sekcie"], ["styl", "Štýl"], ["firma", "Firma"], ["w
 type Karta = (typeof KARTY)[number][0];
 type Historia = { minule: Stav[]; teraz: Stav; dalsie: Stav[]; kluc: string; cas: number };
 
-export default function Stavitel({ lokalne }: { lokalne: boolean }) {
+export default function Stavitel({ lokalne, cennik }: { lokalne: boolean; cennik: Cennik | null }) {
   const [h, setH] = useState<Historia | null>(null);
   const [rozrobene, setRozrobene] = useState<Rozrobene | null>(null);
   const [odkaz, setOdkaz] = useState<Rozrobene["odkaz"]>(null);
   const [karta, setKarta] = useState<Karta>("sekcie");
   const [vybrana, setVybrana] = useState("");
   const [posun, setPosun] = useState(0);
+  const [pridatZa, setPridatZa] = useState("");
+  const [klikol, setKlikol] = useState(false);
   const [zariadenie, setZariadenie] = useState<Zariadenie>("pocitac");
   const [dialog, setDialog] = useState<"" | "zdielat" | "stiahnut" | "objednat">("");
   const [oznam, setOznam] = useState("");
@@ -75,6 +80,13 @@ export default function Stavitel({ lokalne }: { lokalne: boolean }) {
   const spat = useCallback(() => setH((p) => (p?.minule.length ? { minule: p.minule.slice(0, -1), teraz: p.minule[p.minule.length - 1], dalsie: [p.teraz, ...p.dalsie], kluc: "", cas: 0 } : p)), []);
   const znova = useCallback(() => setH((p) => (p?.dalsie.length ? { minule: [...p.minule, p.teraz], teraz: p.dalsie[0], dalsie: p.dalsie.slice(1), kluc: "", cas: 0 } : p)), []);
 
+  /* Fotka pustená mimo web by inak otvorila namiesto editora obrázok. */
+  useEffect(() => {
+    const f = (e: DragEvent) => { if (e.dataTransfer?.types.includes("Files")) e.preventDefault(); };
+    window.addEventListener("dragover", f); window.addEventListener("drop", f);
+    return () => { window.removeEventListener("dragover", f); window.removeEventListener("drop", f); };
+  }, []);
+
   const jeStav = Boolean(stav);
   useEffect(() => {
     if (!jeStav) return;
@@ -92,7 +104,45 @@ export default function Stavitel({ lokalne }: { lokalne: boolean }) {
   useEffect(() => { if (!oznam) return; const t = setTimeout(() => setOznam(""), 6000); return () => clearTimeout(t); }, [oznam]);
 
   const vyber = (id: string, posunut = true) => { setKarta("sekcie"); setVybrana(id); if (posunut) setPosun((n) => n + 1); };
+  /** Jedna fotka ide na dané miesto. Viac fotiek naraz zaplní galériu. */
+  const vlozFotky = async (subory: File[], cesta: string) => {
+    setOznam(subory.length > 1 ? "Upravujem fotky…" : "Upravujem fotku…");
+    const c = cesta.split(".");
+    const viac = c[1] === "zoznamy";
+    const vysledky = await Promise.allSettled((viac ? subory.slice(0, 24) : subory.slice(0, 1)).map((f) => zmensi(f)));
+    const hotove = vysledky.flatMap((v) => (v.status === "fulfilled" ? [v.value] : []));
+    if (hotove.length) uprav((x) => {
+      if (!viac || hotove.length === 1) return nastav(x, cesta, hotove[0]);
+      return { ...x, sekcie: x.sekcie.map((q) => {
+        if (q.id !== c[0]) return q;
+        const sch = SCHEMA[q.typ].zoznamy.find((z) => z.k === c[2]);
+        if (!sch) return q;
+        const p = [...q.zoznamy[c[2]]];
+        hotove.forEach((u, i) => { const k = Number(c[3]) + i; if (k < sch.max) p[k] = { ...(p[k] ?? sch.nova), [c[4]]: u }; });
+        return { ...q, zoznamy: { ...q.zoznamy, [c[2]]: p } };
+      }) };
+    });
+    const zle = vysledky.find((v) => v.status === "rejected");
+    setOznam(zle && zle.status === "rejected" ? (zle.reason as Error).message : "");
+  };
+  const sSekciou = (id: string, akcia: string) => {
+    if (akcia === "pridat") { setKarta("sekcie"); setVybrana(""); setPridatZa(id); return; }
+    uprav((x) => {
+      const z = [...x.sekcie], i = z.findIndex((q) => q.id === id);
+      if (i < 0) return x;
+      if (akcia === "skryt") z[i] = { ...z[i], skryta: !z[i].skryta };
+      else if (akcia === "kopia") { if (z.length >= 30) return x; z.splice(i + 1, 0, { ...structuredClone(z[i]), id: noveId() }); }
+      else { const k = akcia === "hore" ? i - 1 : i + 1; if (k < 0 || k >= z.length) return x; [z[i], z[k]] = [z[k], z[i]]; }
+      return { ...x, sekcie: z };
+    });
+    if (akcia === "hore" || akcia === "dole") vyber(id);
+  };
   const zNahladu = (m: SpravaNahladu) => {
+    setKlikol(true);
+    if (m.typ === "sekcia" && m.id && m.akcia) sSekciou(m.id, m.akcia);
+    if (m.typ === "karta") { setKarta("styl"); setVybrana(""); }
+    if (m.typ === "subory" && m.cesta && Array.isArray(m.subory)) void vlozFotky(m.subory.filter((f) => f instanceof File), m.cesta);
+    if (m.typ === "bezfotky") setOznam("Táto časť nemá miesto na fotku. Pusti ju na obrázok.");
     if (m.typ === "vyber" && m.id) { setPosun(0); vyber(m.id, false); }
     if (m.typ === "text" && m.cesta) { pise.current = true; uprav((x) => nastav(x, m.cesta!, String(m.hodnota ?? "").slice(0, 4000)), m.cesta); }
     if (m.typ === "dopisane") { pise.current = false; setH((p) => (p ? { ...p, teraz: { ...p.teraz } } : p)); }
@@ -136,7 +186,10 @@ export default function Stavitel({ lokalne }: { lokalne: boolean }) {
       </nav>
 
       <div className={s.panel} ref={panel}>
-        {karta === "sekcie" && (stav.sekcie.some((x) => x.id === vybrana) ? <PanelSekcia key={vybrana} stav={stav} uprav={uprav} id={vybrana} spat={() => setVybrana("")} /> : <PanelSekcie stav={stav} uprav={uprav} vyber={vyber} />)}
+        {karta === "sekcie" && (stav.sekcie.some((x) => x.id === vybrana) ? <PanelSekcia key={vybrana} stav={stav} uprav={uprav} id={vybrana} spat={() => setVybrana("")} /> : <>
+          <Kroky stav={stav} nalezy={nalezy} chod={(k, id) => { if (id) vyber(id); else setKarta(k); }} foto={(cesta) => { cakaFoto.current = cesta; vstupFoto.current?.click(); }} objednaj={() => setDialog("objednat")} />
+          <PanelSekcie key={pridatZa} stav={stav} uprav={uprav} vyber={(id) => { setPridatZa(""); vyber(id); }} za={pridatZa} />
+        </>)}
         {karta === "styl" && <PanelStyl stav={stav} uprav={uprav} />}
         {karta === "firma" && <PanelFirma stav={stav} uprav={uprav} />}
         {karta === "web" && <PanelWeb stav={stav} uprav={uprav} naSubor={zoSuboru} naNovy={() => { setRozrobene({ stav, odkaz }); setH(null); }}
@@ -145,14 +198,15 @@ export default function Stavitel({ lokalne }: { lokalne: boolean }) {
       </div>
 
       <Nahlad stav={stav} vybrana={vybrana} posun={posun} zariadenie={zariadenie} naSpravu={zNahladu} pozastav={pozastav} />
+      {!klikol && <p className={s.napoveda}>Klikni na hocičo na webe a zmeň to</p>}
 
-      <input ref={vstupFoto} type="file" accept="image/*" hidden onChange={(e) => {
-        const f = e.target.files?.[0], c = cakaFoto.current; e.target.value = "";
-        if (f) zmensi(f).then((u) => uprav((x) => nastav(x, c, u))).catch((x: Error) => setOznam(x.message));
+      <input ref={vstupFoto} type="file" accept="image/*" multiple hidden onChange={(e) => {
+        const f = [...(e.target.files ?? [])], c = cakaFoto.current; e.target.value = "";
+        if (f.length) void vlozFotky(f, c);
       }} />
       {dialog === "zdielat" && <DialogZdielat stav={stav} odkaz={odkaz} naOdkaz={setOdkaz} zavri={() => setDialog("")} />}
       {dialog === "stiahnut" && <DialogStiahnut stav={stav} chyb={chyb} lokalne={lokalne} zavri={() => setDialog("")} naKontrolu={() => { setDialog(""); setKarta("kontrola"); }} />}
-      {dialog === "objednat" && <DialogObjednavka stav={stav} odkaz={odkaz} naOdkaz={setOdkaz} zavri={() => setDialog("")} />}
+      {dialog === "objednat" && <DialogObjednavka cennik={cennik} chyb={chyb} naKontrolu={() => { setDialog(""); setKarta("kontrola"); }} stav={stav} odkaz={odkaz} naOdkaz={setOdkaz} zavri={() => setDialog("")} />}
       {hlaska}
     </div>
   );

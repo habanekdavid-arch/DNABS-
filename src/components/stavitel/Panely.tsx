@@ -8,7 +8,7 @@ import { SCHEMA, noveId, type Zoznam } from "@/lib/stavitel/schema";
 import { kontrast } from "@/lib/stavitel/farby";
 import { PALETY, PISMA, TEMY, TEMY_KONCEPTOV } from "@/lib/stavitel/temy";
 import type { Nalez } from "@/lib/stavitel/kontrola";
-import { Farba, Obrazok, PoleFormulara, Posuvnik, Riadok, Tl, Volby } from "./Prvky";
+import { Farba, Obrazok, PoleFormulara, Posuvnik, Riadok, Tl, Volby, VyberPisma } from "./Prvky";
 import { VzorTemy } from "./Sprievodca";
 import s from "./Stavitel.module.css";
 
@@ -18,17 +18,18 @@ type P = { stav: Stav; uprav: Uprav };
 
 const presun = <T,>(z: T[], od: number, kam: number): T[] => { if (kam < 0 || kam >= z.length) return z; const n = [...z]; n.splice(kam, 0, n.splice(od, 1)[0]); return n; };
 
-export function PanelSekcie({ stav, uprav, vyber }: P & { vyber: (id: string) => void }) {
-  const [pridat, setPridat] = useState(false);
+export function PanelSekcie({ stav, uprav, vyber, za = "" }: P & { vyber: (id: string) => void; za?: string }) {
+  const [pridat, setPridat] = useState(Boolean(za));
   const [tah, setTah] = useState<number | null>(null);
   const sekcie = (f: (z: Sekcia[]) => Sekcia[]) => uprav((x) => ({ ...x, sekcie: f(x.sekcie) }));
   const pridaj = (typ: TypSekcie) => {
     const n = sekciaPreOdbor(typ, odbor(stav.odbor));
-    sekcie((z) => { const k = z.findIndex((x) => x.typ === "kontakt"); const i = typ === "hero" ? 0 : k < 0 ? z.length : k; return [...z.slice(0, i), n, ...z.slice(i)]; });
+    sekcie((z) => { const p = z.findIndex((x) => x.id === za); if (p >= 0 && typ !== "hero") return [...z.slice(0, p + 1), n, ...z.slice(p + 1)]; const k = z.findIndex((x) => x.typ === "kontakt"); const i = typ === "hero" ? 0 : k < 0 ? z.length : k; return [...z.slice(0, i), n, ...z.slice(i)]; });
     setPridat(false); vyber(n.id);
   };
   return (<>
-    <p className={s.rada}>Klikni na sekciu a uprav ju. Texty môžeš prepisovať aj priamo v náhľade.</p>
+    {za && <h2>Čo sem pridať?</h2>}{za && <div className={s.vyberSekcie}>{TYPY_SEKCII.filter((t) => t !== "hero").map((t) => <button key={t} type="button" onClick={() => pridaj(t)}><b>{SCHEMA[t].nazov}</b><span>{SCHEMA[t].popis}</span></button>)}</div>}
+    <h3>Časti webu</h3>
     <ul className={s.zoznam}>
       {stav.sekcie.map((x, i) => (
         <li key={x.id} data-skryta={x.skryta || undefined} data-tah={tah === i || undefined} onDragOver={(e) => { e.preventDefault(); if (tah !== null && tah !== i) { sekcie((z) => presun(z, tah, i)); setTah(i); } }}>
@@ -41,7 +42,7 @@ export function PanelSekcie({ stav, uprav, vyber }: P & { vyber: (id: string) =>
       ))}
     </ul>
     <button type="button" className={s.vedlajsie} aria-expanded={pridat} onClick={() => setPridat(!pridat)} disabled={stav.sekcie.length >= 30}>Pridať sekciu</button>
-    {pridat && <div className={s.vyberSekcie}>{TYPY_SEKCII.map((t) => <button key={t} type="button" onClick={() => pridaj(t)}><b>{SCHEMA[t].nazov}</b><span>{SCHEMA[t].popis}</span></button>)}</div>}
+    {pridat && !za && <div className={s.vyberSekcie}>{TYPY_SEKCII.map((t) => <button key={t} type="button" onClick={() => pridaj(t)}><b>{SCHEMA[t].nazov}</b><span>{SCHEMA[t].popis}</span></button>)}</div>}
   </>);
 }
 const TlChytit = () => <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden>{[6, 12, 18].flatMap((y) => [9, 15].map((x) => <circle key={`${x}${y}`} cx={x} cy={y} r="1.6" />))}</svg>;
@@ -108,7 +109,8 @@ export function PanelStyl({ stav, uprav }: P) {
       {k < 4.5 && <p className={s.zle} role="status">Text sa na tomto pozadí zle číta. Daj tmavší text alebo svetlejšie pozadie.</p>}
     </div>
     <div className={s.skupina}><h3>Písmo</h3>
-      {([["pismoNadpis", "Nadpisy", "text"], ["pismoText", "Bežný text", "nadpis"]] as const).map(([kl, n, nie]) => <Riadok key={kl} nazov={n} id={kl}><select id={kl} value={st[kl]} onChange={(e) => zmen({ [kl]: e.target.value })}>{PISMA.filter((p) => p.druh !== nie).map((p) => <option key={p.id} value={p.id}>{p.nazov}</option>)}</select></Riadok>)}
+      <VyberPisma nazov="Nadpisy" vybrane={st.pismoNadpis} vlastne={st.vlastneNadpis} pisma={PISMA.filter((p) => p.druh !== "text")} zmen={(id) => zmen({ pismoNadpis: id, vlastneNadpis: null })} nahraj={(p) => zmen({ vlastneNadpis: p })} />
+      <VyberPisma nazov="Bežný text" vybrane={st.pismoText} vlastne={st.vlastneText} pisma={PISMA.filter((p) => p.druh !== "nadpis")} zmen={(id) => zmen({ pismoText: id, vlastneText: null })} nahraj={(p) => zmen({ vlastneText: p })} />
       <Posuvnik nazov="Veľkosť nadpisov" hodnota={Math.round(st.nadpisy * 100)} min={70} max={150} krok={5} jednotka=" %" zmen={(n) => zmen({ nadpisy: n / 100 }, "nadpisy")} />
       <Volby nazov="Zvýraznené *slovo*" hodnota={st.zvyraznenie} volby={[["farba", "Farbou"], ["kurziva", "Kurzívou"], ["obrys", "Obrysom"], ["ciara", "Čiarou"]]} zmen={(v) => zmen({ zvyraznenie: v })} />
       <Volby nazov="Text nad nadpisom" hodnota={st.znacka} volby={[["ziadna", "Žiadny"], ["text", "Názov"], ["cislo", "Číslo a názov"]]} zmen={(v) => zmen({ znacka: v })} />

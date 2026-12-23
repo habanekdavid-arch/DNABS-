@@ -203,7 +203,7 @@ ${dop.length ? `<fieldset><legend>${T("doplnky")}</legend><div class="w-volby">$
 export const triedaTela = (s: Styl) => `h-${s.hlava} k-${s.karty} o-${s.obraz} z-${s.zvyraznenie}${s.verzalky ? " verz" : ""}`;
 
 export function pismaUrl(s: Styl): string {
-  const jedinecne = [...new Set([s.pismoNadpis, s.pismoText])].map(pismo);
+  const jedinecne = [...new Set([s.pismoNadpis, s.pismoText])].map(pismo); /* Aj pri vlastnom písme ostáva ako záloha. */
   return `https://fonts.bunny.net/css?family=${jedinecne.map((p, i) => `${p.id}:${p.rezy}${s.zvyraznenie === "kurziva" && i === 0 && p.kurziva ? `,${p.vaha}i` : ""}`).join("|")}&display=swap`;
 }
 /** Všetky písma naraz — len pre ukážky v editore. */

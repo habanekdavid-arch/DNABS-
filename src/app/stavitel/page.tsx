@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { cennik } from "@/lib/stavitel/platby";
 import Stavitel from "@/components/stavitel/Stavitel";
 
 export const metadata: Metadata = {
@@ -9,5 +10,5 @@ export const metadata: Metadata = {
 };
 
 export default function StranaStavitel() {
-  return <Stavitel lokalne={process.env.NODE_ENV !== "production"} />;
+  return <Stavitel lokalne={process.env.NODE_ENV !== "production"} cennik={cennik()} />;
 }

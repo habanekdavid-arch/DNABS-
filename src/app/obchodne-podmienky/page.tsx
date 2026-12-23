@@ -75,7 +75,17 @@ export default function ObchodnePodmienkyPage() {
           <a href="/cookies">Cookies a ochrana osobných údajov</a>.
         </p>
 
-        <h2>7. Záverečné ustanovenia</h2>
+        <h2>7. Objednávka webu zo staviteľa</h2>
+        <p>
+          Pre web objednaný cez <a href="/stavitel">staviteľ webu</a> platí tento bod prednostne pred
+          bodmi 2 a 3. Celková cena, výška zálohy a mesačný paušál sú uvedené pred odoslaním
+          objednávky. Zmluva vzniká zaplatením zálohy. Zvyšok ceny klient platí až po tom, čo web
+          uvidí spustený na internete. Doplatením sa zapne mesačný paušál za hosting a podporu,
+          ktorý sa platí vopred na každý mesiac. Platby kartou spracúva spoločnosť Stripe, DNABS
+          údaje o karte nevidí ani neukladá.
+        </p>
+
+        <h2>8. Záverečné ustanovenia</h2>
         <p>
           DNABS si vyhradzuje právo tieto podmienky priebežne aktualizovať. Aktuálne znenie je
           vždy dostupné na tejto stránke. Vzťahy neupravené týmito podmienkami sa riadia právnym

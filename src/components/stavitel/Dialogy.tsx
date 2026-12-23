@@ -6,6 +6,7 @@ import { zdrojDoFormulara } from "@/lib/zdroj";
 import { odbor } from "@/lib/stavitel/odbory";
 import { SCHEMA } from "@/lib/stavitel/schema";
 import { stiahni, type Rozrobene } from "@/lib/stavitel/lokalne";
+import type { Cennik } from "@/lib/stavitel/platby";
 import type { Stav } from "@/lib/stavitel/typy";
 import { Tl } from "./Prvky";
 import s from "./Stavitel.module.css";
@@ -59,7 +60,7 @@ export function DialogStiahnut({ stav, chyb, lokalne, zavri, naKontrolu }: { sta
       <p>Dostaneš jeden súbor <b>index.html</b> s celým webom aj fotkami. Nahráš ho na ľubovoľný hosting a funguje.</p>
       {chyb > 0 && <p className={s.zle}>Kontrola našla {chyb === 1 ? "1 vec" : `${chyb} ${chyb < 5 ? "veci" : "vecí"}`} na opravu. <button type="button" className={s.odkaz} onClick={naKontrolu}>Pozrieť</button></p>}
       <form onSubmit={hotovo}>
-        {!lokalne && <label>Kód na stiahnutie<input value={kod} onChange={(e) => setKod(e.target.value)} required autoComplete="off" /><small>Kód ti pošleme po zaplatení. Napíš na contact.dnabs@gmail.com alebo klikni na „Chcem tento web“.</small></label>}
+        {!lokalne && <label>Kód na stiahnutie<input value={kod} onChange={(e) => setKod(e.target.value)} required autoComplete="off" /><small>Súbor je pre tých, čo si web nahodia sami. Ak ho máme nahodiť my, klikni na „Chcem tento web“.</small></label>}
         <button className={s.hlavne} disabled={caka}>{caka ? "Pripravujem…" : "Stiahnuť index.html"}</button>
       </form>
       {ok && <p role="status">Stiahnuté. Ako web zverejniť, nájdeš v <a className={s.odkaz} href="/stavitel/navod#zverejnenie" target="_blank">návode</a>.</p>}
@@ -68,7 +69,54 @@ export function DialogStiahnut({ stav, chyb, lokalne, zavri, naKontrolu }: { sta
   );
 }
 
-export function DialogObjednavka({ stav, odkaz, naOdkaz, zavri }: { stav: Stav; odkaz: Odkaz; naOdkaz: (o: Odkaz) => void; zavri: () => void }) {
+const eura = (c: number) => `${(c / 100).toLocaleString("sk-SK", { minimumFractionDigits: c % 100 ? 2 : 0, maximumFractionDigits: 2 })} €`;
+type PropsObjednavky = { stav: Stav; odkaz: Odkaz; naOdkaz: (o: Odkaz) => void; zavri: () => void; cennik: Cennik | null; chyb: number; naKontrolu: () => void };
+
+/** S cenníkom sa platí záloha, bez neho sa pošle len dopyt. */
+export function DialogObjednavka(p: PropsObjednavky) {
+  return p.cennik ? <ObjednavkaSoZalohou {...p} cennik={p.cennik} /> : <DialogDopyt {...p} />;
+}
+
+function ObjednavkaSoZalohou({ stav, odkaz, naOdkaz, zavri, cennik, chyb, naKontrolu }: PropsObjednavky & { cennik: Cennik }) {
+  const [chyba, setChyba] = useState(""); const [caka, setCaka] = useState(false);
+  const odosli = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const d = new FormData(e.currentTarget), t = (k: string) => String(d.get(k) ?? "").trim();
+    setCaka(true); setChyba("");
+    try {
+      const o = await uloz(stav, odkaz); naOdkaz(o);
+      const r = await posli("/api/stavitel/objednavky", { navrh: o.id, meno: t("name"), email: t("email"), telefon: t("phone"), ico: t("ico"), poznamka: t("message"), website: t("website"), suhlas: d.get("suhlas") === "on", cena: cennik.cena, mesacne: cennik.mesacne });
+      trackLead({ formLocation: "stavitel", sluzba: "web", leadId: null, email: t("email"), phone: t("phone") });
+      window.location.assign(((await r.json()) as { url: string }).url);
+    } catch (x) { setChyba((x as Error).message); setCaka(false); }
+  };
+  return (
+    <Dialog nazov="Chcem tento web" zavri={zavri}>
+      <ol className={s.cesta}>
+        <li><b>Teraz {eura(cennik.zaloha)}</b><span>Záloha, desatina z ceny {eura(cennik.cena)}</span></li>
+        <li><b>My web nahodíme</b><span>Skontrolujeme ho, pripojíme doménu aj formulár</span></li>
+        <li><b>Potom {eura(cennik.cena - cennik.zaloha)}</b><span>Doplatíš, až keď web uvidíš online</span></li>
+        {cennik.mesacne > 0 && <li><b>{eura(cennik.mesacne)} mesačne</b><span>Hosting, podpora a drobné úpravy, začne sa doplatením</span></li>}
+      </ol>
+      {cennik.skusobny && <p className={s.zle}>Toto je skúšobná cena. Skutočnú doplň v src/data/stavitelCennik.ts.</p>}
+      {chyb > 0 && <p className={s.rada}>Na webe sú ešte vzorové veci. Môžeš ich <button type="button" className={s.odkaz} onClick={naKontrolu}>opraviť teraz</button> alebo ich doplníme spolu po objednaní.</p>}
+      <form onSubmit={odosli}>
+        <label>Meno<input name="name" required minLength={2} autoComplete="name" /></label>
+        <label>E-mail<input name="email" type="email" required autoComplete="email" defaultValue={stav.firma.email} /></label>
+        <label>Telefón<input name="phone" type="tel" required autoComplete="tel" defaultValue={stav.firma.telefon} /></label>
+        <label>IČO, ak ho máš<input name="ico" inputMode="numeric" maxLength={20} /></label>
+        <label>Čo ešte potrebuješ?<textarea name="message" rows={3} placeholder="Napr. doménu mojafirma.sk" /></label>
+        <input name="website" tabIndex={-1} autoComplete="off" aria-hidden className={s.skryte} />
+        <label className={s.prepinac}><input name="suhlas" type="checkbox" required /><span>Súhlasím s <a href="/obchodne-podmienky" target="_blank">obchodnými podmienkami</a> a spracovaním údajov kvôli objednávke.</span></label>
+        <button className={s.hlavne} disabled={caka}>{caka ? "Otváram platbu…" : `Objednať a zaplatiť ${eura(cennik.zaloha)}`}</button>
+      </form>
+      <small>Platí sa kartou cez Stripe. Údaje o karte nevidíme.{cennik.poznamka ? ` ${cennik.poznamka}` : ""}</small>
+      {chyba && <p className={s.zle} role="alert">{chyba}</p>}
+    </Dialog>
+  );
+}
+
+function DialogDopyt({ stav, odkaz, naOdkaz, zavri }: Pick<PropsObjednavky, "stav" | "odkaz" | "naOdkaz" | "zavri">) {
   const [chyba, setChyba] = useState(""); const [stavOdoslania, setS] = useState<"" | "caka" | "ok">("");
   const odosli = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();

@@ -17,6 +17,9 @@ const jedno = <T extends string>(x: unknown, m: readonly T[], z: T): T => (m.inc
 export const OBRAZOK_RE = /^(data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+|https:\/\/[^\s"'<>]+|\/stavitel\/koncepty\/[a-z0-9-]+\.webp)$/;
 const obrazok = (x: unknown) => (typeof x === "string" && x.length < 900_000 && OBRAZOK_RE.test(x) ? x : "");
 
+export const PISMO_RE = /^data:font\/(woff2|woff|ttf|otf);base64,[A-Za-z0-9+/=]+$/;
+const vlastne = (x: unknown) => { const p = o(x); return typeof p.data === "string" && p.data.length < 700_000 && PISMO_RE.test(p.data) ? { nazov: txt(p.nazov, 60, "Vlastné písmo"), data: p.data } : null; };
+
 function hodnota(p: Pole, x: unknown, z: Hodnota): Hodnota {
   switch (p.typ) {
     case "cislo": return cis(x, p.min ?? 0, p.max ?? 1e6, Number(z));
@@ -40,6 +43,7 @@ export function normalizuj(vstup: unknown): Stav | null {
   const styl: Styl = {
     tema: zakl.tema, pozadie: hex(s.pozadie, zakl.pozadie), text: hex(s.text, zakl.text), akcent: hex(s.akcent, zakl.akcent), akcent2: hex(s.akcent2, zakl.akcent2),
     pismoNadpis: jedno(s.pismoNadpis, pisma, zakl.pismoNadpis), pismoText: jedno(s.pismoText, pisma, zakl.pismoText),
+    vlastneNadpis: vlastne(s.vlastneNadpis), vlastneText: vlastne(s.vlastneText),
     hlava: jedno(s.hlava, ["nad", "vedla", "stred"], zakl.hlava), karty: jedno(s.karty, ["plocha", "ram", "linky"], zakl.karty),
     obraz: jedno(s.obraz, ["rovny", "obly", "obluk"], zakl.obraz), tlacidlo: jedno(s.tlacidlo, ["pilulka", "oble", "hranate"], zakl.tlacidlo),
     zaoblenie: cis(s.zaoblenie, 0, 40, zakl.zaoblenie), hustota: jedno(s.hustota, ["tesna", "bezna", "vzdusna"], zakl.hustota),

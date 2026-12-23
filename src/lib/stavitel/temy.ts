@@ -47,9 +47,9 @@ export const pismo = (id: string) => PISMA.find((x) => x.id === id) ?? PISMA[8];
    ─────────────────────────────────────────────────────────────────── */
 export type Tema = { id: string; nazov: string; popis: string; styl: Styl };
 
-type Nove = "akcent2" | "znacka" | "zvyraznenie" | "verzalky";
+type Nove = "vlastneNadpis" | "vlastneText" | "akcent2" | "znacka" | "zvyraznenie" | "verzalky";
 const t = (id: string, nazov: string, popis: string, s: Omit<Styl, "tema" | "animacie" | Nove> & Partial<Pick<Styl, Nove>>): Tema => ({
-  id, nazov, popis, styl: { akcent2: s.akcent, znacka: "ziadna", zvyraznenie: "farba", verzalky: false, ...s, tema: id, animacie: true },
+  id, nazov, popis, styl: { akcent2: s.akcent, vlastneNadpis: null, vlastneText: null, znacka: "ziadna", zvyraznenie: "farba", verzalky: false, ...s, tema: id, animacie: true },
 });
 
 export const TEMY: Tema[] = [

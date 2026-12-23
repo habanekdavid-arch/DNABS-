@@ -84,6 +84,9 @@ export default async function AdminPage({
           </div>
         </div>
         <div className={styles.headerActions}>
+          <Link href="/admin/objednavky" className={styles.backToSite}>
+            Weby zo staviteľa
+          </Link>
           <Link href="/" className={styles.backToSite}>
             ← Späť na web
           </Link>

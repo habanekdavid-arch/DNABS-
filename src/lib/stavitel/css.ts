@@ -20,13 +20,15 @@ export function css(stav: Stav): string {
     akcent: vrstva(s.akcent, naAkc, naAkc, zmiesaj(s.akcent, naAkc, 0.1)),
     tmave: vrstva(inverz, naInverz, s.akcent, zmiesaj(inverz, naInverz, 0.07), s.akcent2),
   };
-  const fn = pismo(s.pismoNadpis);
-  const ft = pismo(s.pismoText);
+  /* Názov písma od človeka sa do CSS nedostane, používa sa pevný. */
+  const fn = s.vlastneNadpis ? { ...pismo(s.pismoNadpis), rodina: `'Vlastne nadpis',${pismo(s.pismoNadpis).rodina}`, preklad: 0, kurziva: false } : pismo(s.pismoNadpis);
+  const ft = s.vlastneText ? { ...pismo(s.pismoText), rodina: `'Vlastne text',${pismo(s.pismoText).rodina}` } : pismo(s.pismoText);
+  const rez = (meno: string, p: { data: string } | null) => (p ? `@font-face{font-family:'${meno}';src:url(${p.data});font-weight:100 900;font-display:swap}` : "");
   const pad = { tesna: "clamp(44px,6vw,76px)", bezna: "clamp(60px,8vw,112px)", vzdusna: "clamp(76px,11vw,156px)" }[s.hustota];
   const rb = { pilulka: "999px", oble: `${Math.min(14, Math.max(6, s.zaoblenie))}px`, hranate: "0" }[s.tlacidlo];
   const robr = s.obraz === "rovny" ? "0" : `${s.zaoblenie}px`;
 
-  return `
+  return `${rez("Vlastne nadpis", s.vlastneNadpis)}${rez("Vlastne text", s.vlastneText)}
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth;overflow-x:clip;-webkit-text-size-adjust:100%}
 body{${vrstvy.zaklad};--r:${s.zaoblenie}px;--rb:${rb};--robr:${robr};--pad:${pad};--n:${s.nadpisy};
@@ -211,4 +213,8 @@ export const CSS_EDITORA = `
 [data-e]{cursor:text;border-radius:3px}[data-e]:hover{outline:2px dashed rgba(102,55,237,.7);outline-offset:4px}[data-e]:focus{outline:2px solid #6637ed;outline-offset:4px}
 [data-e]:empty{min-width:3em;min-height:1em;display:inline-block}[data-e]:empty::before{content:attr(data-prazdne);opacity:.5}
 [data-obr]{cursor:pointer}[data-obr]::after{content:"Zmeniť fotku";position:absolute;right:12px;top:12px;background:#0e0e11;color:#fff;font:600 13px system-ui;padding:8px 13px;border-radius:99px;opacity:0;transition:opacity .15s}[data-obr]:hover::after,[data-obr][data-chyba]::after{opacity:1}[data-obr][data-chyba]::after{content:"+ Pridať fotku"}
+[data-obr]::after{z-index:3}.v-stred>.w-in,.v-plne>.w-in{pointer-events:none}.v-stred>.w-in>*,.v-plne>.w-in>*{pointer-events:auto}
+.e-lista{position:fixed;right:14px;z-index:60;display:none;gap:2px;padding:4px;background:#0e0e11;border-radius:13px;box-shadow:0 8px 28px rgba(0,0,0,.3)}.e-lista button,.e-plus button{font:600 14px/1 system-ui;color:#fff;background:none;border:0;border-radius:9px;min-height:40px;min-width:40px;padding:0 13px;cursor:pointer}.e-lista button:hover{background:#6637ed}
+.e-plus{position:fixed;left:0;right:0;z-index:59;display:none;justify-content:center;pointer-events:none}.e-plus button{pointer-events:auto;background:#6637ed;border-radius:99px;padding:0 20px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.e-ciel{outline:5px solid #6637ed;outline-offset:-5px}.e-ciel::after{content:"Pusti fotku sem"!important;opacity:1!important}.e-ticho .e-lista,.e-ticho .e-plus{display:none!important}
 .e-skryta{opacity:.35}.e-ticho [data-obr]::after{display:none}`;

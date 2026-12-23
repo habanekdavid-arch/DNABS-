@@ -6,7 +6,7 @@ import { css } from "@/lib/stavitel/css";
 import { konfig, pismaUrl, triedaTela, vykresliDokument, vykresliTelo } from "@/lib/stavitel/vykresli";
 import s from "./Stavitel.module.css";
 
-export type SpravaNahladu = { typ: "vyber" | "text" | "obrazok" | "dopisane" | "klaves"; id?: string; cesta?: string; hodnota?: string; spat?: boolean };
+export type SpravaNahladu = { typ: "vyber" | "text" | "obrazok" | "dopisane" | "klaves" | "sekcia" | "karta" | "subory" | "bezfotky"; akcia?: string; karta?: string; subory?: File[]; id?: string; cesta?: string; hodnota?: string; spat?: boolean };
 export type Zariadenie = "pocitac" | "tablet" | "mobil";
 const SIRKA: Record<Zariadenie, number> = { pocitac: 1280, tablet: 820, mobil: 390 };
 

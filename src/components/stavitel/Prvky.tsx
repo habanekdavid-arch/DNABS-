@@ -1,10 +1,11 @@
 "use client";
 
 import { useId, useRef, useState, type ReactNode } from "react";
-import type { Hodnota } from "@/lib/stavitel/typy";
+import type { Hodnota, VlastnePismo } from "@/lib/stavitel/typy";
 import type { Pole as PoleSchemy } from "@/lib/stavitel/schema";
 import { IKONY } from "@/lib/stavitel/ikony";
-import { zmensi } from "@/lib/stavitel/lokalne";
+import type { Pismo } from "@/lib/stavitel/temy";
+import { nacitajPismo, zmensi } from "@/lib/stavitel/lokalne";
 import s from "./Stavitel.module.css";
 
 const CESTY = {
@@ -63,6 +64,23 @@ export function Obrazok({ nazov, hodnota, zmen, pomoc }: { nazov: string; hodnot
         <input ref={vstup} type="file" accept="image/*" hidden onChange={(e) => { void nahraj(e.target.files?.[0]); e.target.value = ""; }} />
       </div>
     </Riadok>
+  );
+}
+
+/** Výber písma očami: každé je napísané samo sebou. */
+export function VyberPisma({ nazov, vybrane, vlastne, pisma, zmen, nahraj }: { nazov: string; vybrane: string; vlastne: VlastnePismo | null; pisma: Pismo[]; zmen: (id: string) => void; nahraj: (p: VlastnePismo) => void }) {
+  const vstup = useRef<HTMLInputElement>(null);
+  const [chyba, setChyba] = useState("");
+  return (
+    <fieldset className={s.pole}><legend>{nazov}</legend>
+      <div className={s.pisma}>
+        {vlastne && <button type="button" aria-pressed="true"><span>{vlastne.nazov}</span></button>}
+        {pisma.map((p) => <button key={p.id} type="button" aria-pressed={!vlastne && p.id === vybrane} style={{ fontFamily: p.rodina, fontWeight: p.vaha }} onClick={() => zmen(p.id)}><span>{p.nazov}</span></button>)}
+      </div>
+      <button type="button" className={s.vedlajsie} onClick={() => vstup.current?.click()}>Nahrať vlastné písmo</button>
+      <input ref={vstup} type="file" accept=".woff2,.woff,.ttf,.otf" aria-label={`${nazov}: vlastné písmo`} hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) nacitajPismo(f).then((p) => { setChyba(""); nahraj(p); }, (x: Error) => setChyba(x.message)); }} />
+      <small role={chyba ? "alert" : undefined}>{chyba || "Nahraj len písmo, ktoré smieš použiť na webe."}</small>
+    </fieldset>
   );
 }
 

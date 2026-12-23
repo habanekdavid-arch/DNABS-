@@ -34,8 +34,10 @@ export default function Navod() {
           </section>
 
           <section id="texty"><h2>Texty a sekcie</h2>
-            <p>Klikni na ktorýkoľvek text v náhľade a píš. Kláves Esc alebo kliknutie vedľa úpravu ukončí. To isté sa dá aj v paneli vľavo, kde je navyše všetko, čo v náhľade nevidno.</p>
+            <p>Klikni na ktorýkoľvek text v náhľade a píš. Úpravu ukončí tlačidlo Hotovo, kláves Esc alebo kliknutie vedľa. Slovo v nadpise zvýrazníš tak, že ho označíš a klikneš na „Zvýrazniť slovo“. To isté sa dá aj v paneli vľavo, kde je navyše všetko, čo v náhľade nevidno.</p>
+            <p>Vľavo hore máš šesť krokov „Čo ďalej“. Odškrtávajú sa samy a vždy ukážu, čo je na rade.</p>
             <ul>
+              <li><b>Priamo na webe:</b> prejdi myšou nad sekciu a objavia sa tlačidlá na posun, kópiu, skrytie aj pridanie ďalšej.</li>
               <li><b>Poradie:</b> ťahaj sekciu za bodky alebo použi šípky.</li>
               <li><b>Skrytie:</b> ikona oka. Skrytá sekcia ostane v editore, na webe nebude.</li>
               <li><b>Pridanie:</b> tlačidlo Pridať sekciu, na výber je 18 druhov. Nové sú napríklad bežiaci pás, posuvník pred a po, tím a vernostná karta.</li>
@@ -47,6 +49,7 @@ export default function Navod() {
 
           <section id="vzhlad"><h2>Vzhľad</h2>
             <p>V karte Štýl začni jednou z ôsmich tém alebo vzhľadom konceptu a potom uprav, čo chceš: štyri farby, dve písma, tvar tlačidiel, kariet aj fotiek, veľkosť nadpisov a vzdušnosť.</p>
+            <p><b>Písmo</b> vyberieš klikom na jeho ukážku. Môžeš nahrať aj vlastný súbor WOFF2, WOFF, TTF alebo OTF do 480 kB. Nahraj len písmo, ktoré smieš použiť na webe.</p>
             <p>Farbu textu na tlačidlách a šedé odtiene dopočíta staviteľ, aby sa všetko dalo prečítať. Keď sa text a pozadie k sebe nehodia, upozorní ťa.</p>
           </section>
 
@@ -73,7 +76,7 @@ export default function Navod() {
 
           <section id="fotky"><h2>Fotky</h2>
             <p>Kým nevložíš vlastné fotky, web ukazuje kresby v tvojich farbách. Misky v koncepte Miska sú vzorové obrázky, pred zverejnením ich vymeň za svoje.</p>
-            <p>Klikni na obrázok v náhľade a vyber fotku z počítača alebo telefónu. Staviteľ ju sám zmenší. Ku každej napíš, čo na nej je.</p>
+            <p>Najrýchlejšie je pretiahnuť fotku z počítača rovno na web. Alebo klikni na obrázok a vyber ju, aj z telefónu. Do galérie môžeš dať viac fotiek naraz. Staviteľ ju sám zmenší. Ku každej napíš, čo na nej je.</p>
             <p>Kým fotku nemáš, web ukazuje farebnú kresbu. Používaj vlastné fotky alebo také, na ktoré máš súhlas. Fotky z Googlu si brať nemôžeš.</p>
           </section>
 
@@ -89,7 +92,13 @@ export default function Navod() {
           <section id="zverejnenie"><h2>Zverejnenie</h2>
             <p>Najprv otvor kartu Kontrola a oprav všetko oranžové. Potom si vyber:</p>
             <h3>Necháš to na nás</h3>
-            <p>Klikni na „Chcem tento web“. Dostaneme tvoj návrh, doladíme ho a spustíme na tvojej doméne. Cenu ti povieme vopred.</p>
+            <p>Klikni na „Chcem tento web“. Pred odoslaním uvidíš celkovú cenu, zálohu aj mesačný paušál.</p>
+            <ol>
+              <li><b>Zaplatíš zálohu.</b> Je to desatina ceny, platí sa kartou.</li>
+              <li><b>Web nahodíme my.</b> Skontrolujeme ho, pripojíme doménu a formulár.</li>
+              <li><b>Pozrieš si ho online a doplatíš zvyšok.</b> Tým sa zapne hosting a podpora.</li>
+            </ol>
+            <p>Po objednaní dostaneš vlastnú stránku, kde vidíš, v akom stave web je.</p>
             <h3>Zverejníš ho sám</h3>
             <ol>
               <li>Klikni na „Stiahnuť“. Dostaneš súbor <b>index.html</b>, v ktorom je celý web.</li>

@@ -97,19 +97,46 @@ window.dnabsWeb();
 export const SKRIPT_EDITORA = String.raw`
 (function(){
   var posli=function(o){parent.postMessage(Object.assign({zdroj:'dnabs-nahlad'},o),'*')};
-  var pise=null,vybrana='';
+  var pise=null,vybrana='',nad=null;
+  var prvok=function(c){var e=document.createElement('div');e.className=c;e.setAttribute('data-nastroj','');document.body.appendChild(e);return e};
+  var tl=function(k,n,popis,f){var b=document.createElement('button');b.type='button';b.textContent=n;b.title=popis;b.setAttribute('aria-label',popis);b.onmousedown=function(e){e.preventDefault()};b.onclick=f;k.appendChild(b);return b};
+  /* Lišta sekcie: posun, kópia, skrytie. */
+  var ls=prvok('e-lista'),akcia=function(a){return function(){posli({typ:'sekcia',id:nad,akcia:a})}};
+  tl(ls,'↑','Posunúť vyššie',akcia('hore'));tl(ls,'↓','Posunúť nižšie',akcia('dole'));tl(ls,'Zdvojiť','Spraviť kópiu',akcia('kopia'));tl(ls,'Skryť','Skryť alebo ukázať sekciu',akcia('skryt'));
+  var plus=prvok('e-plus');tl(plus,'+ Pridať sekciu sem','Pridať sekciu pod túto',akcia('pridat'));
+  /* Lišta textu: zvýraznenie, písmo, hotovo. */
+  var lt=prvok('e-lista e-text');
+  var zv=tl(lt,'Zvýrazniť slovo','Označ slovo a klikni',function(){var v=String(getSelection()).trim();if(!pise)return;if(!v){zv.textContent='Najprv označ slovo';setTimeout(function(){zv.textContent='Zvýrazniť slovo'},1800);return}document.execCommand('insertText',false,/^\*.*\*$/.test(v)?v.slice(1,-1):'*'+v.replace(/\*/g,'')+'*')});
+  tl(lt,'Zmeniť písmo','Otvoriť výber písma',function(){if(pise)pise.blur();posli({typ:'karta',karta:'styl'})});tl(lt,'Hotovo','Ukončiť písanie',function(){if(pise)pise.blur()});
+  function umiestni(){
+    var s=nad&&document.querySelector('[data-s="'+nad+'"]');
+    ls.style.display=plus.style.display=s&&!pise?'flex':'none';
+    if(s){var q=s.getBoundingClientRect();ls.style.top=Math.max(8,Math.min(q.bottom-60,Math.max(q.top,0)+10))+'px';plus.style.top=(q.bottom-22)+'px';if(q.bottom>innerHeight+10)plus.style.display='none'}
+    lt.style.display=pise?'flex':'none';
+    if(pise){var p=pise.getBoundingClientRect(),w=lt.offsetWidth;zv.style.display=pise.closest('h1,h2')?'':'none';lt.style.top=(p.top>70?p.top-58:p.bottom+12)+'px';lt.style.left=Math.max(8,Math.min(innerWidth-w-8,p.left))+'px';lt.style.right='auto'}
+  }
+  document.addEventListener('mouseover',function(e){if(e.target.closest('[data-nastroj]'))return;var s=e.target.closest('[data-s]');nad=s?s.dataset.s:nad;umiestni()});
+  document.documentElement.addEventListener('mouseleave',function(){nad=null;umiestni()});
+  addEventListener('scroll',umiestni,{passive:true});addEventListener('resize',umiestni);
+  /* Fotka pretiahnutá z počítača. */
+  var ciel=null,zrus=function(){if(ciel)ciel.classList.remove('e-ciel');ciel=null};
+  document.addEventListener('dragover',function(e){e.preventDefault();var t=e.target.closest('[data-obr]')||((e.target.closest('[data-s]')||document).querySelector('[data-obr]'));if(t!==ciel){zrus();ciel=t;if(t)t.classList.add('e-ciel')}});
+  document.addEventListener('dragleave',function(e){if(!e.relatedTarget)zrus()});
+  document.addEventListener('drop',function(e){e.preventDefault();var f=Array.prototype.slice.call(e.dataTransfer.files||[]);if(ciel&&f.length)posli({typ:'subory',cesta:ciel.dataset.obr,subory:f});else if(f.length)posli({typ:'bezfotky'});zrus()});
   function oznac(){Array.prototype.forEach.call(document.querySelectorAll('[data-s]'),function(s){s.classList.toggle('e-vybrana',s.dataset.s===vybrana)})}
   document.addEventListener('click',function(e){
+    if(e.target.closest('[data-nastroj]'))return;
     var t=e.target.closest('[data-e]'),o=e.target.closest('[data-obr]'),s=e.target.closest('[data-s]'),a=e.target.closest('a');
     if(a)e.preventDefault();
     if(a&&!t&&(a.getAttribute('href')||'').charAt(0)==='#'){var c=document.getElementById(a.getAttribute('href').slice(1));if(c)c.scrollIntoView({behavior:'smooth'})}
     if(t&&e.target.closest('button,summary,label'))e.preventDefault();
     if(o&&!t){posli({typ:'obrazok',cesta:o.dataset.obr})}
-    if(t&&t!==pise){t.setAttribute('contenteditable','plaintext-only');if(t.contentEditable!=='plaintext-only')t.setAttribute('contenteditable','true');if(t.dataset.zdroj!=null){t.textContent=t.dataset.zdroj;delete t.dataset.zdroj}t.focus();pise=t}
+    if(t&&t!==pise){t.setAttribute('contenteditable','plaintext-only');if(t.contentEditable!=='plaintext-only')t.setAttribute('contenteditable','true');if(t.dataset.zdroj!=null){t.textContent=t.dataset.zdroj;delete t.dataset.zdroj}t.focus();pise=t;umiestni()}
+    if(s)nad=s.dataset.s;umiestni();
     if(s&&s.dataset.s!==vybrana){vybrana=s.dataset.s;oznac();posli({typ:'vyber',id:vybrana})}
   },true);
-  document.addEventListener('input',function(e){if(e.target===pise)posli({typ:'text',cesta:pise.dataset.e,hodnota:pise.innerText.replace(/\n{3,}/g,'\n\n')})});
-  document.addEventListener('focusout',function(e){if(e.target===pise){pise.removeAttribute('contenteditable');pise=null;posli({typ:'dopisane'})}});
+  document.addEventListener('input',function(e){if(e.target===pise)umiestni();if(e.target===pise)posli({typ:'text',cesta:pise.dataset.e,hodnota:pise.innerText.replace(/\n{3,}/g,'\n\n')})});
+  document.addEventListener('focusout',function(e){if(e.target===pise){pise.removeAttribute('contenteditable');pise=null;umiestni();posli({typ:'dopisane'})}});
   document.addEventListener('keydown',function(e){
     if(pise&&(e.key==='Escape'||(e.key==='Enter'&&!pise.hasAttribute('data-viac')))){e.preventDefault();pise.blur();return}
     if(!pise&&(e.ctrlKey||e.metaKey)&&/^[zy]$/i.test(e.key)){e.preventDefault();posli({typ:'klaves',spat:e.key.toLowerCase()==='z'&&!e.shiftKey})}});
@@ -119,7 +146,7 @@ export const SKRIPT_EDITORA = String.raw`
     if(e.source!==parent||!e.data||e.data.ciel!=='dnabs-nahlad')return;var d=e.data;
     if(d.typ==='obnov'){
       var y=scrollY;document.getElementById('w-css').textContent=d.css;var pl=document.getElementById('w-pisma');if(pl.getAttribute('href')!==d.pisma)pl.setAttribute('href',d.pisma);
-      document.body.className=d.trieda+' w-hotovo';document.getElementById('w-telo').innerHTML=d.telo;window.DNABS_K=d.k;window.dnabsWeb();scrollTo(0,y);oznac()}
+      document.body.className=d.trieda+' w-hotovo';document.getElementById('w-telo').innerHTML=d.telo;window.DNABS_K=d.k;window.dnabsWeb();scrollTo(0,y);oznac();umiestni()}
     if(d.typ==='vyber'){vybrana=d.id;oznac();var s=document.querySelector('[data-s="'+d.id+'"]');if(s&&d.posun)s.scrollIntoView({behavior:'smooth',block:'start'})}
   });
   posli({typ:'pripraveny'});

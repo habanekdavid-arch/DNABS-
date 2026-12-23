@@ -42,6 +42,18 @@ export async function zmensi(subor: File, strana = 1600): Promise<string> {
   } finally { URL.revokeObjectURL(url); }
 }
 
+/** Prečíta súbor s písmom. Druh určí podľa obsahu, nie podľa prípony. */
+export async function nacitajPismo(subor: File): Promise<{ nazov: string; data: string }> {
+  if (subor.size > 480_000) throw new Error("Písmo má viac než 480 kB. Skús súbor WOFF2, býva najmenší.");
+  const b = new Uint8Array(await subor.arrayBuffer());
+  const z = String.fromCharCode(...b.slice(0, 4));
+  const druh = z === "wOF2" ? "woff2" : z === "wOFF" ? "woff" : z === "OTTO" ? "otf" : z === "true" || z === "\0\u0001\0\0" ? "ttf" : "";
+  if (!druh) throw new Error("Toto nie je písmo. Vyber súbor WOFF2, WOFF, TTF alebo OTF.");
+  let t = "";
+  for (let i = 0; i < b.length; i += 8192) t += String.fromCharCode(...b.slice(i, i + 8192));
+  return { nazov: subor.name.replace(/\.[^.]+$/, "").slice(0, 60), data: `data:font/${druh};base64,${btoa(t)}` };
+}
+
 export function stiahni(obsah: Blob, meno: string) {
   const a = document.createElement("a");
   a.href = URL.createObjectURL(obsah); a.download = meno;

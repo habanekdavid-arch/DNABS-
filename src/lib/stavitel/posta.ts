@@ -1,0 +1,32 @@
+import "server-only";
+import nodemailer from "nodemailer";
+import type { Objednavka } from "./objednavky";
+import type { Co } from "./platby";
+
+const MY = "contact.dnabs@gmail.com";
+const WEB = "https://dnabs.online";
+export const eura = (c: number) => `${(c / 100).toLocaleString("sk-SK", { minimumFractionDigits: c % 100 ? 2 : 0, maximumFractionDigits: 2 })} €`;
+
+/** E-mail nikdy nesmie zhodiť objednávku ani platbu, preto len zapíše chybu. */
+async function posli(to: string, subject: string, riadky: string[], replyTo = MY) {
+  const user = process.env.GMAIL_USER, pass = process.env.GMAIL_APP_PASSWORD;
+  if (!user || !pass) { console.info(`stavitel: e-mail neodoslaný (chýba Gmail): ${subject}`); return; }
+  try {
+    await nodemailer.createTransport({ service: "gmail", auth: { user, pass } }).sendMail({ from: `"DNABS" <${user}>`, to, replyTo, subject: subject.replace(/[\r\n]+/g, " "), text: riadky.join("\n") });
+  } catch (e) { console.error("stavitel: e-mail zlyhal:", subject, e); }
+}
+const PODPIS = ["", "DNABS", `${MY} · ${WEB}`];
+const stranka = (o: Objednavka) => `${WEB}/stavitel/objednavka/${o.token}`;
+
+export const upozorni = (co: string, text: string) => posli(MY, `Staviteľ: ${co}`, [text, "", `${WEB}/admin/objednavky`]);
+
+export async function postaPoPlatbe(o: Objednavka, co: Co) {
+  if (co === "zaloha") {
+    await posli(o.email, "Záloha prišla, pripravujeme tvoj web", [`Ahoj ${o.meno.split(/\s+/)[0]},`, "", `záloha ${eura(o.zaloha)} za web pre ${o.firma} je zaplatená. Web teraz skontrolujeme, doladíme a nahodíme.`, "", "Ozveme sa ti kvôli doméne a formulárom. Stav vidíš tu:", stranka(o), "", `Doplatok ${eura(o.cena - o.zaloha)} zaplatíš až vtedy, keď web uvidíš online.`, ...PODPIS]);
+    await posli(MY, `Záloha ${eura(o.zaloha)} zaplatená: ${o.firma}`, [`${o.meno}, ${o.email}, ${o.telefon}`, o.ico ? `IČO: ${o.ico}` : "", o.poznamka ? `Poznámka: ${o.poznamka}` : "", "", `Objednávka: ${WEB}/admin/objednavky`, `Návrh: ${WEB}/navrh/${o.navrh_id}`].filter((x, i) => x || i === 3), o.email);
+  } else {
+    await posli(o.email, "Web je celý tvoj", [`Ahoj ${o.meno.split(/\s+/)[0]},`, "", `doplatok prišiel a web je hotový: ${o.web_url}`, o.mesacne ? `Hosting a podpora za ${eura(o.mesacne)} mesačne už beží.` : "", "", "Keď budeš chcieť niečo zmeniť, odpíš na tento e-mail.", ...PODPIS]);
+    await posli(MY, `Doplatené: ${o.firma}`, [`Doplatok ${eura(o.cena - o.zaloha)}${o.mesacne ? `, paušál ${eura(o.mesacne)} mesačne beží` : ""}.`, `Web: ${o.web_url}`, `${o.meno}, ${o.email}, ${o.telefon}`], o.email);
+  }
+}
+export const postaOdovzdanie = (o: Objednavka) => posli(o.email, "Tvoj web je online", [`Ahoj ${o.meno.split(/\s+/)[0]},`, "", `pozri si ho tu: ${o.web_url}`, "", `Ak je všetko v poriadku, zaplať doplatok ${eura(o.cena - o.zaloha)}${o.mesacne ? ` a zapni hosting s podporou za ${eura(o.mesacne)} mesačne` : ""}:`, stranka(o), "", "Ak chceš niečo zmeniť, odpíš na tento e-mail.", ...PODPIS]);

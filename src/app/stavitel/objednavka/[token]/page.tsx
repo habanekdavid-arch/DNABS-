@@ -1,0 +1,60 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { objednavkaPodlaTokenu, overNavrat } from "@/lib/stavitel/objednavky";
+import { cennik, skusobnePlatby } from "@/lib/stavitel/platby";
+import { eura } from "@/lib/stavitel/posta";
+import { zaplat } from "./actions";
+import Tlacidlo from "./Tlacidlo";
+import styles from "./page.module.css";
+
+export const metadata: Metadata = { title: "Tvoja objednávka", robots: { index: false, follow: false }, referrer: "no-referrer" };
+
+const KROKY = ["Záloha", "Príprava", "Web je online", "Hotovo"];
+const KDE = { caka: 0, zaplatena: 1, pracujeme: 1, online: 2, hotova: 4, zrusena: -1 } as const;
+
+export default async function StranaObjednavky({ params, searchParams }: { params: Promise<{ token: string }>; searchParams: Promise<{ platba?: string; chyba?: string }> }) {
+  const { token } = await params, { platba, chyba } = await searchParams;
+  let o = await objednavkaPodlaTokenu(token);
+  if (!o) notFound();
+  if (platba && !skusobnePlatby() && (o.stav === "caka" || o.stav === "online")) { await overNavrat(o, platba); o = (await objednavkaPodlaTokenu(token)) ?? o; }
+  const doplatok = o.cena - o.zaloha, kde = KDE[o.stav];
+  const text = {
+    caka: ["Ostáva zaplatiť zálohu", `Po zaplatení zálohy ${eura(o.zaloha)} začneme web pripravovať.`],
+    zaplatena: ["Záloha prišla, ďakujeme", "Web skontrolujeme, doladíme a nahodíme na internet. Ozveme sa ti kvôli doméne a formulárom."],
+    pracujeme: ["Web pripravujeme", "Je nahodený a dolaďujeme posledné veci. Keď bude hotový, pošleme ti e-mail."],
+    online: ["Tvoj web je online", "Pozri si ho. Ak je všetko v poriadku, zaplať doplatok a web je tvoj."],
+    hotova: ["Web je celý tvoj", o.mesacne ? "Hosting a podpora bežia. Keď budeš chcieť niečo zmeniť, napíš nám." : "Keď budeš chcieť niečo zmeniť, napíš nám."],
+    zrusena: ["Objednávka je zrušená", "Ak je to omyl, napíš nám."],
+  }[o.stav];
+
+  return (
+    <div className={styles.obal}>
+      <header><Link href="/" className={styles.znacka}>DNABS</Link></header>
+      <main>
+        {skusobnePlatby() && <p className={styles.skuska}>Skúšobný režim: nikto nič neplatí.{cennik()?.skusobny ? " Aj cena je skúšobná." : ""}</p>}
+        <p className={styles.firma}>{o.firma}</p>
+        <h1>{text[0]}</h1>
+        <p className={styles.uvod}>{text[1]}</p>
+        {kde >= 0 && <ol className={styles.kroky}>{KROKY.map((k, i) => <li key={k} data-stav={i < kde ? "hotovo" : i === kde ? "teraz" : undefined} aria-current={i === kde ? "step" : undefined}>{k}</li>)}</ol>}
+        {platba && o.stav === "caka" && !skusobnePlatby() && <p className={styles.hlaska} role="status">Platbu ešte overujeme. O chvíľu stránku obnov, neplať druhýkrát.</p>}
+        {chyba && <p className={styles.hlaska} role="alert">Platobnú stránku sa nepodarilo otvoriť. Nič si nezaplatil, skús to znova alebo nám napíš.</p>}
+        <div className={styles.akcie}>
+          {o.web_url && (o.stav === "online" || o.stav === "hotova") && <a className={styles.vedlajsie} href={o.web_url} target="_blank" rel="noopener">Otvoriť web</a>}
+          {!platba || o.stav === "online" || skusobnePlatby() ? <>
+            {o.stav === "caka" && <form action={zaplat.bind(null, o.token)}><Tlacidlo>Zaplatiť zálohu {eura(o.zaloha)}</Tlacidlo></form>}
+            {o.stav === "online" && <form action={zaplat.bind(null, o.token)}><Tlacidlo>Zaplatiť {eura(doplatok + o.mesacne)}{o.mesacne ? " a zapnúť podporu" : ""}</Tlacidlo></form>}
+          </> : null}
+          <a className={styles.odkaz} href={`/navrh/${o.navrh_id}`} target="_blank">Pozrieť objednaný návrh</a>
+        </div>
+        <dl className={styles.ceny}>
+          <div><dt>Cena webu</dt><dd>{eura(o.cena)}</dd></div>
+          <div><dt>Záloha{o.zaloha_platba ? ", zaplatená" : ""}</dt><dd>{eura(o.zaloha)}</dd></div>
+          <div><dt>Doplatok po spustení{o.doplatok_platba ? ", zaplatený" : ""}</dt><dd>{eura(doplatok)}</dd></div>
+          {o.mesacne > 0 && <div><dt>Hosting a podpora, od doplatenia</dt><dd>{eura(o.mesacne)} mesačne</dd></div>}
+        </dl>
+        <p className={styles.pata}>Odkaz na túto stránku si ulož. Otázky? <a href="mailto:contact.dnabs@gmail.com">contact.dnabs@gmail.com</a></p>
+      </main>
+    </div>
+  );
+}

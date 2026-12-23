@@ -1,6 +1,6 @@
 import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
 
-const isAdminRoute = createRouteMatcher(["/admin", "/admin/leads(.*)"]);
+const isAdminRoute = createRouteMatcher(["/admin", "/admin/leads(.*)", "/admin/objednavky(.*)"]);
 
 export default clerkMiddleware(async (auth, req) => {
   if (isAdminRoute(req)) {

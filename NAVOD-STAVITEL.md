@@ -24,32 +24,46 @@ Otvor http://localhost:3000/stavitel.
 - `npm start` je ostrý režim a potrebuje databázu. Na skúšanie používaj
   `npm run dev`.
 
-## 2. Ako na tom zarobiť
+## 2. Ako to funguje a zarába
 
-| Cesta | Čo zákazník urobí | Čo urobíš ty |
-| --- | --- | --- |
-| **Dokončenie na mieru** | „Chcem tento web“ | Dopyt príde do adminu aj s odkazom na návrh. Doladíš a spustíš. |
-| **Stiahnutie** | Zaplatí a dostane kód | Pošleš mu kód zo `STAVITEL_KODY`. |
-| **Šablóna na predaj** | Kúpi ju napr. cez Payhip | Web poskladáš v staviteľovi, stiahneš a predávaš ako súbor. |
+1. Klient si web poskladá sám a klikne na „Chcem tento web“.
+2. Zaplatí **zálohu 10 %** kartou cez Stripe.
+3. Tebe príde e-mail a objednávka je v `/admin/objednavky`.
+4. Návrh doladíš a klikneš na **Nahodiť na Vercel**.
+5. Pripojíš doménu, vyskúšaš formulár a klikneš na **Odovzdať klientovi**.
+   Klient dostane e-mail s odkazom na web a na doplatok.
+6. Klient zaplatí **zvyšných 90 %** a tým sa zapne **mesačný paušál**.
 
-Kódy sú zatiaľ spoločné a neobmedzené: kto kód má, môže stiahnuť koľkokrát
-chce. Po každom predaji preto kód vymeň, alebo dorob automatickú platbu
-(časť 6).
+Ceny sú na jednom mieste: `src/data/stavitelCennik.ts`. Kým tam nie sú,
+ostrý web platbu neponúka a tlačidlo pošle len dopyt.
 
-Zámok chráni pohodlné stiahnutie, nie samotný obsah. Skúsený človek vie HTML
-z náhľadu skopírovať, rovnako ako z každého webu.
+**Úprava návrhu po objednaní:** klikni na „Doladiť v staviteľovi“, uprav, daj
+Zdieľať, odkaz vlož do „Ďalšie možnosti → Vymeniť návrh“ a nahoď znova.
+
+Kto si chce web nahodiť sám, môže ho stiahnuť s kódom zo `STAVITEL_KODY`.
+Kódy sú spoločné, po každom použití ich vymeň.
 
 ## 3. Nasadenie na dnabs.online
 
-1. V Neon SQL editore spusti `migracie/002-navrhy.sql`.
-2. Vo Verceli pridaj premennú `STAVITEL_KODY` (kódy oddelené čiarkou, aspoň
-   12 náhodných znakov). Bez nej je sťahovanie vypnuté.
-3. Zlúč vetvu do `main`.
-4. Skús na ostrom webe: zdieľať návrh, poslať dopyt, stiahnuť s kódom
-   a skontroluj, že zlý kód neprejde.
-5. Do zásad ochrany súkromia doplň, že návrhy ukladáme na serveri.
-6. Pred kampaňou pridaj vo Vercel Firewall limit na `/api/stavitel/*`.
-   V kóde je len základná brzda.
+1. V Neon SQL editore spusti `migracie/002-navrhy.sql` a `003-objednavky.sql`.
+2. V `src/data/stavitelCennik.ts` doplň cenu webu a mesačný paušál.
+3. **Stripe:** vytvor samostatný účet pre DNABS, nie ten istý ako pre iný
+   e-shop. Vo Verceli nastav `STRIPE_SECRET_KEY`.
+4. **Stripe webhook:** adresa `https://dnabs.online/api/stavitel/stripe`,
+   udalosti `checkout.session.completed`,
+   `checkout.session.async_payment_succeeded`,
+   `customer.subscription.updated`, `customer.subscription.deleted`.
+   Podpisové tajomstvo daj do `STRIPE_WEBHOOK_SECRET`.
+5. **Nahadzovanie:** vo Verceli vytvor token a nastav
+   `VERCEL_NASADENIE_TOKEN` a `VERCEL_NASADENIE_TEAM`. Weby klientov sú
+   komerčné, over si, že na to máš správny plán Vercelu.
+6. Najprv skús všetko s testovacím kľúčom Stripe (`sk_test_…`) a kartou
+   4242 4242 4242 4242. Až potom prepni na ostrý.
+7. Daj právnikovi skontrolovať bod 7 obchodných podmienok. Nie je v nich,
+   kedy a koľko zo zálohy vraciaš, to musíš rozhodnúť ty.
+8. Do zásad ochrany súkromia doplň ukladanie návrhov, objednávky a Stripe.
+9. Zlúč vetvu do `main` a pred kampaňou pridaj vo Vercel Firewall limit na
+   `/api/stavitel/*`.
 
 ## 4. Kde čo je
 
@@ -64,6 +78,10 @@ z náhľadu skopírovať, rovnako ako z každého webu.
 | `css.ts`, `skript.ts` | Vzhľad a správanie hotového webu |
 | `kontrola.ts` | Kontrola pred zverejnením |
 | `normalizuj.ts` | Vyčistí dáta z odkazu alebo súboru |
+| `objednavky.ts` | Objednávky, ich stavy a spracovanie platieb |
+| `platby.ts` | Stripe: vytvorenie platby a overenie podpisu |
+| `nasadenie.ts` | Nahodenie webu na Vercel |
+| `posta.ts` | E-maily klientovi a nám |
 | `ulozisko.ts` | Ukladanie návrhov a kódy na stiahnutie |
 
 Editor je v `src/components/stavitel/`.
@@ -118,9 +136,9 @@ Kontrast textu a pozadia aspoň 4,5 : 1. Písmo len zo zoznamu PISMA.
 
 ## 6. Čo staviteľ zatiaľ nerobí
 
-- **Platba:** po zaplatení nepríde kód sám. Ďalší krok je Stripe alebo Payhip
-  a jednorazový kód pre každého kupujúceho.
-- **Viac podstránok, e-shop a vlastná doména na klik.** Web je jedna stránka.
+- **Faktúry:** Stripe pošle potvrdenie o platbe, faktúru vystavuješ ty.
+- **Doména na klik:** pripájaš ju ručne v projekte klienta vo Verceli.
+- **Viac podstránok a e-shop.** Web je jedna stránka.
 - **Obsadenosť termínov:** rezervácia je žiadosť, nie kalendár.
 - **Cudzie jazyky:** pevné nápisy vie slovensky, česky, anglicky a nemecky.
   Vzorové texty odborov sú len po slovensky, rovnako ako samotný editor.

@@ -34,6 +34,9 @@ export type JazykWebu = (typeof JAZYKY_WEBU)[number];
 export const MOTIVY = ["vlny", "obluky", "kruhy", "pasy", "kvety", "strih", "cinka", "salka", "kamene", "tanier", "izba", "karty", "tricko", "vrstvy"] as const;
 export type Motiv = (typeof MOTIVY)[number];
 
+/** Písmo nahraté zo súboru, vložené priamo do webu. */
+export type VlastnePismo = { nazov: string; data: string };
+
 export type Styl = {
   tema: string;
   pozadie: string;
@@ -43,6 +46,8 @@ export type Styl = {
   akcent2: string;
   pismoNadpis: string;
   pismoText: string;
+  vlastneNadpis: VlastnePismo | null;
+  vlastneText: VlastnePismo | null;
   /** Kde má sekcia nadpis: nad obsahom, vedľa neho alebo v strede. */
   hlava: "nad" | "vedla" | "stred";
   karty: "plocha" | "ram" | "linky";
