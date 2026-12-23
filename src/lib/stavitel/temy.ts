@@ -4,7 +4,7 @@ import type { Styl } from "./typy";
    Všetky majú slovenské znaky. Načítavajú sa z fonts.bunny.net, ktorý
    neukladá IP adresy návštevníkov — kvôli GDPR nie z Google Fonts.
    ─────────────────────────────────────────────────────────────────── */
-export type Pismo = { id: string; nazov: string; rodina: string; rezy: string; vaha: number; preklad: number; druh: "nadpis" | "text" | "oboje" };
+export type Pismo = { id: string; nazov: string; rodina: string; rezy: string; vaha: number; preklad: number; druh: "nadpis" | "text" | "oboje"; /** Má skutočnú kurzívu. */ kurziva?: boolean };
 
 const p = (id: string, nazov: string, rezy: string, vaha: number, preklad: number, druh: Pismo["druh"], zaloha = "sans-serif"): Pismo => ({
   id, nazov, rodina: `'${nazov}',${zaloha}`, rezy, vaha, preklad, druh,
@@ -25,6 +25,19 @@ export const PISMA: Pismo[] = [
   p("nunito", "Nunito", "400,600,700", 700, -0.01, "oboje"),
   p("source-serif-4", "Source Serif 4", "400,600", 600, -0.015, "oboje", "serif"),
   p("public-sans", "Public Sans", "400,500,700", 700, -0.02, "oboje"),
+  p("oswald", "Oswald", "400,500,600", 600, -0.005, "nadpis"),
+  p("anton", "Anton", "400", 400, 0, "nadpis"),
+  p("titan-one", "Titan One", "400", 400, 0, "nadpis"),
+  p("caveat-brush", "Caveat Brush", "400", 400, 0, "nadpis", "cursive"),
+  { ...p("cormorant-garamond", "Cormorant Garamond", "500,600", 500, -0.01, "nadpis", "serif"), kurziva: true },
+  { ...p("eb-garamond", "EB Garamond", "400,500", 400, -0.015, "nadpis", "serif"), kurziva: true },
+  { ...p("playfair-display", "Playfair Display", "400,500", 400, -0.01, "nadpis", "serif"), kurziva: true },
+  { ...p("bodoni-moda", "Bodoni Moda", "500,600", 600, -0.01, "nadpis", "serif"), kurziva: true },
+  p("outfit", "Outfit", "300,400,600,700", 700, -0.03, "oboje"),
+  p("barlow", "Barlow", "400,500,600", 600, 0, "text"),
+  p("jost", "Jost", "300,400,500,600", 500, 0, "text"),
+  p("karla", "Karla", "400,500,700", 700, 0, "text"),
+  p("dm-sans", "DM Sans", "400,500,700", 700, -0.02, "oboje"),
 ];
 export const pismo = (id: string) => PISMA.find((x) => x.id === id) ?? PISMA[8];
 
@@ -34,8 +47,9 @@ export const pismo = (id: string) => PISMA.find((x) => x.id === id) ?? PISMA[8];
    ─────────────────────────────────────────────────────────────────── */
 export type Tema = { id: string; nazov: string; popis: string; styl: Styl };
 
-const t = (id: string, nazov: string, popis: string, s: Omit<Styl, "tema" | "animacie">): Tema => ({
-  id, nazov, popis, styl: { ...s, tema: id, animacie: true },
+type Nove = "akcent2" | "znacka" | "zvyraznenie" | "verzalky";
+const t = (id: string, nazov: string, popis: string, s: Omit<Styl, "tema" | "animacie" | Nove> & Partial<Pick<Styl, Nove>>): Tema => ({
+  id, nazov, popis, styl: { akcent2: s.akcent, znacka: "ziadna", zvyraznenie: "farba", verzalky: false, ...s, tema: id, animacie: true },
 });
 
 export const TEMY: Tema[] = [
@@ -48,7 +62,29 @@ export const TEMY: Tema[] = [
   t("technicky", "Technický", "Presný a mriežkový. Na IT, stavby a priemysel.", { pozadie: "#eef1f2", text: "#101c22", akcent: "#e2501f", pismoNadpis: "space-grotesk", pismoText: "public-sans", hlava: "vedla", karty: "ram", obraz: "rovny", tlacidlo: "hranate", zaoblenie: 0, hustota: "tesna", nadpisy: 1, motiv: "pasy" }),
   t("hravy", "Hravý", "Oblý a farebný. Na deti, škôlky a zvieratá.", { pozadie: "#fffdf4", text: "#25304a", akcent: "#e4572e", pismoNadpis: "baloo-2", pismoText: "nunito", hlava: "stred", karty: "plocha", obraz: "obly", tlacidlo: "pilulka", zaoblenie: 30, hustota: "bezna", nadpisy: 1.15, motiv: "kruhy" }),
 ];
-export const tema = (id: string) => TEMY.find((x) => x.id === id) ?? TEMY[0];
+
+/* ── KONCEPTY ────────────────────────────────────────────────────────
+   Vizuálne smery z návrhov DNABS. Tu je len štýl; poradie sekcií a texty
+   sú v koncepty.ts. Žiadne logo, názov ani fotka pôvodnej firmy tu byť
+   nesmie.
+   ─────────────────────────────────────────────────────────────────── */
+export const TEMY_KONCEPTOV: Tema[] = [
+  t("britva", "Britva", "Barbershop. Úzke verzálky, zlatá a tma.", { pozadie: "#f2eae0", text: "#131211", akcent: "#c79a55", pismoNadpis: "oswald", pismoText: "barlow", hlava: "nad", karty: "ram", obraz: "rovny", tlacidlo: "hranate", zaoblenie: 2, hustota: "bezna", nadpisy: 1.15, motiv: "strih", znacka: "cislo", verzalky: true }),
+  t("zahon", "Záhon", "Kvetinárstvo. Knižné písmo a oranžová.", { pozadie: "#fdfaf5", text: "#2a221d", akcent: "#fb811a", pismoNadpis: "eb-garamond", pismoText: "karla", hlava: "nad", karty: "linky", obraz: "obly", tlacidlo: "pilulka", zaoblenie: 8, hustota: "vzdusna", nadpisy: 1.15, motiv: "kvety", znacka: "text", zvyraznenie: "kurziva" }),
+  t("zelezo", "Železo", "Fitko. Čierna, biela a obrovské písmená.", { pozadie: "#0a0a0a", text: "#ffffff", akcent: "#ffffff", pismoNadpis: "anton", pismoText: "barlow", hlava: "nad", karty: "linky", obraz: "rovny", tlacidlo: "hranate", zaoblenie: 0, hustota: "bezna", nadpisy: 1.25, motiv: "cinka", znacka: "cislo", zvyraznenie: "obrys", verzalky: true }),
+  t("ticho", "Ticho", "Wellness. Čierno-zlatý pokoj.", { pozadie: "#0c0b09", text: "#f6f1e7", akcent: "#c9a558", pismoNadpis: "cormorant-garamond", pismoText: "jost", hlava: "nad", karty: "ram", obraz: "rovny", tlacidlo: "hranate", zaoblenie: 0, hustota: "vzdusna", nadpisy: 1.2, motiv: "kamene", znacka: "cislo", zvyraznenie: "kurziva" }),
+  t("trattoria", "Trattoria", "Talianska kuchyňa. Kontrastné pätkové písmo.", { pozadie: "#f6efe3", text: "#151210", akcent: "#a8452c", akcent2: "#b98d43", pismoNadpis: "bodoni-moda", pismoText: "manrope", hlava: "stred", karty: "plocha", obraz: "rovny", tlacidlo: "pilulka", zaoblenie: 6, hustota: "vzdusna", nadpisy: 1.1, motiv: "tanier", znacka: "text", zvyraznenie: "kurziva" }),
+  t("nocna-kava", "Nočná káva", "Kaviareň. Tmavá s teplým svetlom.", { pozadie: "#0f0b09", text: "#f3eae0", akcent: "#e9a94a", pismoNadpis: "archivo", pismoText: "manrope", hlava: "nad", karty: "ram", obraz: "obly", tlacidlo: "pilulka", zaoblenie: 16, hustota: "bezna", nadpisy: 1.1, motiv: "salka", znacka: "text" }),
+  t("salvia", "Šalvia", "Kaviareň. Zelená, vzduch a kurzíva.", { pozadie: "#ffffff", text: "#3a4238", akcent: "#62715c", pismoNadpis: "playfair-display", pismoText: "jost", hlava: "nad", karty: "ram", obraz: "obly", tlacidlo: "hranate", zaoblenie: 4, hustota: "vzdusna", nadpisy: 1.05, motiv: "salka", znacka: "cislo", zvyraznenie: "kurziva" }),
+  t("croissant", "Maslo", "Pekáreň a kaviareň. Smotana a jemné pätky.", { pozadie: "#f6f3ec", text: "#221c16", akcent: "#66754f", akcent2: "#a9702a", pismoNadpis: "cormorant-garamond", pismoText: "jost", hlava: "stred", karty: "linky", obraz: "obluk", tlacidlo: "pilulka", zaoblenie: 20, hustota: "vzdusna", nadpisy: 1.2, motiv: "obluky", znacka: "text", zvyraznenie: "kurziva" }),
+  t("brunch", "Brunch", "Bistro. Písané rukou, terakota a oblúky.", { pozadie: "#f3ece4", text: "#2a211c", akcent: "#c94c20", pismoNadpis: "caveat-brush", pismoText: "dm-sans", hlava: "nad", karty: "plocha", obraz: "obluk", tlacidlo: "pilulka", zaoblenie: 26, hustota: "bezna", nadpisy: 1.3, motiv: "tanier", znacka: "text", zvyraznenie: "ciara", verzalky: true }),
+  t("miska", "Miska", "Rýchle občerstvenie. Tučné písmo a tri farby.", { pozadie: "#fffbf3", text: "#1e1e1e", akcent: "#fbb91f", akcent2: "#2b9a7e", pismoNadpis: "titan-one", pismoText: "dm-sans", hlava: "nad", karty: "plocha", obraz: "obly", tlacidlo: "pilulka", zaoblenie: 26, hustota: "bezna", nadpisy: 1.05, motiv: "tanier", znacka: "text", verzalky: true }),
+  t("zbierka", "Zbierka", "Obchod pre zberateľov. Tmavomodrá a žltá.", { pozadie: "#0a0e17", text: "#ffffff", akcent: "#ffcc00", akcent2: "#ff5f6d", pismoNadpis: "space-grotesk", pismoText: "manrope", hlava: "nad", karty: "ram", obraz: "obly", tlacidlo: "oble", zaoblenie: 16, hustota: "bezna", nadpisy: 1.1, motiv: "karty", znacka: "text" }),
+  t("atelier", "Ateliér", "Interiérový dizajn. Pieskové tóny a tehla.", { pozadie: "#f3efe7", text: "#3a332c", akcent: "#b9482a", pismoNadpis: "cormorant-garamond", pismoText: "jost", hlava: "stred", karty: "plocha", obraz: "obly", tlacidlo: "pilulka", zaoblenie: 18, hustota: "vzdusna", nadpisy: 1.15, motiv: "izba", znacka: "text", zvyraznenie: "kurziva" }),
+  t("vzor", "Vzor", "Obchod s oblečením. Tesné nadpisy, farebné dlaždice.", { pozadie: "#f4eee3", text: "#1c1a17", akcent: "#d2282b", akcent2: "#f2aa1f", pismoNadpis: "bricolage-grotesque", pismoText: "dm-sans", hlava: "nad", karty: "plocha", obraz: "obly", tlacidlo: "pilulka", zaoblenie: 8, hustota: "bezna", nadpisy: 1.25, motiv: "tricko", znacka: "cislo" }),
+  t("signal", "Signál", "Aplikácia alebo technológia. Čierna a červená.", { pozadie: "#0b0b0c", text: "#f4f1ec", akcent: "#e4191f", pismoNadpis: "outfit", pismoText: "outfit", hlava: "nad", karty: "plocha", obraz: "obly", tlacidlo: "pilulka", zaoblenie: 26, hustota: "bezna", nadpisy: 1.15, motiv: "vrstvy", znacka: "cislo" }),
+];
+export const tema = (id: string) => TEMY.find((x) => x.id === id) ?? TEMY_KONCEPTOV.find((x) => x.id === id) ?? TEMY[0];
 
 /** Hotové trojice farieb: pozadie, text, akcent. */
 export const PALETY: [string, string, string, string][] = [

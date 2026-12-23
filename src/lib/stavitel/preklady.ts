@@ -23,6 +23,7 @@ const D = {
   vyplnte: ["Doplňte meno a telefón alebo e-mail.", "Doplňte jméno a telefon nebo e-mail.", "Add your name and a phone or email.", "Bitte Name und Telefon oder E-Mail angeben."],
   vyberTermin: ["Vyberte deň a čas.", "Vyberte den a čas.", "Pick a day and a time.", "Tag und Uhrzeit wählen."],
   prava: ["Všetky práva vyhradené.", "Všechna práva vyhrazena.", "All rights reserved.", "Alle Rechte vorbehalten."],
+  objednat: ["Objednať", "Objednat", "Order", "Bestellen"],
   viac: ["Všetky recenzie", "Všechny recenze", "All reviews", "Alle Bewertungen"],
   preskocit: ["Preskočiť na obsah", "Přeskočit na obsah", "Skip to content", "Zum Inhalt"],
 } as const;

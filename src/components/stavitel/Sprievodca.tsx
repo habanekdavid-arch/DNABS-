@@ -3,8 +3,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { ODBORY, odbor, zostavWeb, type Ciel } from "@/lib/stavitel/odbory";
-import { TEMY, pismo } from "@/lib/stavitel/temy";
+import { ODBORY, odbor, type Ciel } from "@/lib/stavitel/odbory";
+import { KONCEPTY, koncept, vlozVzoroveFotky, zostav } from "@/lib/stavitel/koncepty";
+import { TEMY, pismo, tema } from "@/lib/stavitel/temy";
 import type { Stav } from "@/lib/stavitel/typy";
 import logo from "@/assets/dnabs-logo-long.svg";
 import Nahlad from "./Nahlad";
@@ -19,8 +20,10 @@ const CIELE: [Ciel, string, string][] = [
 /** Štyri otázky, z ktorých vznikne celý web. Náhľad sa mení hneď. */
 export default function Sprievodca({ naHotovo, rozrobene, naPokracuj, naSubor }: { naHotovo: (s: Stav) => void; rozrobene: string | null; naPokracuj: () => void; naSubor: (f: File) => void }) {
   const [z, setZ] = useState({ odbor: "upratovanie", nazov: "", mesto: "", telefon: "", email: "", ciel: "cena" as Ciel, tema: "" });
-  const stav = useMemo(() => zostavWeb({ ...z, tema: z.tema || undefined }), [z]);
+  const stav = useMemo(() => zostav({ ...z, tema: z.tema || undefined }), [z]);
   const zmen = (k: Partial<typeof z>) => setZ((p) => ({ ...p, ...k }));
+  const [ide, setIde] = useState(false);
+  const vybranyKoncept = koncept(z.tema);
   const vybranaTema = z.tema || odbor(z.odbor).tema;
 
   return (
@@ -31,15 +34,22 @@ export default function Sprievodca({ naHotovo, rozrobene, naPokracuj, naSubor }:
           <Link href="/stavitel/navod" className={s.odkaz}>Návod</Link>
         </div>
         <h1>Postav si web presne podľa seba</h1>
-        <p className={s.uvod}>Odpovedz na štyri otázky a web je na svete. Potom si zmeníš každé slovo, farbu aj poradie. Skúšanie je zadarmo a bez registrácie.</p>
+        <p className={s.uvod}>Vyber si koncept alebo odpovedz na pár otázok a web je na svete. Potom si zmeníš každé slovo, farbu aj poradie. Skúšanie je zadarmo a bez registrácie.</p>
 
         {rozrobene !== null && (
           <div className={s.pokracuj}><span>Máš rozrobený web <b>{rozrobene}</b>.</span><button type="button" className={s.hlavne} onClick={naPokracuj}>Pokračovať</button></div>
         )}
 
-        <form onSubmit={(e) => { e.preventDefault(); naHotovo(stav); }}>
+        <form onSubmit={(e) => { e.preventDefault(); setIde(true); void vlozVzoroveFotky(stav).then(naHotovo); }}>
+          <fieldset><legend>Začni od konceptu</legend>
+            <div className={s.koncepty}>{KONCEPTY.map((k) => (
+              <button key={k.id} type="button" aria-pressed={z.tema === k.id} onClick={() => zmen(z.tema === k.id ? { tema: "" } : { tema: k.id, odbor: k.odbor, ciel: k.ciel })}>
+                <Image src={`/stavitel/koncepty/${k.id}.webp`} alt="" width={480} height={320} sizes="240px" /><b>{k.nazov}</b><span>{tema(k.id).nazov}</span>
+              </button>))}</div>
+            <small>Nič nemusíš vybrať. Bez konceptu ti web poskladáme podľa odboru a štýlu.</small>
+          </fieldset>
           <fieldset><legend>Čomu sa venuješ?</legend>
-            <div className={s.stitky}>{ODBORY.map((o) => <button key={o.id} type="button" aria-pressed={o.id === z.odbor} onClick={() => zmen({ odbor: o.id, ciel: o.ciel, tema: "" })}>{o.nazov}</button>)}</div>
+            <div className={s.stitky}>{ODBORY.map((o) => <button key={o.id} type="button" aria-pressed={o.id === z.odbor} onClick={() => zmen({ odbor: o.id, ciel: o.ciel, tema: vybranyKoncept ? z.tema : "" })}>{o.nazov}</button>)}</div>
           </fieldset>
           <fieldset><legend>Čo má na webe zákazník urobiť?</legend>
             <div className={s.ciele}>{CIELE.map(([k, n, p]) => <button key={k} type="button" aria-pressed={k === z.ciel} onClick={() => zmen({ ciel: k })}><b>{n}</b><span>{p}</span></button>)}</div>
@@ -53,11 +63,12 @@ export default function Sprievodca({ naHotovo, rozrobene, naPokracuj, naSubor }:
             </div>
             <small>Všetko sa dá doplniť aj neskôr.</small>
           </fieldset>
-          <fieldset><legend>Ktorý štýl ti sedí?</legend>
+          {vybranyKoncept && vybranyKoncept.odbor !== z.odbor && <p className={s.uvod}>Použijeme vzhľad konceptu {tema(z.tema).nazov} s textami pre odbor {odbor(z.odbor).nazov}.</p>}
+          {!vybranyKoncept && <fieldset><legend>Ktorý štýl ti sedí?</legend>
             <div className={s.temy}>{TEMY.map((t) => <VzorTemy key={t.id} id={t.id} zapnuta={t.id === vybranaTema} klik={() => zmen({ tema: t.id })} />)}</div>
-          </fieldset>
+          </fieldset>}
           <div className={s.spodok}>
-            <button type="submit" className={s.hlavne}>Upraviť web v editore</button>
+            <button type="submit" className={s.hlavne} disabled={ide}>Upraviť web v editore</button>
             <label className={s.odkaz}>Nahrať uložený projekt<input type="file" accept=".json,application/json" className={s.skryte} onChange={(e) => { const f = e.target.files?.[0]; if (f) naSubor(f); e.target.value = ""; }} /></label>
           </div>
         </form>
@@ -68,7 +79,7 @@ export default function Sprievodca({ naHotovo, rozrobene, naPokracuj, naSubor }:
 }
 
 export function VzorTemy({ id, zapnuta, klik }: { id: string; zapnuta: boolean; klik: () => void }) {
-  const t = TEMY.find((x) => x.id === id)!;
+  const t = tema(id);
   const p = pismo(t.styl.pismoNadpis);
   return (
     <button type="button" className={s.tema} aria-pressed={zapnuta} onClick={klik} title={t.popis}>

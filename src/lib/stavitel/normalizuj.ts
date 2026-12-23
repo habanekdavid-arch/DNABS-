@@ -1,4 +1,4 @@
-import { JAZYKY_WEBU, POZADIA, TYPY_SEKCII, type Hodnota, type Polozka, type Sekcia, type Stav, type Styl, type TypSekcie } from "./typy";
+import { JAZYKY_WEBU, MOTIVY, POZADIA, TYPY_SEKCII, type Hodnota, type Polozka, type Sekcia, type Stav, type Styl, type TypSekcie } from "./typy";
 import { SCHEMA, noveId, type Pole } from "./schema";
 import { jeHex } from "./farby";
 import { IKONY } from "./ikony";
@@ -14,7 +14,7 @@ const o = (x: unknown): O => (jeO(x) ? x : {});
 const txt = (x: unknown, max: number, z = "") => (typeof x === "string" ? x.slice(0, max) : z);
 const cis = (x: unknown, min: number, max: number, z: number) => (typeof x === "number" && Number.isFinite(x) ? Math.min(max, Math.max(min, x)) : z);
 const jedno = <T extends string>(x: unknown, m: readonly T[], z: T): T => (m.includes(x as T) ? (x as T) : z);
-export const OBRAZOK_RE = /^(data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+|https:\/\/[^\s"'<>]+)$/;
+export const OBRAZOK_RE = /^(data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+|https:\/\/[^\s"'<>]+|\/stavitel\/koncepty\/[a-z0-9-]+\.webp)$/;
 const obrazok = (x: unknown) => (typeof x === "string" && x.length < 900_000 && OBRAZOK_RE.test(x) ? x : "");
 
 function hodnota(p: Pole, x: unknown, z: Hodnota): Hodnota {
@@ -38,12 +38,14 @@ export function normalizuj(vstup: unknown): Stav | null {
   const pisma = PISMA.map((p) => p.id);
   const hex = (x: unknown, z: string) => (jeHex(x) ? x.toLowerCase() : z);
   const styl: Styl = {
-    tema: zakl.tema, pozadie: hex(s.pozadie, zakl.pozadie), text: hex(s.text, zakl.text), akcent: hex(s.akcent, zakl.akcent),
+    tema: zakl.tema, pozadie: hex(s.pozadie, zakl.pozadie), text: hex(s.text, zakl.text), akcent: hex(s.akcent, zakl.akcent), akcent2: hex(s.akcent2, zakl.akcent2),
     pismoNadpis: jedno(s.pismoNadpis, pisma, zakl.pismoNadpis), pismoText: jedno(s.pismoText, pisma, zakl.pismoText),
     hlava: jedno(s.hlava, ["nad", "vedla", "stred"], zakl.hlava), karty: jedno(s.karty, ["plocha", "ram", "linky"], zakl.karty),
     obraz: jedno(s.obraz, ["rovny", "obly", "obluk"], zakl.obraz), tlacidlo: jedno(s.tlacidlo, ["pilulka", "oble", "hranate"], zakl.tlacidlo),
     zaoblenie: cis(s.zaoblenie, 0, 40, zakl.zaoblenie), hustota: jedno(s.hustota, ["tesna", "bezna", "vzdusna"], zakl.hustota),
-    nadpisy: cis(s.nadpisy, 0.7, 1.5, zakl.nadpisy), motiv: jedno(s.motiv, ["vlny", "obluky", "kruhy", "pasy"], zakl.motiv),
+    nadpisy: cis(s.nadpisy, 0.7, 1.5, zakl.nadpisy), motiv: jedno(s.motiv, MOTIVY, zakl.motiv),
+    znacka: jedno(s.znacka, ["ziadna", "text", "cislo"], zakl.znacka), zvyraznenie: jedno(s.zvyraznenie, ["farba", "obrys", "kurziva", "ciara"], zakl.zvyraznenie),
+    verzalky: typeof s.verzalky === "boolean" ? s.verzalky : zakl.verzalky,
     animacie: typeof s.animacie === "boolean" ? s.animacie : true,
   };
   const ids = new Set<string>();

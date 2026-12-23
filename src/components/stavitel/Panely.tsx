@@ -6,7 +6,7 @@ import { odbor, sekciaPreOdbor } from "@/lib/stavitel/odbory";
 import { POZADIA, TYPY_SEKCII, type Polozka, type Pozadie, type Sekcia, type Stav, type Styl, type TypSekcie } from "@/lib/stavitel/typy";
 import { SCHEMA, noveId, type Zoznam } from "@/lib/stavitel/schema";
 import { kontrast } from "@/lib/stavitel/farby";
-import { PALETY, PISMA, TEMY } from "@/lib/stavitel/temy";
+import { PALETY, PISMA, TEMY, TEMY_KONCEPTOV } from "@/lib/stavitel/temy";
 import type { Nalez } from "@/lib/stavitel/kontrola";
 import { Farba, Obrazok, PoleFormulara, Posuvnik, Riadok, Tl, Volby } from "./Prvky";
 import { VzorTemy } from "./Sprievodca";
@@ -33,7 +33,7 @@ export function PanelSekcie({ stav, uprav, vyber }: P & { vyber: (id: string) =>
       {stav.sekcie.map((x, i) => (
         <li key={x.id} data-skryta={x.skryta || undefined} data-tah={tah === i || undefined} onDragOver={(e) => { e.preventDefault(); if (tah !== null && tah !== i) { sekcie((z) => presun(z, tah, i)); setTah(i); } }}>
           <span className={s.chytit} draggable onDragStart={(e) => { e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", x.id); setTah(i); }} onDragEnd={() => setTah(null)} title="Pretiahni"><TlChytit /></span>
-          <button type="button" className={s.meno} onClick={() => vyber(x.id)}><b>{SCHEMA[x.typ].nazov}</b><span>{String(x.data.nadpis ?? "").slice(0, 44)}</span></button>
+          <button type="button" className={s.meno} onClick={() => vyber(x.id)}><b>{SCHEMA[x.typ].nazov}</b><span>{String(x.data.nadpis ?? x.zoznamy.polozky?.[0]?.nazov ?? "").replaceAll("*", "").slice(0, 44)}</span></button>
           <Tl n="hore" popis={`${SCHEMA[x.typ].nazov}: vyššie`} disabled={i === 0} onClick={() => sekcie((z) => presun(z, i, i - 1))} />
           <Tl n="dole" popis={`${SCHEMA[x.typ].nazov}: nižšie`} disabled={i === stav.sekcie.length - 1} onClick={() => sekcie((z) => presun(z, i, i + 1))} />
           <Tl n={x.skryta ? "okoNie" : "oko"} popis={x.skryta ? "Zobraziť sekciu" : "Skryť sekciu"} onClick={() => sekcie((z) => z.map((q) => (q.id === x.id ? { ...q, skryta: !q.skryta } : q)))} />
@@ -74,7 +74,7 @@ function ZoznamPoloziek({ z, polozky, zmen, kluc }: { z: Zoznam; polozky: Polozk
   return (
     <div className={s.skupina}><h3>{z.nazov}</h3>
       {polozky.map((p, i) => {
-        const nazov = String(p.nazov || p.otazka || p.meno || p.popis || p.alt || `${i + 1}.`);
+        const nazov = String(p.nazov || p.otazka || p.meno || p.hodnota || p.popis || p.alt || `${i + 1}.`);
         return (
           <div key={i} className={s.polozka}>
             <div><button type="button" className={s.meno} aria-expanded={otvorena === i} onClick={() => setOtvorena(otvorena === i ? null : i)}><b>{nazov}</b>{typeof p.cena === "number" && <span>{String(p.cena).replace(".", ",")}</span>}</button>
@@ -95,9 +95,14 @@ export function PanelStyl({ stav, uprav }: P) {
   return (<>
     <h2>Štýl</h2>
     <div className={s.temy}>{TEMY.map((t) => <VzorTemy key={t.id} id={t.id} zapnuta={t.id === st.tema} klik={() => zmen({ ...t.styl, animacie: st.animacie })} />)}</div>
+    <details className={s.skupina} open={TEMY_KONCEPTOV.some((t) => t.id === st.tema)}><summary>Vzhľad podľa konceptu</summary>
+      <p className={s.rada}>Zmení farby, písma a tvary. Texty a sekcie ostanú tvoje.</p>
+      <div className={s.temy}>{TEMY_KONCEPTOV.map((t) => <VzorTemy key={t.id} id={t.id} zapnuta={t.id === st.tema} klik={() => zmen({ ...t.styl, animacie: st.animacie })} />)}</div>
+    </details>
     <div className={s.skupina}><h3>Farby</h3>
-      <div className={s.palety}>{PALETY.map(([n, a, b, c]) => <button key={n} type="button" title={n} aria-label={`Farby ${n}`} aria-pressed={a === st.pozadie && b === st.text && c === st.akcent} onClick={() => zmen({ pozadie: a, text: b, akcent: c })}><i style={{ background: a }} /><i style={{ background: b }} /><i style={{ background: c }} /></button>)}</div>
+      <div className={s.palety}>{PALETY.map(([n, a, b, c]) => <button key={n} type="button" title={n} aria-label={`Farby ${n}`} aria-pressed={a === st.pozadie && b === st.text && c === st.akcent} onClick={() => zmen({ pozadie: a, text: b, akcent: c, akcent2: c })}><i style={{ background: a }} /><i style={{ background: b }} /><i style={{ background: c }} /></button>)}</div>
       <Farba nazov="Hlavná farba" hodnota={st.akcent} zmen={(h) => zmen({ akcent: h }, "akcent")} />
+      <Farba nazov="Druhá farba" hodnota={st.akcent2} zmen={(h) => zmen({ akcent2: h }, "akcent2")} />
       <Farba nazov="Pozadie" hodnota={st.pozadie} zmen={(h) => zmen({ pozadie: h }, "pozadie")} />
       <Farba nazov="Text" hodnota={st.text} zmen={(h) => zmen({ text: h }, "text")} />
       {k < 4.5 && <p className={s.zle} role="status">Text sa na tomto pozadí zle číta. Daj tmavší text alebo svetlejšie pozadie.</p>}
@@ -105,6 +110,9 @@ export function PanelStyl({ stav, uprav }: P) {
     <div className={s.skupina}><h3>Písmo</h3>
       {([["pismoNadpis", "Nadpisy", "text"], ["pismoText", "Bežný text", "nadpis"]] as const).map(([kl, n, nie]) => <Riadok key={kl} nazov={n} id={kl}><select id={kl} value={st[kl]} onChange={(e) => zmen({ [kl]: e.target.value })}>{PISMA.filter((p) => p.druh !== nie).map((p) => <option key={p.id} value={p.id}>{p.nazov}</option>)}</select></Riadok>)}
       <Posuvnik nazov="Veľkosť nadpisov" hodnota={Math.round(st.nadpisy * 100)} min={70} max={150} krok={5} jednotka=" %" zmen={(n) => zmen({ nadpisy: n / 100 }, "nadpisy")} />
+      <Volby nazov="Zvýraznené *slovo*" hodnota={st.zvyraznenie} volby={[["farba", "Farbou"], ["kurziva", "Kurzívou"], ["obrys", "Obrysom"], ["ciara", "Čiarou"]]} zmen={(v) => zmen({ zvyraznenie: v })} />
+      <Volby nazov="Text nad nadpisom" hodnota={st.znacka} volby={[["ziadna", "Žiadny"], ["text", "Názov"], ["cislo", "Číslo a názov"]]} zmen={(v) => zmen({ znacka: v })} />
+      <label className={s.prepinac}><input type="checkbox" checked={st.verzalky} onChange={(e) => zmen({ verzalky: e.target.checked })} /><span>Nadpisy veľkými písmenami</span></label>
     </div>
     <div className={s.skupina}><h3>Tvary</h3>
       <Volby nazov="Tlačidlá" hodnota={st.tlacidlo} volby={[["pilulka", "Pilulka"], ["oble", "Oblé"], ["hranate", "Hranaté"]]} zmen={(v) => zmen({ tlacidlo: v })} />
@@ -113,7 +121,7 @@ export function PanelStyl({ stav, uprav }: P) {
       <Volby nazov="Nadpis sekcie" hodnota={st.hlava} volby={[["nad", "Nad"], ["vedla", "Vedľa"], ["stred", "V strede"]]} zmen={(v) => zmen({ hlava: v })} />
       <Volby nazov="Vzdušnosť" hodnota={st.hustota} volby={[["tesna", "Tesná"], ["bezna", "Bežná"], ["vzdusna", "Vzdušná"]]} zmen={(v) => zmen({ hustota: v })} />
       <Posuvnik nazov="Zaoblenie" hodnota={st.zaoblenie} min={0} max={40} krok={1} jednotka=" px" zmen={(n) => zmen({ zaoblenie: n }, "zaoblenie")} />
-      <Volby nazov="Kresba namiesto fotky" hodnota={st.motiv} volby={[["vlny", "Vlny"], ["obluky", "Oblúky"], ["kruhy", "Kruhy"], ["pasy", "Pásy"]]} zmen={(v) => zmen({ motiv: v })} />
+      <Volby nazov="Kresba namiesto fotky" hodnota={st.motiv} volby={[["vlny", "Vlny"], ["obluky", "Oblúky"], ["kruhy", "Kruhy"], ["pasy", "Pásy"], ["kvety", "Kvety"], ["strih", "Nožnice"], ["cinka", "Činky"], ["salka", "Káva"], ["kamene", "Wellness"], ["tanier", "Jedlo"], ["izba", "Interiér"], ["karty", "Karty"], ["tricko", "Oblečenie"], ["vrstvy", "Technika"]]} zmen={(v) => zmen({ motiv: v })} />
       <label className={s.prepinac}><input type="checkbox" checked={st.animacie} onChange={(e) => zmen({ animacie: e.target.checked })} /><span>Jemné odkrývanie pri rolovaní</span></label>
     </div>
   </>);

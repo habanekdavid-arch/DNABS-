@@ -56,6 +56,12 @@ window.dnabsWeb=function(){
     });
   });
 
+  $('.w-premena').forEach(function(b){var i=b.querySelector('input');i.oninput=function(){b.style.setProperty('--x',i.value+'%')}});
+  $('.w-zalozky button').forEach(function(b){b.onclick=function(){var o=b.closest('.w-menu-obal');
+    $('.w-zalozky button',o).forEach(function(q){q.setAttribute('aria-pressed',q===b)});
+    $('[data-g]',o).forEach(function(q){q.hidden=q.dataset.g!==b.dataset.sk})}});
+  $('[data-tovar]').forEach(function(a){a.addEventListener('click',function(){var s=document.querySelector('#kontakt textarea');if(s)s.value=a.dataset.tovar})});
+
   $('[data-rez]').forEach(function(f){
     var r=JSON.parse(f.dataset.rez),dni=f.querySelector('.w-dni'),casy=f.querySelector('.w-casy'),den='',cas='',btn;
     var min=function(t){var x=t.split(':');return +x[0]*60+(+x[1]||0)};
@@ -99,7 +105,7 @@ export const SKRIPT_EDITORA = String.raw`
     if(a&&!t&&(a.getAttribute('href')||'').charAt(0)==='#'){var c=document.getElementById(a.getAttribute('href').slice(1));if(c)c.scrollIntoView({behavior:'smooth'})}
     if(t&&e.target.closest('button,summary,label'))e.preventDefault();
     if(o&&!t){posli({typ:'obrazok',cesta:o.dataset.obr})}
-    if(t&&t!==pise){t.setAttribute('contenteditable','plaintext-only');if(t.contentEditable!=='plaintext-only')t.setAttribute('contenteditable','true');t.focus();pise=t}
+    if(t&&t!==pise){t.setAttribute('contenteditable','plaintext-only');if(t.contentEditable!=='plaintext-only')t.setAttribute('contenteditable','true');if(t.dataset.zdroj!=null){t.textContent=t.dataset.zdroj;delete t.dataset.zdroj}t.focus();pise=t}
     if(s&&s.dataset.s!==vybrana){vybrana=s.dataset.s;oznac();posli({typ:'vyber',id:vybrana})}
   },true);
   document.addEventListener('input',function(e){if(e.target===pise)posli({typ:'text',cesta:pise.dataset.e,hodnota:pise.innerText.replace(/\n{3,}/g,'\n\n')})});

@@ -55,9 +55,11 @@ z náhľadu skopírovať, rovnako ako z každého webu.
 
 | Súbor v `src/lib/stavitel/` | Na čo je |
 | --- | --- |
-| `odbory.ts` | Texty, služby a ceny pre 13 odborov |
+| `koncepty.ts` | 14 konceptov: poradie sekcií a texty |
+| `kresby.ts` | Kresby namiesto fotiek |
+| `odbory.ts` | Texty, služby a ceny pre 17 odborov |
 | `schema.ts` | Čo obsahuje každá sekcia. Vzniká z nej formulár aj kontrola dát |
-| `temy.ts` | 8 tém, 12 palet, 14 písiem |
+| `temy.ts` | 8 tém, 14 vzhľadov konceptov, 12 palet, 27 písiem |
 | `vykresli.ts` | Zo stavu spraví HTML. Jediné miesto, kde web vzniká |
 | `css.ts`, `skript.ts` | Vzhľad a správanie hotového webu |
 | `kontrola.ts` | Kontrola pred zverejnením |
@@ -65,6 +67,16 @@ z náhľadu skopírovať, rovnako ako z každého webu.
 | `ulozisko.ts` | Ukladanie návrhov a kódy na stiahnutie |
 
 Editor je v `src/components/stavitel/`.
+
+## Koncepty a práva
+
+Koncepty vznikli z vizuálnych návrhov, ktoré DNABS robil pre firmy a nepredal.
+Prevzatý je len vizuálny smer. Logá, názvy, slogany, texty, adresy, recenzie
+a fotky tých firiem v nich nie sú a nesmú sa tam dostať.
+
+- Platené a demo písma z návrhov sú nahradené voľnými s licenciou OFL.
+- Fotky misiek (`miska-1` až `miska-6`) sú z návrhu pre poke bistro. Pred
+  predajom over, že sú tvoje, inak ich zmaž a ukážu sa kresby.
 
 ## 5. Časté úpravy — prompty pre Claude Code
 
@@ -74,6 +86,17 @@ Editor je v `src/components/stavitel/`.
 V src/lib/stavitel/odbory.ts pridaj odbor [NÁZOV] podľa vzoru existujúcich.
 Texty píš po slovensky a vecne. Žiadne vymyslené čísla, roky ani recenzie.
 Ceny sú ukážkové. Potom spusti npx tsc --noEmit a ukáž mi odbor v prehliadači.
+```
+
+**Nový koncept z návrhu, ktorý sa nepredal**
+
+```
+Podľa priloženého návrhu pridaj do staviteľa koncept [NÁZOV].
+Preber LEN vizuálny smer: farby, typ písma, rozloženie a rytmus.
+Nepreberaj logo, názov firmy, slogan, texty, adresu, recenzie, ceny ani fotky.
+Štýl daj do TEMY_KONCEPTOV v temy.ts, sekcie a nové texty do koncepty.ts,
+náhľad 720 × 480 do public/stavitel/koncepty/<id>.webp.
+Písmo musí mať ľ š č ť ž ý á í é ú ä ň ô ŕ ĺ a voľnú licenciu (OFL).
 ```
 
 **Nová sekcia**

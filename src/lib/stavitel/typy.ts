@@ -6,8 +6,8 @@
    ─────────────────────────────────────────────────────────────────── */
 
 export const TYPY_SEKCII = [
-  "hero", "sluzby", "kalkulacka", "rezervacia", "galeria", "onas", "postup",
-  "cennik", "recenzie", "faq", "vyzva", "text", "kontakt",
+  "hero", "pas", "cisla", "sluzby", "kalkulacka", "rezervacia", "galeria", "onas", "postup",
+  "cennik", "premena", "tim", "vernost", "recenzie", "faq", "vyzva", "text", "kontakt",
 ] as const;
 export type TypSekcie = (typeof TYPY_SEKCII)[number];
 
@@ -31,11 +31,16 @@ export type Sekcia = {
 export const JAZYKY_WEBU = ["sk", "cs", "en", "de"] as const;
 export type JazykWebu = (typeof JAZYKY_WEBU)[number];
 
+export const MOTIVY = ["vlny", "obluky", "kruhy", "pasy", "kvety", "strih", "cinka", "salka", "kamene", "tanier", "izba", "karty", "tricko", "vrstvy"] as const;
+export type Motiv = (typeof MOTIVY)[number];
+
 export type Styl = {
   tema: string;
   pozadie: string;
   text: string;
   akcent: string;
+  /** Druhá farba: farebné dlaždice a drobnosti. */
+  akcent2: string;
   pismoNadpis: string;
   pismoText: string;
   /** Kde má sekcia nadpis: nad obsahom, vedľa neho alebo v strede. */
@@ -47,7 +52,12 @@ export type Styl = {
   hustota: "tesna" | "bezna" | "vzdusna";
   /** Násobok veľkosti nadpisov, 0.8 – 1.4. */
   nadpisy: number;
-  motiv: "vlny" | "obluky" | "kruhy" | "pasy";
+  motiv: Motiv;
+  /** Drobný text nad nadpisom sekcie. */
+  znacka: "ziadna" | "text" | "cislo";
+  /** Ako vyzerá *slovo* medzi hviezdičkami v nadpise. */
+  zvyraznenie: "farba" | "obrys" | "kurziva" | "ciara";
+  verzalky: boolean;
   animacie: boolean;
 };
 

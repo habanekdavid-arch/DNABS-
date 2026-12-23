@@ -31,32 +31,45 @@ export type SchemaSekcie = {
   data: Record<string, Hodnota>;
 };
 
-const nadpis: Pole = { k: "nadpis", nazov: "Nadpis", typ: "text" };
+const nadpis: Pole = { k: "nadpis", nazov: "Nadpis", typ: "text", pomoc: "Slovo medzi *hviezdičkami* sa zvýrazní." };
 const uvod: Pole = { k: "uvod", nazov: "Krátky úvod", typ: "dlhy" };
 const obrazok: Pole = { k: "obrazok", nazov: "Fotka", typ: "obrazok" };
 const alt: Pole = { k: "alt", nazov: "Čo je na fotke", typ: "text", pomoc: "Prečíta ho Google aj čítačka pre nevidiacich." };
 
 const CIELE: [string, string][] = [
-  ["kalkulacka", "Kalkulačka"], ["rezervacia", "Rezervácia"], ["kontakt", "Kontakt"], ["sluzby", "Služby"], ["cennik", "Cenník"], ["galeria", "Galéria"], ["telefon", "Zavolať"],
+  ["kalkulacka", "Kalkulačka"], ["rezervacia", "Rezervácia"], ["kontakt", "Kontakt"], ["sluzby", "Služby"], ["cennik", "Cenník"], ["galeria", "Galéria"], ["onas", "O nás"], ["postup", "Ako to prebieha"], ["premena", "Pred a po"], ["telefon", "Zavolať"],
 ];
 
 export const SCHEMA: Record<TypSekcie, SchemaSekcie> = {
   hero: {
     nazov: "Úvod", popis: "Prvé, čo návštevník uvidí", kotva: "uvod", menu: { sk: "Úvod", cs: "Úvod", en: "Home", de: "Start" },
-    varianty: [["rozdelene", "Text a fotka vedľa seba"], ["plne", "Fotka cez celú šírku"], ["typo", "Len veľký nadpis"], ["ramik", "Fotka pod nadpisom"]],
+    varianty: [["rozdelene", "Text a fotka vedľa seba"], ["plne", "Fotka cez celú šírku"], ["typo", "Len veľký nadpis"], ["ramik", "Fotka pod nadpisom"], ["stred", "Text v strede fotky"], ["trojica", "Tri tvarované fotky"]],
     pozadie: "zaklad",
     polia: [
       { ...nadpis, typ: "dlhy" }, { k: "podnadpis", nazov: "Podnadpis", typ: "dlhy" },
       { k: "tlacidlo1", nazov: "Hlavné tlačidlo", typ: "text" }, { k: "ciel1", nazov: "Kam vedie", typ: "volba", volby: CIELE },
       { k: "tlacidlo2", nazov: "Druhé tlačidlo", typ: "text", pomoc: "Nechaj prázdne a nezobrazí sa." }, { k: "ciel2", nazov: "Kam vedie", typ: "volba", volby: CIELE },
       { k: "poznamka", nazov: "Drobný text pod tlačidlami", typ: "text" }, obrazok, alt,
+      { k: "obrazok2", nazov: "Druhá fotka", typ: "obrazok", pomoc: "Len pri rozložení s tromi fotkami." }, { k: "obrazok3", nazov: "Tretia fotka", typ: "obrazok" },
     ],
     zoznamy: [],
-    data: { nadpis: "Nadpis, ktorý povie, čo robíš", podnadpis: "", tlacidlo1: "Napíšte nám", ciel1: "kontakt", tlacidlo2: "", ciel2: "sluzby", poznamka: "", obrazok: "", alt: "" },
+    data: { nadpis: "Nadpis, ktorý povie, čo robíš", podnadpis: "", tlacidlo1: "Napíšte nám", ciel1: "kontakt", tlacidlo2: "", ciel2: "sluzby", poznamka: "", obrazok: "", alt: "", obrazok2: "", obrazok3: "" },
+  },
+  pas: {
+    nazov: "Bežiaci pás", popis: "Slová, ktoré plynú cez web", kotva: "pas", menu: { sk: "", cs: "", en: "", de: "" },
+    varianty: [["rovny", "Rovný"], ["sikmy", "Naklonený"], ["jemny", "Tenký"]], pozadie: "akcent", polia: [],
+    zoznamy: [{ k: "polozky", nazov: "Slová", jedna: "slovo", max: 12, polia: [{ k: "nazov", nazov: "Text", typ: "text" }], nova: { nazov: "Nové slovo" } }],
+    data: {},
+  },
+  cisla: {
+    nazov: "Čísla", popis: "Tri až štyri fakty v rade", kotva: "cisla", menu: { sk: "", cs: "", en: "", de: "" },
+    varianty: [["rad", "V rade"], ["karty", "Vo farebných kartách"]], pozadie: "zaklad", polia: [],
+    zoznamy: [{ k: "polozky", nazov: "Čísla", jedna: "číslo", max: 6, polia: [{ k: "hodnota", nazov: "Číslo alebo slovo", typ: "text", pomoc: "Len to, čo vieš doložiť." }, { k: "nazov", nazov: "Čo znamená", typ: "text" }], nova: { hodnota: "0", nazov: "čo to znamená" } }],
+    data: {},
   },
   sluzby: {
     nazov: "Služby", popis: "Čo ponúkaš", kotva: "sluzby", menu: { sk: "Služby", cs: "Služby", en: "Services", de: "Leistungen" },
-    varianty: [["karty", "Karty"], ["zoznam", "Riadky"], ["fotky", "Karty s fotkou"]], pozadie: "plocha",
+    varianty: [["karty", "Karty"], ["zoznam", "Riadky"], ["fotky", "Karty s fotkou"], ["produkty", "Produkty s objednaním"]], pozadie: "plocha",
     polia: [nadpis, uvod],
     zoznamy: [{ k: "polozky", nazov: "Služby", jedna: "službu", max: 12, polia: [{ k: "ikona", nazov: "Ikona", typ: "ikona" }, { k: "nazov", nazov: "Názov", typ: "text" }, { k: "text", nazov: "Popis", typ: "dlhy" }, { k: "cena", nazov: "Cena", typ: "text", pomoc: "Napr. od 30 €. Nepovinné." }, obrazok, alt], nova: { ikona: "hviezda", nazov: "Nová služba", text: "Čo za to zákazník dostane.", cena: "", obrazok: "", alt: "" } }],
     data: { nadpis: "Čo pre vás urobíme", uvod: "" },
@@ -111,9 +124,27 @@ export const SCHEMA: Record<TypSekcie, SchemaSekcie> = {
   },
   cennik: {
     nazov: "Cenník", popis: "Balíky alebo zoznam cien", kotva: "cennik", menu: { sk: "Cenník", cs: "Ceník", en: "Pricing", de: "Preise" },
-    varianty: [["zoznam", "Zoznam cien"], ["baliky", "Balíky vedľa seba"]], pozadie: "zaklad", polia: [nadpis, uvod, { k: "poznamka", nazov: "Poznámka", typ: "text" }],
-    zoznamy: [{ k: "polozky", nazov: "Položky", jedna: "položku", max: 40, polia: [{ k: "nazov", nazov: "Názov", typ: "text" }, { k: "cena", nazov: "Cena", typ: "text" }, { k: "text", nazov: "Čo obsahuje", typ: "dlhy", pomoc: "Pri balíkoch každý riadok = jeden bod." }, { k: "zvyraznit", nazov: "Zvýrazniť", typ: "prepinac" }], nova: { nazov: "Nová položka", cena: "0 €", text: "", zvyraznit: false } }],
+    varianty: [["zoznam", "Zoznam cien"], ["baliky", "Balíky vedľa seba"], ["menu", "Menu s kategóriami"]], pozadie: "zaklad", polia: [nadpis, uvod, { k: "poznamka", nazov: "Poznámka", typ: "text" }],
+    zoznamy: [{ k: "polozky", nazov: "Položky", jedna: "položku", max: 40, polia: [{ k: "nazov", nazov: "Názov", typ: "text" }, { k: "cena", nazov: "Cena", typ: "text" }, { k: "text", nazov: "Čo obsahuje", typ: "dlhy", pomoc: "Pri balíkoch každý riadok = jeden bod." }, { k: "skupina", nazov: "Kategória", typ: "text", pomoc: "Pri menu, napr. Pizza alebo Nápoje." }, { k: "zvyraznit", nazov: "Zvýrazniť", typ: "prepinac" }], nova: { nazov: "Nová položka", cena: "0 €", text: "", skupina: "", zvyraznit: false } }],
     data: { nadpis: "Cenník", uvod: "", poznamka: "" },
+  },
+  premena: {
+    nazov: "Pred a po", popis: "Posuvník medzi dvoma fotkami", kotva: "premena", menu: { sk: "Premeny", cs: "Proměny", en: "Before & after", de: "Vorher & nachher" },
+    varianty: [["siroka", "Široká"], ["uzka", "Užšia"]], pozadie: "zaklad",
+    polia: [nadpis, uvod, { k: "obrazok", nazov: "Fotka pred", typ: "obrazok" }, { k: "obrazok2", nazov: "Fotka po", typ: "obrazok", pomoc: "Najlepšie z rovnakého miesta." }, alt, { k: "pred", nazov: "Popis vľavo", typ: "text" }, { k: "po", nazov: "Popis vpravo", typ: "text" }], zoznamy: [],
+    data: { nadpis: "Ten istý priestor", uvod: "", obrazok: "", obrazok2: "", alt: "", pred: "Pred", po: "Po" },
+  },
+  tim: {
+    nazov: "Tím", popis: "Ľudia, ktorých zákazník stretne", kotva: "tim", menu: { sk: "Tím", cs: "Tým", en: "Team", de: "Team" },
+    varianty: [["karty", "Veľké fotky"], ["male", "Malé fotky"]], pozadie: "zaklad", polia: [nadpis, uvod],
+    zoznamy: [{ k: "polozky", nazov: "Ľudia", jedna: "človeka", max: 12, polia: [{ k: "nazov", nazov: "Meno", typ: "text" }, { k: "text", nazov: "Čo robí", typ: "text" }, obrazok, alt], nova: { nazov: "Meno", text: "Čo robí", obrazok: "", alt: "" } }],
+    data: { nadpis: "Kto sa o vás postará", uvod: "" },
+  },
+  vernost: {
+    nazov: "Vernostná karta", popis: "Pečiatky a odmena", kotva: "vernost", menu: { sk: "Karta", cs: "Karta", en: "Loyalty", de: "Karte" },
+    varianty: [["vpravo", "Karta vpravo"], ["vlavo", "Karta vľavo"]], pozadie: "plocha",
+    polia: [nadpis, uvod, { k: "pocet", nazov: "Počet pečiatok", typ: "cislo", min: 4, max: 12 }, { k: "karta", nazov: "Nápis na karte", typ: "text" }, { k: "odmena", nazov: "Odmena", typ: "text" }], zoznamy: [],
+    data: { nadpis: "Deväť káv. Desiata je od nás.", uvod: "Kartičku dostanete pri prvom nákupe.", pocet: 10, karta: "Vernostná karta", odmena: "Zadarmo" },
   },
   recenzie: {
     nazov: "Recenzie", popis: "Len skutočné slová zákazníkov", kotva: "recenzie", menu: { sk: "Recenzie", cs: "Recenze", en: "Reviews", de: "Bewertungen" },

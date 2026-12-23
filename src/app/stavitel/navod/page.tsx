@@ -23,6 +23,7 @@ export default function Navod() {
 
           <section id="zaciatok"><h2>Začiatok</h2>
             <ol>
+              <li><b>Vyber koncept.</b> Štrnásť hotových webov, od barbershopu po interiérový dizajn. Dostaneš celú stránku s textami, farbami aj kresbami. Keď si k nemu zvolíš iný odbor, ostane vzhľad a texty sa zmenia. Koncept môžeš aj preskočiť.</li>
               <li><b>Vyber odbor.</b> Podľa neho sa pripravia texty, služby aj otázky. Ak svoj odbor nenájdeš, zvoľ „Iný odbor“.</li>
               <li><b>Povedz, čo má zákazník urobiť.</b> Vypočítať si cenu, objednať sa, alebo ti napísať. Od toho závisí, čo je na webe hlavné.</li>
               <li><b>Doplň názov, mesto a kontakt.</b> Ak ich ešte nemáš, preskoč to.</li>
@@ -37,16 +38,20 @@ export default function Navod() {
             <ul>
               <li><b>Poradie:</b> ťahaj sekciu za bodky alebo použi šípky.</li>
               <li><b>Skrytie:</b> ikona oka. Skrytá sekcia ostane v editore, na webe nebude.</li>
-              <li><b>Pridanie:</b> tlačidlo Pridať sekciu, na výber je 13 druhov.</li>
-              <li><b>Rozloženie:</b> každá sekcia má dve až štyri podoby. Prepínajú sa hore v paneli sekcie.</li>
+              <li><b>Pridanie:</b> tlačidlo Pridať sekciu, na výber je 18 druhov. Nové sú napríklad bežiaci pás, posuvník pred a po, tím a vernostná karta.</li>
+              <li><b>Rozloženie:</b> každá sekcia má dve až šesť podôb. Prepínajú sa hore v paneli sekcie.</li>
               <li><b>Krok späť:</b> Ctrl + Z, na Macu Cmd + Z.</li>
             </ul>
             <Image src="/stavitel/navod-editor.webp" alt="Editor: vľavo zoznam sekcií, vpravo náhľad webu" width={1440} height={900} className={styles.foto} />
           </section>
 
           <section id="vzhlad"><h2>Vzhľad</h2>
-            <p>V karte Štýl začni jednou z ôsmich tém a potom uprav, čo chceš: tri farby, dve písma, tvar tlačidiel, kariet aj fotiek, veľkosť nadpisov a vzdušnosť.</p>
+            <p>V karte Štýl začni jednou z ôsmich tém alebo vzhľadom konceptu a potom uprav, čo chceš: štyri farby, dve písma, tvar tlačidiel, kariet aj fotiek, veľkosť nadpisov a vzdušnosť.</p>
             <p>Farbu textu na tlačidlách a šedé odtiene dopočíta staviteľ, aby sa všetko dalo prečítať. Keď sa text a pozadie k sebe nehodia, upozorní ťa.</p>
+          </section>
+
+          <section id="zvyraznenie"><h2>Zvýraznené slovo v nadpise</h2>
+            <p>Daj slovo medzi hviezdičky, napríklad <b>Strih na *mieru*</b>. Na webe bude bez hviezdičiek a zvýraznené. Či farbou, kurzívou, obrysom alebo čiarou, si vyberieš v karte Štýl.</p>
           </section>
 
           <section id="kalkulacka"><h2>Kalkulačka</h2>
@@ -67,6 +72,7 @@ export default function Navod() {
           </section>
 
           <section id="fotky"><h2>Fotky</h2>
+            <p>Kým nevložíš vlastné fotky, web ukazuje kresby v tvojich farbách. Misky v koncepte Miska sú vzorové obrázky, pred zverejnením ich vymeň za svoje.</p>
             <p>Klikni na obrázok v náhľade a vyber fotku z počítača alebo telefónu. Staviteľ ju sám zmenší. Ku každej napíš, čo na nej je.</p>
             <p>Kým fotku nemáš, web ukazuje farebnú kresbu. Používaj vlastné fotky alebo také, na ktoré máš súhlas. Fotky z Googlu si brať nemôžeš.</p>
           </section>
