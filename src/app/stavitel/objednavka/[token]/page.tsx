@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import AmbientBlobs from "@/components/AmbientBlobs";
+import Footer from "@/components/Footer";
+import Nav from "@/components/Nav";
 import { notFound } from "next/navigation";
 import { objednavkaPodlaTokenu, overNavrat } from "@/lib/stavitel/objednavky";
 import { cennik, skusobnePlatby } from "@/lib/stavitel/platby";
@@ -10,6 +12,7 @@ import styles from "./page.module.css";
 
 export const metadata: Metadata = { title: "Tvoja objednávka", robots: { index: false, follow: false }, referrer: "no-referrer" };
 
+const FARBY = ["#E24A08", "#563387", "#1E6FA8", "#12A03F"];
 const KROKY = ["Záloha", "Príprava", "Web je online", "Hotovo"];
 const KDE = { caka: 0, zaplatena: 1, pracujeme: 1, online: 2, hotova: 4, zrusena: -1 } as const;
 
@@ -29,14 +32,15 @@ export default async function StranaObjednavky({ params, searchParams }: { param
   }[o.stav];
 
   return (
-    <div className={styles.obal}>
-      <header><Link href="/" className={styles.znacka}>DNABS</Link></header>
+    <><div className={styles.obal}>
+      <AmbientBlobs />
+      <Nav />
       <main>
         {skusobnePlatby() && <p className={styles.skuska}>Skúšobný režim: nikto nič neplatí.{cennik()?.skusobny ? " Aj cena je skúšobná." : ""}</p>}
-        <p className={styles.firma}>{o.firma}</p>
-        <h1>{text[0]}</h1>
+        <p className="fig-label">[ {o.firma} ]</p>
+        <h1 className="fig-title" data-fx>{text[0]}</h1>
         <p className={styles.uvod}>{text[1]}</p>
-        {kde >= 0 && <ol className={styles.kroky}>{KROKY.map((k, i) => <li key={k} data-stav={i < kde ? "hotovo" : i === kde ? "teraz" : undefined} aria-current={i === kde ? "step" : undefined}>{k}</li>)}</ol>}
+        {kde >= 0 && <ol className={styles.kroky}>{KROKY.map((k, i) => <li key={k} style={{ "--c": FARBY[i] } as React.CSSProperties} data-stav={i < kde ? "hotovo" : i === kde ? "teraz" : undefined} aria-current={i === kde ? "step" : undefined}><span className="fig-tileHead"><span>Krok 0{i + 1} <span className="fig-sep">/ 04</span></span>{i < kde ? <span className="fig-stav">Hotovo</span> : i === kde && <span className="fig-stav"><i className="fig-dioda" aria-hidden />Teraz</span>}</span><b>{k}</b><span className={styles.track} aria-hidden /></li>)}</ol>}
         {platba && o.stav === "caka" && !skusobnePlatby() && <p className={styles.hlaska} role="status">Platbu ešte overujeme. O chvíľu stránku obnov, neplať druhýkrát.</p>}
         {chyba && <p className={styles.hlaska} role="alert">Platobnú stránku sa nepodarilo otvoriť. Nič si nezaplatil, skús to znova alebo nám napíš.</p>}
         <div className={styles.akcie}>
@@ -47,14 +51,15 @@ export default async function StranaObjednavky({ params, searchParams }: { param
           </> : null}
           <a className={styles.odkaz} href={`/navrh/${o.navrh_id}`} target="_blank">Pozrieť objednaný návrh</a>
         </div>
-        <dl className={styles.ceny}>
+        <div className={styles.panel}><h2>Platby</h2><dl className={styles.ceny}>
           <div><dt>Cena webu</dt><dd>{eura(o.cena)}</dd></div>
           <div><dt>Záloha{o.zaloha_platba ? ", zaplatená" : ""}</dt><dd>{eura(o.zaloha)}</dd></div>
           <div><dt>Doplatok po spustení{o.doplatok_platba ? ", zaplatený" : ""}</dt><dd>{eura(doplatok)}</dd></div>
           {o.mesacne > 0 && <div><dt>Hosting a podpora, od doplatenia</dt><dd>{eura(o.mesacne)} mesačne</dd></div>}
-        </dl>
+        </dl></div>
         <p className={styles.pata}>Odkaz na túto stránku si ulož. Otázky? <a href="mailto:contact.dnabs@gmail.com">contact.dnabs@gmail.com</a></p>
       </main>
     </div>
+    <Footer /></>
   );
 }

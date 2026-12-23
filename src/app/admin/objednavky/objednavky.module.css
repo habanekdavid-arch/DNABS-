@@ -1,15 +1,16 @@
 .zoznam{list-style:none;padding:0;margin:0;display:grid;gap:16px;max-width:980px;font-size:15.5px;line-height:1.5;}
-.zoznam>li{background:#fff;border:1px solid rgba(10,10,10,.14);border-radius:16px;padding:22px 24px;display:grid;gap:10px;}
+.zoznam>li{background:linear-gradient(180deg,#fff,rgba(255,255,255,.7));border:1px solid rgba(14,14,17,.12);border-radius:22px;padding:22px 24px;display:grid;gap:10px;}
 .zoznam>li[data-stav=zrusena],.zoznam>li[data-stav=caka]{background:transparent;}
-.hlava{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 20px;align-items:center;}.hlava h2{font-size:21px;font-weight:700;overflow-wrap:anywhere;}
-.stav{background:#ececf1;border-radius:99px;padding:5px 13px;font-size:14px;font-weight:600;}
-li[data-stav=zaplatena] .stav,li[data-stav=pracujeme] .stav{background:#6637ed;color:#fff;}li[data-stav=online] .stav{background:#ffd9c2;}li[data-stav=hotova] .stav{background:#c9f0d6;}
+.hlava{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 20px;align-items:center;}.hlava h2{font-family:var(--manrope);font-size:24px;font-weight:800;letter-spacing:-.03em;overflow-wrap:anywhere;}
+.stav{background:#ececf1;border-radius:99px;padding:5px 13px;font:400 12px var(--gmono);letter-spacing:.06em;text-transform:uppercase;}
+li[data-stav=zaplatena] .stav,li[data-stav=pracujeme] .stav{background:#563387;color:#fff;}li[data-stav=online] .stav{background:#ffd9c2;}li[data-stav=hotova] .stav{background:#c9f0d6;}
 .teraz{font-weight:600;}
 .zoznam blockquote{margin:0;padding:10px 14px;background:#f5f4f0;border-radius:10px;white-space:pre-line;}
-.zoznam a{color:#4f24cf;text-underline-offset:3px;}
+.zoznam a{color:#563387;text-underline-offset:3px;}
 .akcie{display:flex;flex-wrap:wrap;gap:6px 20px;}
 .praca{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start;border-top:1px solid rgba(10,10,10,.1);padding-top:16px;margin-top:4px;}.praca details{flex-basis:100%;}.praca small{flex-basis:100%;color:rgba(10,10,10,.66);font-size:14px;}
 .praca details form{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-top:14px;}.praca label{display:grid;gap:5px;flex:1 1 300px;font-size:14px;}.praca summary{cursor:pointer;}
 .praca input{min-height:42px;padding:8px 12px;border:1px solid rgba(10,10,10,.24);border-radius:10px;font:inherit;background:#fff;}
-.hlavne,.vedlajsie{min-height:42px;padding:8px 18px;border-radius:99px;font:inherit;font-weight:600;cursor:pointer;}.hlavne{background:#0a0a0a;color:#fff;border:0;}.vedlajsie{background:#fff;color:#0a0a0a;border:1px solid rgba(10,10,10,.3);}.hlavne:disabled,.vedlajsie:disabled{opacity:.5;cursor:default;}
+.hlavne,.vedlajsie{min-height:42px;padding:8px 18px;border-radius:99px;font:inherit;font-weight:600;cursor:pointer;}.hlavne{background:#0e0e11;color:#fff;border:0;}.vedlajsie{background:#fff;color:#0a0a0a;border:1px solid rgba(10,10,10,.3);}.hlavne:disabled,.vedlajsie:disabled{opacity:.5;cursor:default;}
 .sprava{background:#e9e3fd;border-radius:12px;padding:13px 18px;margin-bottom:20px;max-width:980px;overflow-wrap:anywhere;}
+.hlavne:not(:disabled):hover{background:#563387;}

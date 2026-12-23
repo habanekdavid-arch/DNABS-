@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import AmbientBlobs from "@/components/AmbientBlobs";
+import Footer from "@/components/Footer";
+import Nav from "@/components/Nav";
+import MagnetickeTlacidlo from "@/components/hero/MagnetickeTlacidlo";
 import styles from "./page.module.css";
 
 export const metadata: Metadata = {
@@ -14,13 +18,19 @@ const OBSAH = [["zaciatok", "Začiatok"], ["texty", "Texty a sekcie"], ["vzhlad"
 export default function Navod() {
   return (
     <div className={styles.obal}>
-      <header><Link href="/" className={styles.znacka}>DNABS</Link><Link href="/stavitel" className={styles.tlacidlo}>Otvoriť staviteľ</Link></header>
+      <header className={styles.hero}>
+        <AmbientBlobs />
+        <Nav />
+        <div className={styles.heroVnutro} id="top">
+          <p className="fig-label">[ Návod — staviteľ webu ]</p>
+          <h1 data-fx data-fx-idle><span>Od prvého kliknutia</span> <span className={styles.fialova}>po vlastnú doménu</span></h1>
+          <p className={styles.uvod}>Staviteľ nevyžaduje žiadne programovanie. Všetko, čo zmeníš, vidíš hneď v náhľade.</p>
+          <MagnetickeTlacidlo href="/stavitel" label="Otvoriť staviteľ" />
+        </div>
+      </header>
       <div className={styles.mriezka}>
         <nav aria-label="Obsah návodu"><ul>{OBSAH.map(([id, n]) => <li key={id}><a href={`#${id}`}>{n}</a></li>)}</ul></nav>
-        <main id="top">
-          <h1>Od prvého kliknutia po vlastnú doménu</h1>
-          <p className={styles.uvod}>Staviteľ nevyžaduje žiadne programovanie. Všetko, čo zmeníš, vidíš hneď v náhľade.</p>
-
+        <main>
           <section id="zaciatok"><h2>Začiatok</h2>
             <ol>
               <li><b>Vyber koncept.</b> Štrnásť hotových webov, od barbershopu po interiérový dizajn. Dostaneš celú stránku s textami, farbami aj kresbami. Keď si k nemu zvolíš iný odbor, ostane vzhľad a texty sa zmenia. Koncept môžeš aj preskočiť.</li>
@@ -29,7 +39,7 @@ export default function Navod() {
               <li><b>Doplň názov, mesto a kontakt.</b> Ak ich ešte nemáš, preskoč to.</li>
               <li><b>Klikni na štýl.</b> Neskôr si ho môžeš zmeniť bez straty textov.</li>
             </ol>
-            <Image src="/stavitel/navod-sprievodca.webp" alt="Štyri otázky na začiatku a vedľa nich živý náhľad webu" width={1440} height={900} className={styles.foto} />
+            <Image src="/stavitel/navod-sprievodca.webp" alt="Vyplnenie údajov o firme a vedľa nich živý náhľad webu" width={1440} height={900} className={styles.foto} />
             <p>Práca sa ukladá sama do tvojho prehliadača. Keď stránku zavrieš a vrátiš sa na tom istom počítači, ponúkne ti pokračovať.</p>
           </section>
 
@@ -119,9 +129,10 @@ export default function Navod() {
               <dt>Potrebujem viac podstránok, e-shop alebo platby</dt><dd>To staviteľ nerobí. <Link href="/#kontakt">Napíš nám</Link> a spravíme to na mieru.</dd>
             </dl>
           </section>
-          <p><Link href="/stavitel" className={styles.tlacidlo}>Postaviť si web</Link></p>
+          <div className={styles.zaver}><MagnetickeTlacidlo href="/stavitel" label="Postaviť si web" /></div>
         </main>
       </div>
+      <Footer />
     </div>
   );
 }

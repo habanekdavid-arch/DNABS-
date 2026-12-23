@@ -209,12 +209,12 @@ ${stav.vlastneCss.replace(/</g, "")}`;
 
 /** Pridá sa len v editore: rámik okolo vybranej sekcie a prvkov. */
 export const CSS_EDITORA = `
-[data-s]{cursor:default}[data-s]:hover{box-shadow:inset 0 0 0 2px rgba(102,55,237,.35)}[data-s].e-vybrana{box-shadow:inset 0 0 0 3px #6637ed}
-[data-e]{cursor:text;border-radius:3px}[data-e]:hover{outline:2px dashed rgba(102,55,237,.7);outline-offset:4px}[data-e]:focus{outline:2px solid #6637ed;outline-offset:4px}
+[data-s]{cursor:default}[data-s]:hover{box-shadow:inset 0 0 0 2px rgba(86,51,135,.35)}[data-s].e-vybrana{box-shadow:inset 0 0 0 3px #563387}
+[data-e]{cursor:text;border-radius:3px}[data-e]:hover{outline:2px dashed rgba(86,51,135,.7);outline-offset:4px}[data-e]:focus{outline:2px solid #563387;outline-offset:4px}
 [data-e]:empty{min-width:3em;min-height:1em;display:inline-block}[data-e]:empty::before{content:attr(data-prazdne);opacity:.5}
-[data-obr]{cursor:pointer}[data-obr]::after{content:"Zmeniť fotku";position:absolute;right:12px;top:12px;background:#0e0e11;color:#fff;font:600 13px system-ui;padding:8px 13px;border-radius:99px;opacity:0;transition:opacity .15s}[data-obr]:hover::after,[data-obr][data-chyba]::after{opacity:1}[data-obr][data-chyba]::after{content:"+ Pridať fotku"}
+[data-obr]{cursor:pointer}[data-obr]::after{content:"Zmeniť fotku";position:absolute;right:12px;top:12px;background:#0e0e11;color:#fff;font:500 13px system-ui;padding:10px 16px;border-radius:99px;opacity:0;transition:opacity .15s}[data-obr]:hover::after,[data-obr][data-chyba]::after{opacity:1}[data-obr][data-chyba]::after{content:"+ Pridať fotku"}
 [data-obr]::after{z-index:3}.v-stred>.w-in,.v-plne>.w-in{pointer-events:none}.v-stred>.w-in>*,.v-plne>.w-in>*{pointer-events:auto}
-.e-lista{position:fixed;right:14px;z-index:60;display:none;gap:2px;padding:4px;background:#0e0e11;border-radius:13px;box-shadow:0 8px 28px rgba(0,0,0,.3)}.e-lista button,.e-plus button{font:600 14px/1 system-ui;color:#fff;background:none;border:0;border-radius:9px;min-height:40px;min-width:40px;padding:0 13px;cursor:pointer}.e-lista button:hover{background:#6637ed}
-.e-plus{position:fixed;left:0;right:0;z-index:59;display:none;justify-content:center;pointer-events:none}.e-plus button{pointer-events:auto;background:#6637ed;border-radius:99px;padding:0 20px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
-.e-ciel{outline:5px solid #6637ed;outline-offset:-5px}.e-ciel::after{content:"Pusti fotku sem"!important;opacity:1!important}.e-ticho .e-lista,.e-ticho .e-plus{display:none!important}
-.e-skryta{opacity:.35}.e-ticho [data-obr]::after{display:none}`;
+.e-lista{position:fixed;right:14px;z-index:60;display:none;gap:2px;padding:5px;background:#0e0e11;border-radius:99px;box-shadow:0 16px 40px rgba(14,14,17,.34)}.e-lista button,.e-plus button{font:500 14px/1 system-ui;color:#fff;background:none;border:0;border-radius:99px;min-height:40px;min-width:40px;padding:0 13px;cursor:pointer}.e-lista button:hover{background:#563387}
+.e-plus{position:fixed;left:0;right:0;z-index:59;display:none;justify-content:center;pointer-events:none}.e-plus button{pointer-events:auto;background:#563387;border-radius:99px;padding:0 22px;box-shadow:0 14px 32px rgba(86,51,135,.45)}
+.e-ciel{outline:5px solid #563387;outline-offset:-5px}.e-ciel::after{content:"Pusti fotku sem"!important;opacity:1!important}.e-ticho .e-lista,.e-ticho .e-plus{display:none!important}
+.e-skryta{opacity:.35}.e-ticho [data-obr]::after{display:none}.e-plus button:hover{background:#6637ed}`;

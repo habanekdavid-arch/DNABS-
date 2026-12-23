@@ -1,7 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
+import logo from "@/assets/dnabs-logo-long.svg";
 import type { Cennik } from "@/lib/stavitel/platby";
 import type { Stav } from "@/lib/stavitel/typy";
 import { normalizuj } from "@/lib/stavitel/normalizuj";
@@ -18,7 +20,10 @@ import { DialogObjednavka, DialogStiahnut, DialogZdielat } from "./Dialogy";
 import { Tl } from "./Prvky";
 import s from "./Stavitel.module.css";
 
-const KARTY = [["sekcie", "Sekcie"], ["styl", "Štýl"], ["firma", "Firma"], ["web", "Web"], ["kontrola", "Kontrola"]] as const;
+const KARTY = [
+  ["sekcie", "Sekcie", "M4 4h16v5H4zM4 13h16v7H4z"], ["styl", "Štýl", "M12 3s6 6.500 6 11a6 6 0 0 1-12 0c0-4.500 6-11 6-11z"], ["firma", "Firma", "M4 9l1.500-5h13L20 9M5 9v11h14V9M4 9h16M10 20v-6h4v6"],
+  ["web", "Web", "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18"], ["kontrola", "Kontrola", "M4 12.500l5 5L20 6.500"],
+] as const;
 type Karta = (typeof KARTY)[number][0];
 type Historia = { minule: Stav[]; teraz: Stav; dalsie: Stav[]; kluc: string; cas: number };
 
@@ -163,13 +168,13 @@ export default function Stavitel({ lokalne, cennik }: { lokalne: boolean; cennik
   const hlaska = oznam && <div className={s.oznam} role="status">{oznam}</div>;
   const pisma = <link rel="stylesheet" href={vsetkyPismaUrl} />;
 
-  if (!stav || !h) return (<>{pisma}<Sprievodca naHotovo={(x) => otvor(x)} rozrobene={rozrobene ? rozrobene.stav.firma.nazov : null} naPokracuj={() => rozrobene && otvor(rozrobene.stav, rozrobene.odkaz)} naSubor={zoSuboru} />{hlaska}</>);
+  if (!stav || !h) return (<>{pisma}<Sprievodca cennik={cennik} naHotovo={(x) => otvor(x)} rozrobene={rozrobene ? rozrobene.stav.firma.nazov : null} naPokracuj={() => rozrobene && otvor(rozrobene.stav, rozrobene.odkaz)} naSubor={zoSuboru} />{hlaska}</>);
 
   return (
     <div className={s.editor}>
       {pisma}
       <header className={s.lista}>
-        <Link href="/" className={s.znacka} aria-label="DNABS, späť na úvod">DNABS</Link>
+        <Link href="/" className={s.znacka} aria-label="DNABS, späť na úvod"><Image src={logo} alt="" priority /><span>Staviteľ</span></Link>
         <Tl n="spat" popis="Krok späť (Ctrl Z)" onClick={spat} disabled={!h.minule.length} />
         <Tl n="znova" popis="Krok dopredu (Ctrl Y)" onClick={znova} disabled={!h.dalsie.length} />
         <div className={s.zariadenia} role="group" aria-label="Veľkosť náhľadu">
@@ -182,7 +187,7 @@ export default function Stavitel({ lokalne, cennik }: { lokalne: boolean; cennik
       </header>
 
       <nav className={s.karty} aria-label="Časti editora">
-        {KARTY.map(([k, n]) => <button key={k} type="button" aria-current={karta === k ? "page" : undefined} onClick={() => { setKarta(k); setVybrana(""); }}>{n}{k === "kontrola" && chyb > 0 && <span className={s.pocet}>{chyb}</span>}</button>)}
+        {KARTY.map(([k, n, d]) => <button key={k} type="button" aria-current={karta === k ? "page" : undefined} onClick={() => { setKarta(k); setVybrana(""); }}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={d} /></svg>{n}{k === "kontrola" && chyb > 0 && <span className={s.pocet}>{chyb}</span>}</button>)}
       </nav>
 
       <div className={s.panel} ref={panel}>

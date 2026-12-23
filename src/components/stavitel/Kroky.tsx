@@ -7,6 +7,8 @@ import { tema } from "@/lib/stavitel/temy";
 import type { Stav } from "@/lib/stavitel/typy";
 import s from "./Stavitel.module.css";
 
+/** Farby krokov z úvodnej stránky, dokola. */
+const FARBY = ["#D14407", "#563387", "#1E6FA8", "#0F8735"];
 type Krok = { nazov: string; hotovo: boolean; klik: () => void };
 
 /** Šesť krokov k hotovému webu. Odškrtávajú sa samy podľa toho, čo už
@@ -34,7 +36,7 @@ export default function Kroky({ stav, nalezy, chod, foto, objednaj }: { stav: St
     <section className={s.kroky} aria-label="Postup">
       <div className={s.krokyHlava}><h2>{dalsi ? "Čo ďalej" : "Web je pripravený"}</h2><span>{hotovo} z {kroky.length}</span></div>
       <progress max={kroky.length} value={hotovo} aria-label="Hotové kroky" />
-      <ul>{kroky.map((x) => <li key={x.nazov} data-hotovo={x.hotovo || undefined}><button type="button" onClick={x.klik} aria-current={x === dalsi ? "step" : undefined}><i aria-hidden>{x.hotovo ? "✓" : ""}</i>{x.nazov}{x.hotovo && <span className={s.skryte}>, hotové</span>}</button></li>)}</ul>
+      <ul>{kroky.map((x, i) => <li key={x.nazov} style={{ "--c": FARBY[i % 4] } as React.CSSProperties} data-hotovo={x.hotovo || undefined}><button type="button" onClick={x.klik} aria-current={x === dalsi ? "step" : undefined}><i aria-hidden>{x.hotovo ? "✓" : i + 1}</i>{x.nazov}{x.hotovo && <span className={s.skryte}>, hotové</span>}</button></li>)}</ul>
       {!dalsi && <button type="button" className={s.hlavne} onClick={objednaj}>Chcem tento web</button>}
     </section>
   );

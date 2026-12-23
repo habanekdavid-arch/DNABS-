@@ -13,10 +13,10 @@ import s from "./Stavitel.module.css";
 
 type Odkaz = Rozrobene["odkaz"];
 
-function Dialog({ nazov, zavri, children }: { nazov: string; zavri: () => void; children: ReactNode }) {
+function Dialog({ nazov, zavri, children, siroky }: { nazov: string; zavri: () => void; children: ReactNode; siroky?: boolean }) {
   const r = useRef<HTMLDialogElement>(null);
   useEffect(() => { const d = r.current; d?.showModal(); return () => d?.close(); }, []);
-  return <dialog ref={r} className={s.dialog} aria-label={nazov} onCancel={(e) => { e.preventDefault(); zavri(); }} onClick={(e) => { if (e.target === r.current) zavri(); }}><div><div className={s.dialogHlava}><h2>{nazov}</h2><Tl n="krizik" popis="Zavrieť" onClick={zavri} /></div>{children}</div></dialog>;
+  return <dialog ref={r} className={`${s.dialog} ${siroky ? s.siroky : ""}`} aria-label={nazov} onCancel={(e) => { e.preventDefault(); zavri(); }} onClick={(e) => { if (e.target === r.current) zavri(); }}><div><div className={s.dialogHlava}><h2>{nazov}</h2><Tl n="krizik" popis="Zavrieť" onClick={zavri} /></div>{children}</div></dialog>;
 }
 
 async function posli(url: string, telo: unknown): Promise<Response> {
@@ -69,7 +69,9 @@ export function DialogStiahnut({ stav, chyb, lokalne, zavri, naKontrolu }: { sta
   );
 }
 
-const eura = (c: number) => `${(c / 100).toLocaleString("sk-SK", { minimumFractionDigits: c % 100 ? 2 : 0, maximumFractionDigits: 2 })} €`;
+/** Farby krokov, zosvetlené na tmavý panel. */
+const FARBY = ["#FF8A5C", "#B79BFF", "#6FC0F2", "#5FD68A"];
+export const eura = (c: number) => `${(c / 100).toLocaleString("sk-SK", { minimumFractionDigits: c % 100 ? 2 : 0, maximumFractionDigits: 2 })} €`;
 type PropsObjednavky = { stav: Stav; odkaz: Odkaz; naOdkaz: (o: Odkaz) => void; zavri: () => void; cennik: Cennik | null; chyb: number; naKontrolu: () => void };
 
 /** S cenníkom sa platí záloha, bez neho sa pošle len dopyt. */
@@ -90,28 +92,29 @@ function ObjednavkaSoZalohou({ stav, odkaz, naOdkaz, zavri, cennik, chyb, naKont
       window.location.assign(((await r.json()) as { url: string }).url);
     } catch (x) { setChyba((x as Error).message); setCaka(false); }
   };
+  const kroky: [string, string, string][] = [
+    ["Teraz", eura(cennik.zaloha), `Záloha, desatina z ceny ${eura(cennik.cena)}`],
+    ["Potom", "My web nahodíme", "Skontrolujeme ho, pripojíme doménu aj formulár"],
+    ["Keď je online", eura(cennik.cena - cennik.zaloha), "Doplatíš, až keď web uvidíš na internete"],
+    ...(cennik.mesacne > 0 ? [["Každý mesiac", eura(cennik.mesacne), "Hosting, podpora a drobné úpravy, začne sa doplatením"] as [string, string, string]] : []),
+  ];
   return (
-    <Dialog nazov="Chcem tento web" zavri={zavri}>
-      <ol className={s.cesta}>
-        <li><b>Teraz {eura(cennik.zaloha)}</b><span>Záloha, desatina z ceny {eura(cennik.cena)}</span></li>
-        <li><b>My web nahodíme</b><span>Skontrolujeme ho, pripojíme doménu aj formulár</span></li>
-        <li><b>Potom {eura(cennik.cena - cennik.zaloha)}</b><span>Doplatíš, až keď web uvidíš online</span></li>
-        {cennik.mesacne > 0 && <li><b>{eura(cennik.mesacne)} mesačne</b><span>Hosting, podpora a drobné úpravy, začne sa doplatením</span></li>}
-      </ol>
+    <Dialog nazov="Chcem tento web" zavri={zavri} siroky><div className={s.objednavka}><div>
+      <ol className={s.cesta}>{kroky.map(([kedy, n, p], i) => <li key={kedy} style={{ "--c": FARBY[i], "--p": `${((i + 1) / kroky.length) * 100}%` } as React.CSSProperties}><i>{kedy}</i><b>{n}</b><span>{p}</span></li>)}</ol>
       {cennik.skusobny && <p className={s.zle}>Toto je skúšobná cena. Skutočnú doplň v src/data/stavitelCennik.ts.</p>}
       {chyb > 0 && <p className={s.rada}>Na webe sú ešte vzorové veci. Môžeš ich <button type="button" className={s.odkaz} onClick={naKontrolu}>opraviť teraz</button> alebo ich doplníme spolu po objednaní.</p>}
-      <form onSubmit={odosli}>
+      </div><div><form onSubmit={odosli}><div className={s.dvojpole}>
         <label>Meno<input name="name" required minLength={2} autoComplete="name" /></label>
         <label>E-mail<input name="email" type="email" required autoComplete="email" defaultValue={stav.firma.email} /></label>
         <label>Telefón<input name="phone" type="tel" required autoComplete="tel" defaultValue={stav.firma.telefon} /></label>
-        <label>IČO, ak ho máš<input name="ico" inputMode="numeric" maxLength={20} /></label>
+        <label>IČO, ak ho máš<input name="ico" inputMode="numeric" maxLength={20} /></label></div>
         <label>Čo ešte potrebuješ?<textarea name="message" rows={3} placeholder="Napr. doménu mojafirma.sk" /></label>
         <input name="website" tabIndex={-1} autoComplete="off" aria-hidden className={s.skryte} />
         <label className={s.prepinac}><input name="suhlas" type="checkbox" required /><span>Súhlasím s <a href="/obchodne-podmienky" target="_blank">obchodnými podmienkami</a> a spracovaním údajov kvôli objednávke.</span></label>
         <button className={s.hlavne} disabled={caka}>{caka ? "Otváram platbu…" : `Objednať a zaplatiť ${eura(cennik.zaloha)}`}</button>
       </form>
       <small>Platí sa kartou cez Stripe. Údaje o karte nevidíme.{cennik.poznamka ? ` ${cennik.poznamka}` : ""}</small>
-      {chyba && <p className={s.zle} role="alert">{chyba}</p>}
+      {chyba && <p className={s.zle} role="alert">{chyba}</p>}</div></div>
     </Dialog>
   );
 }

@@ -1,22 +1,26 @@
-.obal{min-height:100dvh;background:#fff;color:#0e0e11;font-family:var(--font-geist),system-ui,sans-serif;font-size:17px;line-height:1.5;}
-.obal header{padding:22px clamp(20px,5vw,64px);}
-.znacka{font-family:var(--manrope);font-weight:800;font-size:22px;letter-spacing:-.04em;color:#6637ed;text-decoration:none;}
-.obal main{max-width:720px;margin:0 auto;padding:clamp(24px,7vh,80px) 20px 90px;}
-.skuska{background:#fff1e8;border-radius:12px;padding:12px 16px;margin-bottom:32px;font-size:15px;}
-.firma{color:rgba(14,14,17,.66);margin-bottom:8px;}
-.obal h1{font-family:var(--manrope);font-weight:800;font-size:clamp(32px,6vw,54px);line-height:1.04;letter-spacing:-.04em;text-wrap:balance;}
-.uvod{font-size:19px;margin-top:16px;max-width:52ch;color:rgba(14,14,17,.76);}
-.kroky{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:44px 0 36px;padding:0;font-size:15px;}
-.kroky li{border-top:4px solid #e2e2e8;padding-top:10px;color:rgba(14,14,17,.62);}
-.kroky li[data-stav]{border-color:#6637ed;color:#0e0e11;}.kroky li[data-stav=teraz]{font-weight:600;}
-.akcie{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;}
-.hlavne,.vedlajsie{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:12px 28px;border-radius:999px;font:inherit;font-weight:500;cursor:pointer;text-decoration:none;}
-.hlavne{background:#6637ed;color:#fff;border:0;}.hlavne:hover{background:#4f24cf;}.hlavne:disabled{opacity:.6;cursor:default;}
-.vedlajsie{border:1px solid rgba(14,14,17,.24);color:#0e0e11;}.vedlajsie:hover{border-color:#0e0e11;}
-.odkaz{color:inherit;text-underline-offset:4px;padding:8px 0;}
-.hlaska{background:#f3f0fe;border-radius:12px;padding:13px 16px;margin-bottom:22px;}
-.ceny{margin:52px 0 0;border-top:1px solid rgba(14,14,17,.14);}
-.ceny div{display:flex;justify-content:space-between;gap:20px;padding:14px 0;border-bottom:1px solid rgba(14,14,17,.14);}
-.ceny dd{margin:0;font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap;}
-.pata{margin-top:26px;font-size:15px;color:rgba(14,14,17,.68);}.pata a{color:inherit;}
-@media(max-width:560px){.kroky{grid-template-columns:1fr 1fr;}.akcie form,.hlavne,.vedlajsie{width:100%;}}
+/* Stránka objednávky. Nadpis, štítky a dlaždice sú triedy fig-* z globals.css. */
+.obal{position:relative;overflow:hidden;min-height:100dvh;color:var(--fig-ink);font-family:var(--font-geist),system-ui,sans-serif;font-size:17px;line-height:1.5;}
+.obal main{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:clamp(140px,19vh,190px) clamp(20px,4vw,48px) 110px;}
+.skuska{background:#ff5a01;color:#0a0a0a;font-family:var(--gmono);font-size:12.5px;letter-spacing:.04em;text-transform:uppercase;padding:7px 12px;margin-bottom:28px;width:fit-content;}
+.obal h1{max-width:16ch;word-spacing:.08em;text-wrap:balance;}
+.uvod{font-size:19px;margin-top:22px;max-width:52ch;color:rgba(14,14,17,.72);}
+.kroky{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:48px 0 40px;padding:0;}
+.kroky li{border:1px solid var(--fig-ram);border-radius:22px;background:linear-gradient(180deg,rgba(255,255,255,.72),rgba(255,255,255,.4));padding:20px 18px 18px;display:flex;flex-direction:column;gap:10px;}
+.kroky b{font-family:var(--manrope);font-weight:800;font-size:20px;letter-spacing:-.02em;}
+.kroky li[data-stav=teraz]{border-color:var(--c);background:#fff;box-shadow:inset 0 0 0 1px var(--c),0 18px 40px rgba(14,14,17,.09);}
+.track{height:4px;border-radius:2px;background:rgba(14,14,17,.08);margin-top:auto;}.kroky li[data-stav=hotovo] .track{background:var(--c);}.kroky li[data-stav=teraz] .track{background:linear-gradient(90deg,var(--c) 45%,rgba(14,14,17,.08) 45%);}
+.akcie{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center;}
+.hlavne,.vedlajsie{display:inline-flex;align-items:center;justify-content:center;gap:16px;min-height:66px;padding:12px 30px;border-radius:999px;cursor:pointer;text-decoration:none;text-transform:uppercase;transition:background .25s ease,color .25s ease,transform .25s cubic-bezier(.2,.7,.2,1);}
+.hlavne{background:#563387;color:#fff;border:0;font-family:var(--manrope);font-weight:800;font-size:16px;letter-spacing:.02em;padding-right:14px;box-shadow:0 16px 40px rgba(86,51,135,.32);}
+.hlavne::after{content:"→" / "";display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.18);font-family:var(--font-geist),system-ui;font-weight:500;flex:none;}
+.hlavne:hover{background:#6637ed;transform:translateY(-2px);}.hlavne:hover::after{background:#fff;color:#0e0e11;}.hlavne:disabled{opacity:.6;cursor:default;transform:none;}
+.vedlajsie{background:#0e0e11;color:#fff;font-family:var(--gmono);font-size:13px;letter-spacing:.08em;}.vedlajsie:hover{background:#563387;transform:translateY(-2px);}
+.odkaz{color:inherit;text-underline-offset:5px;padding:10px 0;}
+.hlaska{background:rgba(255,255,255,.75);border:1px solid #563387;border-radius:18px;padding:15px 20px;margin-bottom:24px;}
+.panel{margin-top:56px;background:#1C1030;color:#fff;border:1px solid rgba(86,51,135,.55);border-radius:clamp(20px,2.2vw,30px);padding:clamp(24px,3.4vw,46px);box-shadow:0 30px 80px rgba(86,51,135,.26);}
+.panel h2{font-family:var(--manrope);font-weight:800;font-size:26px;letter-spacing:-.03em;margin-bottom:12px;}
+.ceny{margin:0;}.ceny div{display:flex;justify-content:space-between;gap:20px;padding:17px 0;border-bottom:1px solid rgba(255,255,255,.16);}.ceny div:last-child{border:0;padding-bottom:0;}
+.ceny dt{color:rgba(255,255,255,.76);}.ceny dd{margin:0;font-family:var(--manrope);font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;}
+.pata{margin-top:26px;font-size:15.5px;color:rgba(14,14,17,.7);}.pata a{color:inherit;}
+@media(max-width:860px){.kroky{grid-template-columns:1fr 1fr;gap:12px;}}
+@media(max-width:560px){.obal main{padding-top:150px;}.kroky{grid-template-columns:1fr;}.akcie form,.hlavne,.vedlajsie{width:100%;}.hlavne{justify-content:space-between;}.ceny div{padding:14px 0;}}
