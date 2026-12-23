@@ -25,6 +25,7 @@ export default function Footer() {
             <div className={styles.colTitle}>{t("footer_nav")}</div>
             <Link href="/#ako-to-funguje" className={styles.colLink}>{t("nav_how")}</Link>
             <Link href="/#sluzby" className={styles.colLink}>{t("nav_services")}</Link>
+            <Link href="/stavitel" className={styles.colLink}>{t("nav_stavitel")}</Link>
             <Link href="/o-nas" className={styles.colLink}>{t("nav_blog")}</Link>
             <Link href="/o-nas" className={styles.colLink}>{t("nav_about")}</Link>
             <Link href="/#kontakt" className={styles.colLink}>{t("nav_contact")}</Link>

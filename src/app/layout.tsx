@@ -12,10 +12,8 @@ import {
 import CookieConsent from "@/components/CookieConsent";
 import Meranie from "@/components/Meranie";
 import { LanguageProvider } from "@/lib/i18n";
-import Cursor from "@/components/Cursor";
+import Dekoracie from "@/components/Dekoracie";
 import SmoothAnchors from "@/components/SmoothAnchors";
-import ShapeBurst from "@/components/ShapeBurst";
-import Grain from "@/components/Grain";
 import "./globals.css";
 
 /* Vrchná časť webu — nadpisy Manrope 800, text Geist, štítky Geist Mono. */
@@ -256,10 +254,8 @@ export default function RootLayout({
         {/* Zachytenie zdroja návštevy a meranie klikov na kontakt.
             Nič nevykresľuje, musí ale byť na každej stránke. */}
         <Meranie />
-        <Cursor />
         <SmoothAnchors />
-        <ShapeBurst />
-        <Grain />
+        <Dekoracie />
       </body>
     </html>
   );

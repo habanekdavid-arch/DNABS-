@@ -80,6 +80,7 @@ export default function Nav({ vlastnyKontakt = false }: { vlastnyKontakt?: boole
             </Link>
           </div>
         </div>
+        <Link href="/stavitel" className={`${styles.link} ${styles.lenSiroke}`}>{t("nav_stavitel")}</Link>
         <Link href="/o-nas" className={styles.link}>{t("nav_blog")}</Link>
         <Link href="/o-nas" className={styles.link}>{t("nav_about")}</Link>
         <Link href={kontakt} className={styles.link}>{t("nav_contact")}</Link>

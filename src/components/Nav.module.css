@@ -154,3 +154,6 @@
   .menuOtvorene{ transform:translateY(0); }
   .menuPolozka, .menuPolozkaVsetky{ padding:13px 14px; }
 }
+
+/* Na telefóne by ďalší odkaz zalomil navigáciu do tretieho riadku. */
+@media (max-width:760px){ .lenSiroke{ display:none; } }

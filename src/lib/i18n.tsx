@@ -12,6 +12,7 @@ const dict = {
   nav_how: { sk: "Ako to funguje", en: "How it works", cs: "Jak to funguje", hu: "Hogyan működik", de: "So funktioniert's" },
   nav_services: { sk: "Služby", en: "Services", cs: "Služby", hu: "Szolgáltatások", de: "Leistungen" },
   nav_blog: { sk: "Blog", en: "Blog", cs: "Blog", hu: "Blog", de: "Blog" },
+  nav_stavitel: { sk: "Postav si web", en: "Build your site", cs: "Postav si web", hu: "Építs weboldalt", de: "Website bauen" },
   nav_about: { sk: "O nás", en: "About", cs: "O nás", hu: "Rólunk", de: "Über uns" },
   nav_contact: { sk: "Kontakt", en: "Contact", cs: "Kontakt", hu: "Kapcsolat", de: "Kontakt" },
   nav_cta: { sk: "Konzultácia zadarmo →", en: "Free consultation →", cs: "Konzultace zdarma →", hu: "Ingyenes konzultáció →", de: "Kostenlose Beratung →" },

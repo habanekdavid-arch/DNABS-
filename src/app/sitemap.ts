@@ -13,6 +13,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     { url: `${BASE_URL}/`, lastModified: UPRAVENE, changeFrequency: "weekly", priority: 1 },
     { url: `${BASE_URL}/o-nas`, lastModified: UPRAVENE, changeFrequency: "monthly", priority: 0.9 },
+    { url: `${BASE_URL}/stavitel`, lastModified: UPRAVENE, changeFrequency: "monthly", priority: 0.9 },
+    { url: `${BASE_URL}/stavitel/navod`, lastModified: UPRAVENE, changeFrequency: "monthly", priority: 0.6 },
     /* Vstupné stránky pre skupiny reklám. Majú vyššiu prioritu než
        realizácie — vedú na ne platené kampane. */
     ...VSTUPNE_STRANKY.flatMap((stranka) => [

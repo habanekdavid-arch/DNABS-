@@ -1,0 +1,107 @@
+"use client";
+
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { trackLead } from "@/lib/analytics";
+import { zdrojDoFormulara } from "@/lib/zdroj";
+import { odbor } from "@/lib/stavitel/odbory";
+import { SCHEMA } from "@/lib/stavitel/schema";
+import { stiahni, type Rozrobene } from "@/lib/stavitel/lokalne";
+import type { Stav } from "@/lib/stavitel/typy";
+import { Tl } from "./Prvky";
+import s from "./Stavitel.module.css";
+
+type Odkaz = Rozrobene["odkaz"];
+
+function Dialog({ nazov, zavri, children }: { nazov: string; zavri: () => void; children: ReactNode }) {
+  const r = useRef<HTMLDialogElement>(null);
+  useEffect(() => { const d = r.current; d?.showModal(); return () => d?.close(); }, []);
+  return <dialog ref={r} className={s.dialog} aria-label={nazov} onCancel={(e) => { e.preventDefault(); zavri(); }} onClick={(e) => { if (e.target === r.current) zavri(); }}><div><div className={s.dialogHlava}><h2>{nazov}</h2><Tl n="krizik" popis="Zavrieť" onClick={zavri} /></div>{children}</div></dialog>;
+}
+
+async function posli(url: string, telo: unknown): Promise<Response> {
+  const json = JSON.stringify(telo);
+  if (json.length > 3_900_000) throw new Error("Fotky sú spolu príliš veľké. Uber niektorú z galérie a skús to znova.");
+  let r: Response;
+  try { r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: json }); } catch { throw new Error("Nepodarilo sa spojiť so serverom. Skontroluj internet a skús to znova."); }
+  if (!r.ok) throw new Error(((await r.json().catch(() => null)) as { error?: string } | null)?.error ?? "Niečo sa pokazilo. Skús to znova.");
+  return r;
+}
+async function uloz(stav: Stav, o: Odkaz) { return (await (await posli("/api/stavitel/navrhy", { stav, ...o })).json()) as NonNullable<Odkaz>; }
+const adresaNavrhu = (id: string) => `${window.location.origin}/navrh/${id}`;
+
+export function DialogZdielat({ stav, odkaz, naOdkaz, zavri }: { stav: Stav; odkaz: Odkaz; naOdkaz: (o: Odkaz) => void; zavri: () => void }) {
+  const [url, setUrl] = useState(""); const [chyba, setChyba] = useState(""); const [kopia, setKopia] = useState(false); const [caka, setCaka] = useState(false);
+  const vytvor = async () => {
+    setCaka(true); setChyba("");
+    try { const o = await uloz(stav, odkaz); naOdkaz(o); setUrl(adresaNavrhu(o.id)); } catch (e) { setChyba((e as Error).message); }
+    setCaka(false);
+  };
+  return (
+    <Dialog nazov="Zdieľať návrh" zavri={zavri}>
+      <p>Vytvorí sa odkaz, na ktorom si web pozrie ktokoľvek, komu ho pošleš. Upraviť ho nemôže, len si spraviť vlastnú kópiu. V Googli sa neukáže.</p>
+      {url ? (<div className={s.odkazRad}><input readOnly value={url} aria-label="Odkaz na návrh" onFocus={(e) => e.target.select()} /><button type="button" className={s.hlavne} onClick={() => { navigator.clipboard?.writeText(url).then(() => setKopia(true), () => setChyba("Označ odkaz a skopíruj ho ručne.")); }}>{kopia ? "Skopírované" : "Kopírovať"}</button></div>)
+        : <button type="button" className={s.hlavne} disabled={caka} onClick={vytvor}>{caka ? "Ukladám…" : odkaz ? "Obnoviť odkaz aktuálnou verziou" : "Vytvoriť odkaz"}</button>}
+      {url && <a className={s.odkaz} href={url} target="_blank" rel="noopener">Otvoriť v novom okne</a>}
+      {chyba && <p className={s.zle} role="alert">{chyba}</p>}
+    </Dialog>
+  );
+}
+
+export function DialogStiahnut({ stav, chyb, lokalne, zavri, naKontrolu }: { stav: Stav; chyb: number; lokalne: boolean; zavri: () => void; naKontrolu: () => void }) {
+  const [kod, setKod] = useState(""); const [chyba, setChyba] = useState(""); const [ok, setOk] = useState(false); const [caka, setCaka] = useState(false);
+  const hotovo = async (e: FormEvent) => {
+    e.preventDefault(); setCaka(true); setChyba("");
+    try { stiahni(await (await posli("/api/stavitel/export", { stav, kod })).blob(), "index.html"); setOk(true); } catch (x) { setChyba((x as Error).message); }
+    setCaka(false);
+  };
+  return (
+    <Dialog nazov="Stiahnuť web" zavri={zavri}>
+      <p>Dostaneš jeden súbor <b>index.html</b> s celým webom aj fotkami. Nahráš ho na ľubovoľný hosting a funguje.</p>
+      {chyb > 0 && <p className={s.zle}>Kontrola našla {chyb === 1 ? "1 vec" : `${chyb} ${chyb < 5 ? "veci" : "vecí"}`} na opravu. <button type="button" className={s.odkaz} onClick={naKontrolu}>Pozrieť</button></p>}
+      <form onSubmit={hotovo}>
+        {!lokalne && <label>Kód na stiahnutie<input value={kod} onChange={(e) => setKod(e.target.value)} required autoComplete="off" /><small>Kód ti pošleme po zaplatení. Napíš na contact.dnabs@gmail.com alebo klikni na „Chcem tento web“.</small></label>}
+        <button className={s.hlavne} disabled={caka}>{caka ? "Pripravujem…" : "Stiahnuť index.html"}</button>
+      </form>
+      {ok && <p role="status">Stiahnuté. Ako web zverejniť, nájdeš v <a className={s.odkaz} href="/stavitel/navod#zverejnenie" target="_blank">návode</a>.</p>}
+      {chyba && <p className={s.zle} role="alert">{chyba}</p>}
+    </Dialog>
+  );
+}
+
+export function DialogObjednavka({ stav, odkaz, naOdkaz, zavri }: { stav: Stav; odkaz: Odkaz; naOdkaz: (o: Odkaz) => void; zavri: () => void }) {
+  const [chyba, setChyba] = useState(""); const [stavOdoslania, setS] = useState<"" | "caka" | "ok">("");
+  const odosli = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const d = new FormData(e.currentTarget), t = (k: string) => String(d.get(k) ?? "").trim();
+    if (t("website")) { setS("ok"); return; }
+    if (t("phone").replace(/\D/g, "").length < 6) { setChyba("Doplň telefónne číslo."); return; }
+    setS("caka"); setChyba("");
+    try {
+      const o = await uloz(stav, odkaz); naOdkaz(o);
+      const sekcie = stav.sekcie.filter((x) => !x.skryta).map((x) => SCHEMA[x.typ].nazov).join(", ");
+      const r = await posli("/api/contact", {
+        name: t("name"), email: t("email"), phone: t("phone"), company: stav.firma.nazov, projectType: "web", siteOrSocial: adresaNavrhu(o.id), website: "", source: "/stavitel",
+        message: [`Návrh zo staviteľa: ${adresaNavrhu(o.id)}`, `Odbor: ${odbor(stav.odbor).nazov}`, `Sekcie: ${sekcie}`, "", t("message") || "(bez poznámky)"].join("\n"), ...zdrojDoFormulara(),
+      });
+      const { leadId } = (await r.json().catch(() => ({}))) as { leadId?: number };
+      trackLead({ formLocation: "stavitel", sluzba: "web", leadId: leadId ?? null, email: t("email"), phone: t("phone") });
+      setS("ok");
+    } catch (x) { setChyba((x as Error).message); setS(""); }
+  };
+  if (stavOdoslania === "ok") return <Dialog nazov="Návrh je u nás" zavri={zavri}><p>Ozveme sa ti a dohodneme, ako web dokončíme a spustíme. Svoj návrh môžeš medzitým ďalej upravovať.</p><button type="button" className={s.hlavne} onClick={zavri}>Späť do editora</button></Dialog>;
+  return (
+    <Dialog nazov="Chcem tento web" zavri={zavri}>
+      <p>Pošli nám návrh. Doladíme ho, pripojíme doménu a formuláre a web spustíme. Cenu ti povieme vopred.</p>
+      <form onSubmit={odosli}>
+        <label>Meno<input name="name" required minLength={2} autoComplete="name" /></label>
+        <label>E-mail<input name="email" type="email" required autoComplete="email" defaultValue={stav.firma.email} /></label>
+        <label>Telefón<input name="phone" type="tel" required autoComplete="tel" defaultValue={stav.firma.telefon} /></label>
+        <label>Čo ešte potrebuješ?<textarea name="message" rows={3} /></label>
+        <input name="website" tabIndex={-1} autoComplete="off" aria-hidden className={s.skryte} />
+        <label className={s.prepinac}><input type="checkbox" required /><span>Súhlasím so spracovaním údajov kvôli tomuto dopytu.</span></label>
+        <button className={s.hlavne} disabled={stavOdoslania === "caka"}>{stavOdoslania === "caka" ? "Posielam…" : "Poslať návrh"}</button>
+      </form>
+      {chyba && <p className={s.zle} role="alert">{chyba}</p>}
+    </Dialog>
+  );
+}

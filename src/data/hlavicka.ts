@@ -16,7 +16,7 @@ import type { Lang, Preklad } from "@/lib/jazyky";
    Odkazy musia sedieť so sekciami, ktoré na stránke naozaj sú.
    Aktuálne existujú: #sluzby #ako-to-funguje #realizacia #spolupraca
    #navrh #referencie #faq #kontakt
-   Plus samostatná stránka /o-nas.
+   Plus samostatné stránky /o-nas a /stavitel.
 
    Každý nápis je vo všetkých jazykoch webu (sk, cs, en, hu, de) — keď
    niektorý chýba, TypeScript zahlási chybu.
@@ -26,6 +26,7 @@ export const NAV_LINKS: { label: Preklad; href: string }[] = [
   { label: { sk: "Služby", cs: "Služby", en: "Services", hu: "Szolgáltatások", de: "Leistungen" }, href: "#sluzby" },
   { label: { sk: "Ako to funguje", cs: "Jak to funguje", en: "How it works", hu: "Hogyan működik", de: "So funktioniert's" }, href: "#ako-to-funguje" },
   { label: { sk: "Realizácie", cs: "Realizace", en: "Our work", hu: "Munkáink", de: "Projekte" }, href: "#realizacia" },
+  { label: { sk: "Postav si web", cs: "Postav si web", en: "Build your site", hu: "Építs weboldalt", de: "Website bauen" }, href: "/stavitel" },
   { label: { sk: "O nás", cs: "O nás", en: "About", hu: "Rólunk", de: "Über uns" }, href: "/o-nas" },
   /* POZOR: vlastný blog zatiaľ neexistuje, odkaz vedie na /o-nas — rovnako
      ako v pätičke a v navigácii podstránok. Keď blog vznikne, stačí tu
