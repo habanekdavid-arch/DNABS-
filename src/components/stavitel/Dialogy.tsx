@@ -6,6 +6,7 @@ import { zdrojDoFormulara } from "@/lib/zdroj";
 import { odbor } from "@/lib/stavitel/odbory";
 import { SCHEMA } from "@/lib/stavitel/schema";
 import { stiahni, type Rozrobene } from "@/lib/stavitel/lokalne";
+import { bezDph } from "@/data/stavitelCennik";
 import type { Cennik } from "@/lib/stavitel/platby";
 import type { Stav } from "@/lib/stavitel/typy";
 import { Tl } from "./Prvky";
@@ -92,15 +93,16 @@ function ObjednavkaSoZalohou({ stav, odkaz, naOdkaz, zavri, cennik, chyb, naKont
       window.location.assign(((await r.json()) as { url: string }).url);
     } catch (x) { setChyba((x as Error).message); setCaka(false); }
   };
-  const kroky: [string, string, string][] = [
-    ["Teraz", eura(cennik.zaloha), `Záloha, desatina z ceny ${eura(cennik.cena)}`],
+  const kroky: [string, string, string, number?][] = [
+    ["Teraz", eura(cennik.zaloha), `Záloha, desatina z ceny ${eura(cennik.cena)} s DPH`, cennik.zaloha],
     ["Potom", "My web nahodíme", "Skontrolujeme ho, pripojíme doménu aj formulár"],
-    ["Keď je online", eura(cennik.cena - cennik.zaloha), "Doplatíš, až keď web uvidíš na internete"],
-    ...(cennik.mesacne > 0 ? [["Každý mesiac", eura(cennik.mesacne), "Hosting, podpora a drobné úpravy, začne sa doplatením"] as [string, string, string]] : []),
+    ["Keď je online", eura(cennik.cena - cennik.zaloha), "Doplatíš, až keď web uvidíš na internete", cennik.cena - cennik.zaloha],
+    ...(cennik.mesacne > 0 ? [["Každý mesiac", eura(cennik.mesacne), "Hosting, podpora a drobné úpravy, začne sa doplatením", cennik.mesacne] as [string, string, string, number]] : []),
   ];
   return (
     <Dialog nazov="Chcem tento web" zavri={zavri} siroky><div className={s.objednavka}><div>
-      <ol className={s.cesta}>{kroky.map(([kedy, n, p], i) => <li key={kedy} style={{ "--c": FARBY[i], "--p": `${((i + 1) / kroky.length) * 100}%` } as React.CSSProperties}><i>{kedy}</i><b>{n}</b><span>{p}</span></li>)}</ol>
+      <ol className={s.cesta}>{kroky.map(([kedy, n, p, suma], i) => <li key={kedy} style={{ "--c": FARBY[i], "--p": `${((i + 1) / kroky.length) * 100}%` } as React.CSSProperties}><i>{kedy}</i><b>{n}{suma && <small>s DPH · {eura(bezDph(suma))} bez DPH</small>}</b><span>{p}</span></li>)}</ol>
+      <p className={s.rada}>Web spolu: {eura(cennik.cena)} s DPH, {eura(bezDph(cennik.cena))} bez DPH.</p>
       {cennik.skusobny && <p className={s.zle}>Toto je skúšobná cena. Skutočnú doplň v src/data/stavitelCennik.ts.</p>}
       {chyb > 0 && <p className={s.rada}>Na webe sú ešte vzorové veci. Môžeš ich <button type="button" className={s.odkaz} onClick={naKontrolu}>opraviť teraz</button> alebo ich doplníme spolu po objednaní.</p>}
       </div><div><form onSubmit={odosli}><div className={s.dvojpole}>
@@ -111,7 +113,7 @@ function ObjednavkaSoZalohou({ stav, odkaz, naOdkaz, zavri, cennik, chyb, naKont
         <label>Čo ešte potrebuješ?<textarea name="message" rows={3} placeholder="Napr. doménu mojafirma.sk" /></label>
         <input name="website" tabIndex={-1} autoComplete="off" aria-hidden className={s.skryte} />
         <label className={s.prepinac}><input name="suhlas" type="checkbox" required /><span>Súhlasím s <a href="/obchodne-podmienky" target="_blank">obchodnými podmienkami</a> a spracovaním údajov kvôli objednávke.</span></label>
-        <button className={s.hlavne} disabled={caka}>{caka ? "Otváram platbu…" : `Objednať a zaplatiť ${eura(cennik.zaloha)}`}</button>
+        <button className={s.hlavne} disabled={caka}>{caka ? "Otváram platbu…" : `Objednať a zaplatiť ${eura(cennik.zaloha)} s DPH`}</button>
       </form>
       <small>Platí sa kartou cez Stripe. Údaje o karte nevidíme.{cennik.poznamka ? ` ${cennik.poznamka}` : ""}</small>
       {chyba && <p className={s.zle} role="alert">{chyba}</p>}</div></div>

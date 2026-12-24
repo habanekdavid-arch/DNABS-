@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import AmbientBlobs from "@/components/AmbientBlobs";
 import Footer from "@/components/Footer";
 import Nav from "@/components/Nav";
+import { STAVITEL_CENNIK, bezDph } from "@/data/stavitelCennik";
 import { notFound } from "next/navigation";
 import { objednavkaPodlaTokenu, overNavrat } from "@/lib/stavitel/objednavky";
 import { cennik, skusobnePlatby } from "@/lib/stavitel/platby";
@@ -51,12 +52,12 @@ export default async function StranaObjednavky({ params, searchParams }: { param
           </> : null}
           <a className={styles.odkaz} href={`/navrh/${o.navrh_id}`} target="_blank">Pozrieť objednaný návrh</a>
         </div>
-        <div className={styles.panel}><h2>Platby</h2><dl className={styles.ceny}>
-          <div><dt>Cena webu</dt><dd>{eura(o.cena)}</dd></div>
-          <div><dt>Záloha{o.zaloha_platba ? ", zaplatená" : ""}</dt><dd>{eura(o.zaloha)}</dd></div>
-          <div><dt>Doplatok po spustení{o.doplatok_platba ? ", zaplatený" : ""}</dt><dd>{eura(doplatok)}</dd></div>
-          {o.mesacne > 0 && <div><dt>Hosting a podpora, od doplatenia</dt><dd>{eura(o.mesacne)} mesačne</dd></div>}
-        </dl></div>
+        <div className={styles.panel}><h2>Platby s DPH</h2><dl className={styles.ceny}>
+          <div><dt>Cena webu</dt><dd>{eura(o.cena)}<small>{eura(bezDph(o.cena))} bez DPH</small></dd></div>
+          <div><dt>Záloha{o.zaloha_platba ? ", zaplatená" : ""}</dt><dd>{eura(o.zaloha)}<small>{eura(bezDph(o.zaloha))} bez DPH</small></dd></div>
+          <div><dt>Doplatok po spustení{o.doplatok_platba ? ", zaplatený" : ""}</dt><dd>{eura(doplatok)}<small>{eura(bezDph(doplatok))} bez DPH</small></dd></div>
+          {o.mesacne > 0 && <div><dt>Hosting a podpora, od doplatenia</dt><dd>{eura(o.mesacne)} mesačne<small>{eura(bezDph(o.mesacne))} bez DPH</small></dd></div>}
+        </dl>{STAVITEL_CENNIK.poznamka && <p className={styles.poznamka}>{STAVITEL_CENNIK.poznamka}</p>}</div>
         <p className={styles.pata}>Odkaz na túto stránku si ulož. Otázky? <a href="mailto:contact.dnabs@gmail.com">contact.dnabs@gmail.com</a></p>
       </main>
     </div>

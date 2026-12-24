@@ -131,7 +131,7 @@
 .objednavka{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);width:100%;}.objednavka>div{display:grid;gap:16px;align-content:start;}
 .cesta{list-style:none;display:grid;gap:10px;padding:0;}.cesta li{border:1px solid rgba(255,255,255,.14);border-radius:18px;background:rgba(255,255,255,.05);padding:15px 18px 14px;display:grid;gap:3px;position:relative;overflow:hidden;}
 .cesta li::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:var(--p);background:var(--c);}
-.cesta i{font:400 12px var(--gmono);letter-spacing:.08em;text-transform:uppercase;color:var(--c);}.cesta b{font-family:var(--manrope);font-weight:800;font-size:20px;letter-spacing:-.02em;line-height:1.2;}.cesta span{color:rgba(255,255,255,.74);font-size:14.5px;line-height:1.4;}
+.cesta i{font:400 12px var(--gmono);letter-spacing:.08em;text-transform:uppercase;color:var(--c);}.cesta b{font-family:var(--manrope);font-weight:800;font-size:20px;letter-spacing:-.02em;line-height:1.2;}.dialog .cesta small{font:400 14px var(--font-geist),system-ui,sans-serif;letter-spacing:0;color:rgba(255,255,255,.8);margin-left:9px;}.dialog .rada{color:rgba(255,255,255,.82);}.cesta span{color:rgba(255,255,255,.74);font-size:14.5px;line-height:1.4;}
 .odkazRad{display:flex;gap:14px;width:100%;align-items:center;}.odkazRad input{flex:1;min-width:0;}
 .oznam{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#0e0e11;color:#fff;padding:15px 24px;border-radius:22px;z-index:90;max-width:calc(100vw - 32px);font-family:var(--font-geist),system-ui,sans-serif;box-shadow:0 18px 44px rgba(14,14,17,.34);}
 
