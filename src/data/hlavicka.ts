@@ -133,6 +133,44 @@ export type Projekt = {
 };
 
 const VSETKY_PROJEKTY: Projekt[] = [
+  /* Prvá karta v koláži nie je realizácia pre klienta, ale náš vlastný
+     staviteľ webov — chceme ho mať hneď na očiach. Kliknutie preto nevedie
+     na stránku projektu, ale rovno do staviteľa (klikNa).
+     Notebook aj mobil sú naša vyrobená grafika (nie screenshot klientovho
+     webu): 1600 × 1000 do notebooku a 540 × 1080 na mobil, teda presne 1 : 2,
+     aby sa na kartičke 165 × 330 nič neorezalo. Zdroj SVG nie je v repe —
+     obrázky sa prekresľujú ručne, keď sa zmení nápis. */
+  {
+    slug: "postav-si-web",
+    nazov: "Postav si web",
+    /* Firemná oranžová DNABS — je to naša vlastná vec, nie klientova. */
+    farba: "#FF5A01",
+    href: "/stavitel",
+    klikNa: "/stavitel",
+    popis: "Staviteľ webov DNABS",
+    tagline: "Vytvor si svoj vlastný web — vyber koncept, prepíš texty, zmeň farby. Bez registrácie, priamo v prehliadači.",
+    text: [
+      "Staviteľ webov je naša vlastná vec. Na stránke /stavitel si návštevník poskladá web pre svoju firmu: vyberie si koncept, doplní údaje a texty, prepíše nadpisy, vloží fotky a zmení farby aj písmo.",
+      "Hotový návrh vie ukázať komukoľvek odkazom a poslať nám ho ako dopyt. Nepotrebuje na to registráciu ani nič inštalovať — všetko beží v prehliadači.",
+    ],
+    sluzby: [
+      "Editor webu priamo v prehliadači",
+      "Hotové koncepty a vzorové texty pre viacero odborov",
+      "Zdieľanie návrhu odkazom",
+      "Náhľad na počítači, tablete aj mobile",
+    ],
+    ukazky: [],
+    karty: [
+      // Notebook s nápisom „Vytvor si svoj vlastný web“.
+      { typ: "notebook", x: 20, y: 165, z: 90, rot: -3, screenshot: "/realizacie/stavitel-web.webp", alt: "Staviteľ webov DNABS — vytvor si svoj vlastný web" },
+
+      /* Mobil vpravo, v pomere 1 : 2 ako samotný obrázok. */
+      { typ: "obrazok", x: 735, y: 300, w: 165, h: 330, z: 120, rot: -2, src: "/realizacie/stavitel-mobil.webp", alt: "Staviteľ webov DNABS na mobile" },
+
+      { typ: "stitok", x: 430, y: 118, z: 150, rot: -2, text: { sk: "Postav si web sám", cs: "Postav si web sám", en: "Build it yourself", hu: "Építsd meg magad", de: "Selbst bauen" } },
+      { typ: "stitok", x: 455, y: 385, z: 150, rot: 3, text: { sk: "Bez registrácie", cs: "Bez registrace", en: "No sign-up", hu: "Regisztráció nélkül", de: "Ohne Anmeldung" } },
+    ],
+  },
   {
     slug: "4from-media",
     nazov: "4FROM MEDIA",
