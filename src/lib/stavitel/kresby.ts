@@ -1,4 +1,5 @@
 import type { Motiv } from "./typy";
+import { zoSady } from "./kresby/index";
 
 /* ── KRESBY NAMIESTO FOTIEK ──────────────────────────────────────────
    Kým majiteľ nevloží vlastné fotky, web ukazuje kresbu vo svojich
@@ -69,6 +70,9 @@ const PREDMETY: Partial<Record<Motiv, [string, string, string]>> = {
 
 /** Kresba s predmetom. siroka = pozadie cez celú šírku s textom v strede. */
 export function predmet(motiv: Motiv, seed: number, siroka: boolean): string {
+  /* Motív s bohatou sadou (kresby/) má prednosť pred starými tvarmi. */
+  const bohata = zoSady(motiv, seed, siroka);
+  if (bohata) return bohata;
   const p = PREDMETY[motiv];
   if (!p) return "";
   if (siroka) {
