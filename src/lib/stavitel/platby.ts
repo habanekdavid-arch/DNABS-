@@ -18,7 +18,7 @@ export type Cennik = { cena: number; zaloha: number; mesacne: number; poznamka: 
 /** Sumy v centoch, alebo null, keď sa platiť nedá. */
 export function cennik(): Cennik | null {
   const nahrada = DEV && (C.cenaWebu === null || C.mesacne === null);
-  const cena = nahrada ? 500 : C.cenaWebu, mesacne = nahrada ? 20 : C.mesacne;
+  const cena = nahrada ? (C.cenaWebu ?? 500) : C.cenaWebu, mesacne = nahrada ? (C.mesacne ?? 20) : C.mesacne;
   if (cena === null || mesacne === null || cena <= 0 || mesacne < 0 || !(C.zaloha > 0 && C.zaloha <= 1)) return null;
   if (!DEV && !(process.env.STRIPE_SECRET_KEY && process.env.STRIPE_WEBHOOK_SECRET)) return null;
   const c = Math.round(cena * 100);

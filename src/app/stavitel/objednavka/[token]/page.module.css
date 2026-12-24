@@ -24,3 +24,5 @@
 .pata{margin-top:26px;font-size:15.5px;color:rgba(14,14,17,.7);}.pata a{color:inherit;}
 @media(max-width:860px){.kroky{grid-template-columns:1fr 1fr;gap:12px;}}
 @media(max-width:560px){.obal main{padding-top:150px;}.kroky{grid-template-columns:1fr;}.akcie form,.hlavne,.vedlajsie{width:100%;}.hlavne{justify-content:space-between;}.ceny div{padding:14px 0;}}
+.poznamka{margin-top:18px;font-size:14.5px;color:rgba(255,255,255,.72);}
+.ceny dd{text-align:right;}.ceny dd small{display:block;text-align:right;font:400 14px var(--font-geist),system-ui,sans-serif;color:rgba(255,255,255,.72);}
