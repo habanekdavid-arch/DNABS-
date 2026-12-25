@@ -31,7 +31,7 @@ export type Sekcia = {
 export const JAZYKY_WEBU = ["sk", "cs", "en", "de"] as const;
 export type JazykWebu = (typeof JAZYKY_WEBU)[number];
 
-export const MOTIVY = ["vlny", "obluky", "kruhy", "pasy", "kvety", "strih", "cinka", "salka", "kamene", "tanier", "izba", "karty", "tricko", "vrstvy"] as const;
+export const MOTIVY = ["vlny", "obluky", "kruhy", "pasy", "kvety", "strih", "cinka", "salka", "kamene", "tanier", "izba", "karty", "tricko", "vrstvy", "naradie", "listiny"] as const;
 export type Motiv = (typeof MOTIVY)[number];
 
 /** Písmo nahraté zo súboru, vložené priamo do webu. */

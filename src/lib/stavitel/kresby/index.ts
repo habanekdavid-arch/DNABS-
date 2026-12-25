@@ -9,6 +9,8 @@ import * as kaviaren from "./salka";
 import * as barbershop from "./strih";
 import * as wellness from "./kamene";
 import * as fitness from "./cinka";
+import * as pizzeria from "./tanier";
+import * as kvetinarstvo from "./kvety";
 
 /** Jedna sada: úvodná scéna, kresby do galérie a jedna k „o nás". */
 export type Sada = {
@@ -22,6 +24,8 @@ const SADY: Partial<Record<Motiv, Sada>> = {
   strih: barbershop,
   kamene: wellness,
   cinka: fitness,
+  tanier: pizzeria,
+  kvety: kvetinarstvo,
 };
 
 /** Kresba z bohatej sady, alebo prázdno, keď motív sadu ešte nemá. */

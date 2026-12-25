@@ -27,6 +27,26 @@ const popisky = (...m: string[]): Polozka[] => m.map((popis) => ({ popis }));
 const miska = (n: number) => `/stavitel/koncepty/miska-${n}.webp`;
 
 export const KONCEPTY: Koncept[] = [
+  { id: "remeslo", nazov: "Remeslá", odbor: "remeselnik", ciel: "cena", tlacidlo: "Vypočítať cenu", sekcie: [
+    ["hero", { v: "rozdelene", p: "zaklad", d: { nadpis: "Rozpočet dostanete *skôr, než začneme búrať*", podnadpis: "Kúpeľne, byty a fasády. Cenu si odhadnete sami za pár sekúnd, presnú dostanete po obhliadke.", tlacidlo2: "Čo robíme", ciel2: "sluzby" } }],
+    ["kalkulacka", { p: "plocha", d: { nadpis: "Koľko to bude stáť", uvod: "Orientačný odhad. Po obhliadke dostanete pevnú cenu na papieri." } }],
+    pas("Kúpeľne|Byty na kľúč|Elektrina|Voda|Fasády|Odvoz odpadu"),
+    ["sluzby", { p: "zaklad", d: { nadpis: "Čo pre vás spravíme" } }],
+    ["postup", { p: "plocha", d: { nadpis: "Ako to prebieha" } }],
+    ["galeria", { p: "zaklad", d: { nadpis: "Hotové práce" } }],
+    ["faq", { p: "plocha" }],
+    ["kontakt"],
+  ] },
+  { id: "ucty", nazov: "Účtovníctvo", odbor: "poradenstvo", ciel: "dopyt", tlacidlo: "Nezáväzná konzultácia", sekcie: [
+    ["hero", { v: "vedla", p: "zaklad", d: { nadpis: "Papiere necháte *na nás*", podnadpis: "Účtovníctvo, mzdy a daňové priznania pre živnostníkov a malé firmy. Termíny strážime my.", tlacidlo2: "Cenník", ciel2: "cennik" } }],
+    ["sluzby", { p: "plocha", d: { nadpis: "S čím vám pomôžeme" } }],
+    ["cennik", { p: "zaklad", d: { nadpis: "Koľko to stojí", uvod: "Mesačný paušál podľa počtu dokladov. Jednorazové úkony sa platia zvlášť." } }],
+    ["postup", { p: "plocha", d: { nadpis: "Ako začneme" } }],
+    ["onas", { v: "vpravo", p: "zaklad", d: { nadpis: "Malá kancelária, *stály človek*" } }],
+    ["faq", { p: "plocha" }],
+    ["vyzva", { p: "akcent", d: { nadpis: "Prejdeme si vaše papiere", text: "Napíšte nám, čo riešite. Prvá konzultácia je nezáväzná." } }],
+    ["kontakt"],
+  ] },
   { id: "britva", nazov: "Barbershop", odbor: "kadernictvo", ciel: "termin", tlacidlo: "Rezervovať", sekcie: [
     ["hero", { v: "stred", p: "tmave", d: { nadpis: "Ostrý strih, *žiadne čakanie*", podnadpis: "Vyberte si službu a čas. V kresle budete presne vtedy, keď ste si povedali.", tlacidlo2: "Cenník", ciel2: "cennik" } }],
     ["rezervacia", { p: "zaklad", d: { nadpis: "Vyberte si čas", uvod: "Tri kroky, bez telefonovania.", trvanie: 45 }, z: [{ nazov: "Klasický strih" }, { nazov: "Strih a brada" }, { nazov: "Úprava brady" }, { nazov: "Detský strih" }] }],
