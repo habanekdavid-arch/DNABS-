@@ -112,7 +112,8 @@ function vodovaha(p: string, m = 1): string {
     + [-1, 1].map((s) => `<rect x="${z(s * w * 0.46 - 2)}" y="${-h}" width="3.5" height="${2 * h}" fill="${tmav(TXT, 10)}" opacity=".6"/>`).join("")
     + `</g>`;
   return `<g transform="scale(${m})">`
-    + podTienom(p + "t", 20, 56, 258, 20)
+    /* kontaktny tien sem nepatri: vodovaha sa pouziva otocena a tien by
+       sa otocil s nou. Kresli sa na mieste pouzitia, na zem. */
     /* telo */
     + `<rect x="-244" y="-40" width="488" height="80" rx="9" fill="url(#${p}zlt)"/>`
     + `<rect x="-244" y="-40" width="488" height="13" rx="6" fill="#fff" opacity=".4"/>`
@@ -407,7 +408,9 @@ export function hero(seed: number): string {
     + krupa(3, 46, 20, 1420, 592, 772, 2.2)
     /* VĽAVO: vodováha opretá o stenu, kladivo a vŕtačka na stole */
     + `<g class="lenSirok">`
+    + podTienom(p + "t", 132, 560, 74, 15)
     + `<g transform="translate(170 334) rotate(-76) scale(.86)">${vodovaha(p)}</g>`
+    + podTienom(p + "t", 352, 502, 88, 14)
     + `<g transform="translate(330 552) rotate(-104) scale(.56)">${kladivo(p)}</g>`
     + `<g transform="translate(118 560) scale(.52)">${vrtacka(p)}</g>`
     + `</g>`
@@ -417,6 +420,7 @@ export function hero(seed: number): string {
     + `<g class="lenSirok">`
     + `<g transform="translate(276 672) rotate(-5) scale(.78)">${meter(p)}</g>`
     + skrutka(p, 404, 742, 74, 0.8) + skrutka(p, 452, 760, 102, 0.68)
+    + podTienom(p + "t", 1086, 752, 78, 14)
     + `<g transform="translate(1092 724) rotate(8) scale(.44)">${kladivo(p)}</g>`
     + skrutka(p, 1010, 742, -66, 0.74)
     + `</g>`
@@ -446,6 +450,7 @@ export const galeria: ((seed: number) => string)[] = [
 
   /* 2 — vodováha s bublinou */
   (s) => { const p = `n${s}g2`; return ram(p, `var(--ton1)`, ``
+    + podTienom(p + "t", 206, 316, 156, 18)
     + `<g transform="translate(200 252) rotate(-14) scale(.74)">${vodovaha(p)}</g>`
     + skrutka(p, 292, 386, 72, 0.66) + skrutka(p, 120, 398, -58, 0.56)); },
 
@@ -456,6 +461,7 @@ export const galeria: ((seed: number) => string)[] = [
   /* 4 — kladivo a skrutky */
   (s) => { const p = `n${s}g4`; return ram(p, `var(--ton2)`, ``
     + podTienom(p + "t", 212, 386, 128, 24)
+    + podTienom(p + "t", 248, 362, 66, 14)
     + `<g transform="translate(236 124) rotate(9) scale(.78)">${kladivo(p)}</g>`
     + skrutka(p, 122, 392, -12, 0.78) + skrutka(p, 86, 352, 64, 0.6)); },
 
