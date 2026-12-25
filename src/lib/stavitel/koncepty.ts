@@ -16,7 +16,11 @@ import { odbor, sekciaPreOdbor, zostavWeb, type Ciel, type Zadanie } from "./odb
    ─────────────────────────────────────────────────────────────────── */
 type Uprava = { v?: string; p?: Pozadie; d?: Record<string, Hodnota>; z?: Polozka[] };
 type Krok = [TypSekcie, Uprava?];
-export type Koncept = { id: string; nazov: string; odbor: string; ciel: Ciel; tlacidlo?: string; sekcie: Krok[] };
+export type Koncept = { id: string; nazov: string; odbor: string; ciel: Ciel; tlacidlo?: string; sekcie: Krok[];
+  /** Hlavná šablóna — ponúka sa vo výbere. Ostatné ostávajú v kóde, aby
+   *  sa už uložené a zdieľané návrhy otvorili, ale neponúkajú sa, kým
+   *  nebudú v rovnakej výtvarnej kvalite. */
+  hlavny?: boolean };
 
 const pas = (slova: string, v = "rovny", p: Pozadie = "akcent"): Krok => ["pas", { v, p, z: slova.split("|").map((nazov) => ({ nazov })) }];
 const cisla = (...c: [string, string][]): Krok => ["cisla", { z: c.map(([hodnota, nazov]) => ({ hodnota, nazov })) }];
@@ -27,7 +31,7 @@ const popisky = (...m: string[]): Polozka[] => m.map((popis) => ({ popis }));
 const miska = (n: number) => `/stavitel/koncepty/miska-${n}.webp`;
 
 export const KONCEPTY: Koncept[] = [
-  { id: "remeslo", nazov: "Remeslá", odbor: "remeselnik", ciel: "cena", tlacidlo: "Vypočítať cenu", sekcie: [
+  { id: "remeslo", hlavny: true, nazov: "Remeslá", odbor: "remeselnik", ciel: "cena", tlacidlo: "Vypočítať cenu", sekcie: [
     ["hero", { v: "rozdelene", p: "zaklad", d: { nadpis: "Rozpočet dostanete *skôr, než začneme búrať*", podnadpis: "Kúpeľne, byty a fasády. Cenu si odhadnete sami za pár sekúnd, presnú dostanete po obhliadke.", tlacidlo2: "Čo robíme", ciel2: "sluzby" } }],
     ["kalkulacka", { p: "plocha", d: { nadpis: "Koľko to bude stáť", uvod: "Orientačný odhad. Po obhliadke dostanete pevnú cenu na papieri." } }],
     pas("Kúpeľne|Byty na kľúč|Elektrina|Voda|Fasády|Odvoz odpadu"),
@@ -37,7 +41,7 @@ export const KONCEPTY: Koncept[] = [
     ["faq", { p: "plocha" }],
     ["kontakt"],
   ] },
-  { id: "ucty", nazov: "Účtovníctvo", odbor: "poradenstvo", ciel: "dopyt", tlacidlo: "Nezáväzná konzultácia", sekcie: [
+  { id: "ucty", hlavny: true, nazov: "Účtovníctvo", odbor: "poradenstvo", ciel: "dopyt", tlacidlo: "Nezáväzná konzultácia", sekcie: [
     ["hero", { v: "vedla", p: "zaklad", d: { nadpis: "Papiere necháte *na nás*", podnadpis: "Účtovníctvo, mzdy a daňové priznania pre živnostníkov a malé firmy. Termíny strážime my.", tlacidlo2: "Cenník", ciel2: "cennik" } }],
     ["sluzby", { p: "plocha", d: { nadpis: "S čím vám pomôžeme" } }],
     ["cennik", { p: "zaklad", d: { nadpis: "Koľko to stojí", uvod: "Mesačný paušál podľa počtu dokladov. Jednorazové úkony sa platia zvlášť." } }],
@@ -47,7 +51,7 @@ export const KONCEPTY: Koncept[] = [
     ["vyzva", { p: "akcent", d: { nadpis: "Prejdeme si vaše papiere", text: "Napíšte nám, čo riešite. Prvá konzultácia je nezáväzná." } }],
     ["kontakt"],
   ] },
-  { id: "britva", nazov: "Barbershop", odbor: "kadernictvo", ciel: "termin", tlacidlo: "Rezervovať", sekcie: [
+  { id: "britva", hlavny: true, nazov: "Barbershop", odbor: "kadernictvo", ciel: "termin", tlacidlo: "Rezervovať", sekcie: [
     ["hero", { v: "stred", p: "tmave", d: { nadpis: "Ostrý strih, *žiadne čakanie*", podnadpis: "Vyberte si službu a čas. V kresle budete presne vtedy, keď ste si povedali.", tlacidlo2: "Cenník", ciel2: "cennik" } }],
     ["rezervacia", { p: "zaklad", d: { nadpis: "Vyberte si čas", uvod: "Tri kroky, bez telefonovania.", trvanie: 45 }, z: [{ nazov: "Klasický strih" }, { nazov: "Strih a brada" }, { nazov: "Úprava brady" }, { nazov: "Detský strih" }] }],
     pas("Strih|Brada|Britva|Horúci uterák|Styling"),
@@ -55,7 +59,7 @@ export const KONCEPTY: Koncept[] = [
     ["tim", { p: "zaklad", d: { nadpis: "Kto vás ostrihá" }, z: [{ nazov: "Meno", text: "Prechody a textúra" }, { nazov: "Meno", text: "Klasika a britva" }, { nazov: "Meno", text: "Brada a styling" }] }],
     ["galeria", { p: "tmave", d: { nadpis: "Z kresla" } }], ["faq", { p: "zaklad" }], ["kontakt"],
   ] },
-  { id: "zahon", nazov: "Kvetinárstvo", odbor: "kvety", ciel: "dopyt", tlacidlo: "Objednať kyticu", sekcie: [
+  { id: "zahon", hlavny: true, nazov: "Kvetinárstvo", odbor: "kvety", ciel: "dopyt", tlacidlo: "Objednať kyticu", sekcie: [
     ["hero", { v: "stred", p: "tmave", d: { tlacidlo2: "Čo viažeme", ciel2: "galeria" } }],
     ["onas", { v: "vpravo", p: "zaklad", d: { nadpis: "Nekupujeme zo skladu. *Vyberáme podľa sezóny.*" } }],
     cisla(["Jar", "tulipány, narcisy, pivonky"], ["Leto", "georgíny, cínie, levanduľa"], ["Jeseň", "chryzantémy, trávy, šípky"]),
@@ -63,7 +67,7 @@ export const KONCEPTY: Koncept[] = [
     ["sluzby", { v: "zoznam", p: "zaklad", d: { nadpis: "Čo pre vás uviažeme" } }], ["postup", { p: "plocha" }], ["faq", { p: "zaklad" }],
     ["kontakt", { p: "akcent", d: { nadpis: "Napíšte nám, kvety vyberieme spolu" } }],
   ] },
-  { id: "zelezo", nazov: "Fitko", odbor: "fitness", ciel: "termin", tlacidlo: "Prvý tréning", sekcie: [
+  { id: "zelezo", hlavny: true, nazov: "Fitko", odbor: "fitness", ciel: "termin", tlacidlo: "Prvý tréning", sekcie: [
     ["hero", { v: "typo", p: "zaklad", d: { nadpis: "Prídeš.\n*Zaberieš.*\nOdídeš silnejší.", podnadpis: "Posilňovňa, skupinové hodiny a tréneri, ktorí pozerajú na techniku.", tlacidlo2: "Permanentky", ciel2: "cennik" } }],
     pas("Sila|Kondícia|Skupinové hodiny|Sauna|Osobný tréner", "rovny", "tmave"),
     cisla(["6:00", "otvárame v pracovné dni"], ["7 dní", "v týždni"], ["1. vstup", "s trénerom, ktorý ťa prevedie"]),
@@ -71,7 +75,7 @@ export const KONCEPTY: Koncept[] = [
     ["cennik", { v: "baliky", p: "plocha", d: { nadpis: "Vyber si *permanentku*" }, z: [{ nazov: "Vstup", cena: "8 €", text: "Jeden vstup\nPosilňovňa" }, { nazov: "Mesiac", cena: "39 €", text: "Neobmedzený vstup\nPosilňovňa\nSkupinové hodiny", zvyraznit: true }, { nazov: "Mesiac so saunou", cena: "59 €", text: "Všetko z mesačnej\nSauna\nUterák" }] }],
     ["galeria", { v: "mriezka", p: "zaklad", d: { nadpis: "Pozri sa dnu" } }], ["rezervacia", { p: "plocha", d: { nadpis: "Prvý tréning" } }], ["kontakt", { p: "zaklad" }],
   ] },
-  { id: "ticho", nazov: "Wellness", odbor: "salon", ciel: "termin", tlacidlo: "Rezervovať", sekcie: [
+  { id: "ticho", hlavny: true, nazov: "Wellness", odbor: "salon", ciel: "termin", tlacidlo: "Rezervovať", sekcie: [
     ["hero", { v: "stred", p: "zaklad", d: { nadpis: "Dve hodiny, keď *nič nemusíte*", podnadpis: "Sauny, vírivka a masáže. Telefón nechajte v šatni.", tlacidlo2: "Procedúry", ciel2: "sluzby" } }],
     ["rezervacia", { p: "plocha", d: { nadpis: "Vyberte si svoj čas", trvanie: 120, uvod: "Vstup potvrdíme telefonicky." }, z: [{ nazov: "Vstup do wellness" }, { nazov: "Masáž" }, { nazov: "Wellness pre dvoch" }] }],
     ["sluzby", { v: "karty", p: "zaklad", d: { nadpis: "Teplo, voda, *ticho*" }, z: karty(["blesk", "Fínska sauna", "Suché teplo a po nej studená sprcha."], ["list", "Bylinková sauna", "Miernejšie teplo a vôňa bylín."], ["kvapka", "Vírivka", "Teplá voda, keď si chcete len sadnúť."]) }],
@@ -79,7 +83,7 @@ export const KONCEPTY: Koncept[] = [
     ["galeria", { v: "pas", p: "zaklad", d: { nadpis: "Nahliadnite dnu" } }],
     ["vyzva", { v: "karta", p: "akcent", d: { nadpis: "Darujte niekomu pokoj", text: "Poukaz na vstup, masáž alebo ľubovoľnú sumu.", tlacidlo: "Chcem poukaz" } }], ["faq", { p: "zaklad" }], ["kontakt", { p: "plocha" }],
   ] },
-  { id: "trattoria", nazov: "Pizzeria", odbor: "gastro", ciel: "termin", tlacidlo: "Rezervovať stôl", sekcie: [
+  { id: "trattoria", hlavny: true, nazov: "Pizzeria", odbor: "gastro", ciel: "termin", tlacidlo: "Rezervovať stôl", sekcie: [
     ["hero", { v: "stred", p: "tmave", d: { nadpis: "Cesto kysne *dva dni*, vy čakáte chvíľu", podnadpis: "Pizza z pece, domáce cestoviny a víno, ktoré k nim sedí.", tlacidlo1: "Rezervovať stôl", tlacidlo2: "Pozrieť menu", ciel2: "cennik" } }],
     pas("Pizza|Pasta|Antipasti|Vino|Dolce"),
     ["onas", { v: "vlavo", p: "zaklad", d: { nadpis: "Málo surovín, *poriadnych*", text: "Múka, paradajky, olivový olej a čas. Viac na dobrú pizzu netreba.\n\nZvyšok robí pec a ľudia, ktorí pri nej stoja každý večer." } }],
@@ -87,7 +91,7 @@ export const KONCEPTY: Koncept[] = [
     ["cennik", { v: "menu", p: "zaklad", d: { nadpis: "Čo si dáte?" }, z: menu(["Pizza", "Margherita", "8,90 €", "Paradajky, mozzarella, bazalka"], ["Pizza", "Diavola", "10,50 €", "Pikantná saláma, čili olej"], ["Pizza", "Funghi", "10,20 €", "Šampiňóny, tymián, mozzarella"], ["Pizza", "Štyri syry", "11,50 €", "Podľa dennej ponuky syrov"], ["Cestoviny", "Aglio e olio", "8,50 €", "Cesnak, olivový olej, petržlen"], ["Cestoviny", "Ragù", "11,90 €", "Pomaly dusené hovädzie"], ["Dezerty", "Tiramisu", "5,50 €", "Domáce"], ["Dezerty", "Panna cotta", "4,90 €", "S ovocím"]) }],
     ["galeria", { p: "plocha", d: { nadpis: "Z našej kuchyne" } }], ["rezervacia", { p: "zaklad", d: { nadpis: "Rezervujte si stôl", trvanie: 60 }, z: [{ nazov: "Stôl pre 2" }, { nazov: "Stôl pre 4" }, { nazov: "Väčšia spoločnosť" }] }], ["kontakt"],
   ] },
-  { id: "nocna-kava", nazov: "Kaviareň, tmavá", odbor: "gastro", ciel: "dopyt", tlacidlo: "Kde sme", sekcie: [
+  { id: "nocna-kava", hlavny: true, nazov: "Kaviareň, tmavá", odbor: "gastro", ciel: "dopyt", tlacidlo: "Kde sme", sekcie: [
     ["hero", { v: "stred", p: "zaklad", d: { nadpis: "Káva, kvôli ktorej *zídete z cesty*", podnadpis: "Espresso, filter a domáce limonády v centre mesta.", tlacidlo1: "Pozrieť menu", ciel1: "cennik", tlacidlo2: "Kde sme", ciel2: "kontakt" } }],
     pas("Výberová káva|Domáce limonády|Terasa|Čerstvé dezerty", "jemny", "zaklad"),
     ["onas", { v: "vpravo", p: "zaklad", d: { nadpis: "Malý podnik, veľká trpezlivosť", text: "Zrná meníme podľa pražiarne a mlynček nastavujeme každé ráno.\n\nKeď si nie ste istí, čo si dať, spýtajte sa. Radi sa rozprávame o káve." } }],
@@ -155,6 +159,9 @@ export const KONCEPTY: Koncept[] = [
     ["faq", { p: "plocha" }], ["kontakt", { p: "akcent", d: { nadpis: "Chcem to vidieť naživo" } }],
   ] },
 ];
+/** Šablóny ponúkané vo výbere. Osem, ktoré sú v jednej výtvarnej kvalite. */
+export const KONCEPTY_HLAVNE: Koncept[] = KONCEPTY.filter((k) => k.hlavny);
+
 export const koncept = (id: string) => KONCEPTY.find((x) => x.id === id);
 
 /** Zo zadania poskladá web. Keď koncept sedí s odborom, použije celý jeho

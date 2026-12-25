@@ -10,7 +10,7 @@ import MagnetickeTlacidlo from "@/components/hero/MagnetickeTlacidlo";
 import Nav from "@/components/Nav";
 import Reveal from "@/components/Reveal";
 import { ODBORY, odbor, type Ciel } from "@/lib/stavitel/odbory";
-import { KONCEPTY, koncept, vlozVzoroveFotky, zostav } from "@/lib/stavitel/koncepty";
+import { KONCEPTY_HLAVNE, koncept, vlozVzoroveFotky, zostav } from "@/lib/stavitel/koncepty";
 import type { Cennik } from "@/lib/stavitel/platby";
 import { TEMY, pismo, tema } from "@/lib/stavitel/temy";
 import type { Stav } from "@/lib/stavitel/typy";
@@ -76,7 +76,7 @@ export default function Sprievodca({ naHotovo, rozrobene, naPokracuj, naSubor, c
           <Reveal className="fig-head"><div><div className="fig-label">[ FIG.01 — koncept ]</div><h2 className="fig-title" data-fx>Vyber si smer<span className="fig-caret" aria-hidden /></h2></div>
             <p className="fig-sub">Štrnásť hotových webov. Každý si potom zmeníš do posledného slova, farby aj písma.</p></Reveal>
           <div className={u.koncepty}>
-            {KONCEPTY.map((k, i) => {
+            {KONCEPTY_HLAVNE.map((k, i) => {
               const on = z.tema === k.id;
               return (
                 <button key={k.id} type="button" className={`fig-tile ${u.koncept}`} aria-pressed={on} style={{ "--c": FARBY[i % 4] } as React.CSSProperties} onClick={() => (on ? kNemu("firma") : vyberKoncept(k.id))}>

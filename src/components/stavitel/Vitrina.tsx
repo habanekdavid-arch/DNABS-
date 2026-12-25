@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Laptop from "@/components/hero/Laptop";
-import { KONCEPTY } from "@/lib/stavitel/koncepty";
+import { KONCEPTY_HLAVNE } from "@/lib/stavitel/koncepty";
 import { tema } from "@/lib/stavitel/temy";
 import s from "./Uvod.module.css";
 
@@ -15,7 +15,7 @@ export default function Vitrina({ naVyber }: { naVyber: (id: string) => void }) 
   const [drzi, setDrzi] = useState(false);
   const [mierka, setMierka] = useState(0);
   const obal = useRef<HTMLDivElement>(null);
-  const k = KONCEPTY[i], st = tema(k.id).styl;
+  const k = KONCEPTY_HLAVNE[i], st = tema(k.id).styl;
 
   useEffect(() => {
     const el = obal.current!;
@@ -25,11 +25,11 @@ export default function Vitrina({ naVyber }: { naVyber: (id: string) => void }) 
   }, []);
   useEffect(() => {
     if (drzi || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const t = setInterval(() => { if (!document.hidden) setI((x) => (x + 1) % KONCEPTY.length); }, 3600);
+    const t = setInterval(() => { if (!document.hidden) setI((x) => (x + 1) % KONCEPTY_HLAVNE.length); }, 3600);
     return () => clearInterval(t);
   }, [drzi]);
-  const posun = (o: number) => { setDrzi(true); setI((x) => (x + o + KONCEPTY.length) % KONCEPTY.length); };
-  const dalsi = KONCEPTY[(i + 1) % KONCEPTY.length];
+  const posun = (o: number) => { setDrzi(true); setI((x) => (x + o + KONCEPTY_HLAVNE.length) % KONCEPTY_HLAVNE.length); };
+  const dalsi = KONCEPTY_HLAVNE[(i + 1) % KONCEPTY_HLAVNE.length];
 
   return (
     <div className={s.vitrina}>
@@ -52,7 +52,7 @@ export default function Vitrina({ naVyber }: { naVyber: (id: string) => void }) 
       </div>
       <div className={s.ovladanie}>
         <button type="button" onClick={() => posun(-1)} aria-label="Predošlý koncept">←</button>
-        <span aria-live={drzi ? "polite" : "off"}>{String(i + 1).padStart(2, "0")} / {KONCEPTY.length}<b>{tema(k.id).nazov}</b></span>
+        <span aria-live={drzi ? "polite" : "off"}>{String(i + 1).padStart(2, "0")} / {KONCEPTY_HLAVNE.length}<b>{tema(k.id).nazov}</b></span>
         <button type="button" onClick={() => posun(1)} aria-label="Ďalší koncept">→</button>
       </div>
     </div>

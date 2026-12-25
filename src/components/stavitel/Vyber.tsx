@@ -6,7 +6,7 @@ import { Ozdoby } from "@/components/Dekoracie";
 import Footer from "@/components/Footer";
 import Nav from "@/components/Nav";
 import { trackStavitel } from "@/lib/analytics";
-import { KONCEPTY, koncept, vlozVzoroveFotky, zostav } from "@/lib/stavitel/koncepty";
+import { KONCEPTY_HLAVNE, koncept, vlozVzoroveFotky, zostav } from "@/lib/stavitel/koncepty";
 import { ODBORY, odbor } from "@/lib/stavitel/odbory";
 import { precitajStart } from "@/lib/stavitel/start";
 import { tema } from "@/lib/stavitel/temy";
@@ -45,7 +45,7 @@ const ZALOHA = ["cisty", "smely", "nocny", "redakcny", "jemny", "remeselny", "hr
 
 /** Tri vzhľady pre daný odbor: najprv jeho hotové koncepty, potom témy. */
 function triNavrhy(odborId: string): string[] {
-  const vlastne = KONCEPTY.filter((k) => k.odbor === odborId).map((k) => k.id);
+  const vlastne = KONCEPTY_HLAVNE.filter((k) => k.odbor === odborId).map((k) => k.id);
   return [...new Set([...vlastne, odbor(odborId).tema, ...ZALOHA])].slice(0, 3);
 }
 
