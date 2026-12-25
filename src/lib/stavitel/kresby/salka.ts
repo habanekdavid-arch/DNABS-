@@ -83,31 +83,46 @@ const defs = (p: string) => `<defs>`
    nesiaha k okraju, lebo hero sa oreže podľa pomeru obrazovky. */
 export function hero(seed: number): string {
   const p = `k${seed}h`;
-  return `<svg viewBox="0 0 1200 760" preserveAspectRatio="xMidYMid slice" aria-hidden="true">`
+  /* Plátno 1440 × 780 je pomer hero pruhu na počítači (namerané 1440 × 784),
+     takže sa takmer nič neoreže. Text je v strede, preto predmety stoja po
+     stranách (x < 340 a x > 1100) a drobnosti pod textom.
+     Na mobile (390 × 680) sa scéna oreže VODOROVNE — vidno len stredový pruh
+     okolo x = 720. Preto tam konvica, police aj miska zmiznú a šálka sa
+     presunie do stredu. Vlastný výrez prepína media query priamo v SVG. */
+  return `<svg viewBox="0 0 1440 780" preserveAspectRatio="xMidYMid slice" aria-hidden="true">`
+    + `<style>`
+    + `#${p} .sirok{transform:translate(250px,560px) scale(.95)}`
+    + `#${p} .uzke{display:none}`
+    + `@media (max-width:760px){`
+    + `#${p} .sirok{transform:translate(720px,620px) scale(.74)}`
+    + `#${p} .lenSirok{display:none}`
+    + `#${p} .uzke{display:block}}`
+    + `</style>`
+    + `<g id="${p}">`
     + defs(p)
-    + `<defs><radialGradient id="${p}svetlo" cx=".24" cy=".10" r=".95">`
+    + `<defs><radialGradient id="${p}svetlo" cx=".2" cy=".06" r=".95">`
     + `<stop offset="0" stop-color="${svetl(AKC, 10)}" stop-opacity=".30"/>`
     + `<stop offset=".55" stop-color="${svetl(AKC, 4)}" stop-opacity=".10"/>`
     + `<stop offset="1" stop-color="${BG}" stop-opacity="0"/></radialGradient>`
     + prechod(p + "pult", svetl(PLO, 10), tmav(PLO, 28), 0.3, 1)
-    + `</defs>`
-    /* pozadie a mäkké svetlo zľava zhora */
-    + `<rect width="1200" height="760" fill="${BG}"/>`
-    + `<rect width="1200" height="760" fill="url(#${p}svetlo)"/>`
-    /* vzdialené pozadie: okno vľavo, police vpravo — len náznak, aby mal stred pokoj */
-    + `<defs><radialGradient id="${p}okno" cx=".5" cy=".4" r=".55">`
+    + `<radialGradient id="${p}okno" cx=".5" cy=".4" r=".55">`
     + `<stop offset="0" stop-color="${svetl(AKC, 14)}" stop-opacity=".16"/>`
     + `<stop offset="1" stop-color="${AKC}" stop-opacity="0"/></radialGradient></defs>`
-    + `<rect x="10" y="10" width="360" height="400" fill="url(#${p}okno)"/>`
-    + [0, 1].map((i) => `<rect x="946" y="${150 + i * 86}" width="210" height="9" rx="4" fill="${TXT}" opacity=".07"/>`).join("")
-    + [0, 1, 2].map((i) => `<rect x="${968 + i * 46}" y="${112 + (i % 2) * 86}" width="30" height="40" rx="6" fill="${TXT}" opacity=".06"/>`).join("")
-    /* pult: doska s hranou, na ktorej všetko stojí */
-    + `<path d="M0 560c210 -30 392 -22 600 4s418 30 600 2V760H0z" fill="url(#${p}pult)"/>`
-    + `<path d="M0 560c210 -30 392 -22 600 4s418 30 600 2v16c-182 28 -392 24 -600 -2s-390 -34 -600 -4z" fill="${svetl(PLO, 16)}" opacity=".5"/>`
-    /* hlavný predmet: šálka vľavo od stredu, na pulte */
-    + `<g transform="translate(318 486)">${para(0, -96, 1.05)}${salkaZboku(p, 1.05)}</g>`
-    /* vpravo: sklenená konvica, bližšie k stredu než predtým */
-    + `<g transform="translate(884 470)">`
+    + `<rect width="1440" height="780" fill="${BG}"/>`
+    + `<rect width="1440" height="780" fill="url(#${p}svetlo)"/>`
+    + `<rect x="10" y="0" width="440" height="430" fill="url(#${p}okno)"/>`
+    /* police vpravo hore — náznak hĺbky, na mobile aj tak mimo výrezu */
+    + `<g class="lenSirok">`
+    + [0, 1].map((i) => `<rect x="1150" y="${150 + i * 84}" width="220" height="9" rx="4" fill="${TXT}" opacity=".07"/>`).join("")
+    + [0, 1, 2].map((i) => `<rect x="${1176 + i * 48}" y="${114 + (i % 2) * 84}" width="30" height="36" rx="6" fill="${TXT}" opacity=".06"/>`).join("")
+    + `</g>`
+    /* pult cez celú šírku — drží scénu pokope pri každom oreze */
+    + `<path d="M0 620c250 -26 470 -20 720 3s502 26 720 2V780H0z" fill="url(#${p}pult)"/>`
+    + `<path d="M0 620c250 -26 470 -20 720 3s502 26 720 2v14c-218 24 -470 21 -720 -2s-468 -29 -720 -3z" fill="${svetl(PLO, 16)}" opacity=".5"/>`
+    /* hlavný predmet: šálka vľavo od textu, na mobile v strede */
+    + `<g class="sirok">${para(0, -98, 1)}${salkaZboku(p, 1)}</g>`
+    /* sklenená konvica vpravo od textu */
+    + `<g class="lenSirok" transform="translate(1196 548) scale(.9)">`
     + podTienom(p + "t", 22, 116, 128, 26)
     + `<path d="M-76 -112h152l12 152c4 42 -30 72 -88 72s-92 -30 -88 -72z" fill="url(#${p}sklo)" opacity=".34"/>`
     + `<path d="M-68 -6l8 50c4 32 25 48 58 48s54 -16 58 -48l8 -50z" fill="url(#${p}krem)"/>`
@@ -115,11 +130,10 @@ export function hero(seed: number): string {
     + `<rect x="-80" y="-122" width="160" height="17" rx="8" fill="${svetl(PLO, 18)}"/>`
     + `<path d="M-62 -98c4 58 10 100 19 130" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="8" stroke-linecap="round"/>`
     + `</g>`
-    /* popredie: zrná pri šálke a pri konvici, lyžička s naberačkou */
-    + `${zrno(p, 486, 626, -24, 1)}${zrno(p, 552, 650, 16, 0.86)}${zrno(p, 430, 656, 38, 0.76)}`
-    + `${zrno(p, 742, 634, -12, 0.92)}${zrno(p, 806, 658, 26, 0.78)}`
-    /* miska s kockami cukru — jasná silueta, nič neprekrýva */
-    + `<g transform="translate(638 648)">`
+    /* popredie pod textom */
+    + `<g class="lenSirok">${zrno(p, 486, 704, -24, 0.9)}${zrno(p, 548, 724, 16, 0.78)}`
+    + `${zrno(p, 912, 710, -12, 0.84)}${zrno(p, 972, 730, 26, 0.7)}</g>`
+    + `<g class="lenSirok" transform="translate(722 716) scale(.82)">`
     + `<ellipse cx="6" cy="20" rx="62" ry="14" fill="#000" opacity=".28"/>`
     + `<path d="M-54 -6h108l-8 22c-2 7 -16 12 -46 12s-44 -5 -46 -12z" fill="url(#${p}pod)"/>`
     + `<ellipse cx="0" cy="-6" rx="54" ry="13" fill="${svetl(PLO, 16)}"/>`
@@ -128,9 +142,10 @@ export function hero(seed: number): string {
     + `<rect width="30" height="7" rx="3" fill="#fff" opacity=".30"/></g>`
     + `<g transform="translate(14 -22) rotate(8)"><rect width="26" height="22" rx="4" fill="${svetl(TXT, 4)}" opacity=".76"/>`
     + `<rect width="26" height="6" rx="3" fill="#fff" opacity=".26"/></g>`
-    + `<path d="M-48 -10c6 -6 18 -10 30 -11" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="7" stroke-linecap="round"/>`
     + `</g>`
-    + `</svg>`;
+    /* mobil: zrná tesne pri šálke, nech stredový výrez nie je holý */
+    + `<g class="uzke">${zrno(p, 628, 724, -20, 0.62)}${zrno(p, 812, 732, 22, 0.56)}</g>`
+    + `</g></svg>`;
 }
 
 /** Rám pre kresbu do galérie: podklad, svetlo, tieň pod predmetom. */
