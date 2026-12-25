@@ -4,7 +4,12 @@ import { podpisSedi, ZDROJ, type Session } from "@/lib/stavitel/platby";
 import { upozorni } from "@/lib/stavitel/posta";
 
 /* Sem Stripe hlási platby. Udalosti, ktoré v Stripe treba zapnúť, sú
-   v NAVOD-STAVITEL.md. Odpoveď inú než 2xx Stripe zopakuje. */
+   v NAVOD-STAVITEL.md. Odpoveď inú než 2xx Stripe zopakuje, preto musí
+   spracovanie zniesť tú istú správu dvakrát — spracujPlatbu() to rieši.
+
+   Záloha aj doplatok sú jednorazové platby (mode: payment). Vetva
+   s predplatným ostáva pripravená pre vypnutý mesačný paušál; kým je
+   paušál vypnutý, žiadne predplatné nevzniká a nikdy sa nespustí. */
 export async function POST(request: Request) {
   const tajomstvo = process.env.STRIPE_WEBHOOK_SECRET;
   if (!tajomstvo) return NextResponse.json({ error: "Webhook nie je nastavený." }, { status: 503 });

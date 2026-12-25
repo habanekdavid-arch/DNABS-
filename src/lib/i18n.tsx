@@ -13,6 +13,8 @@ const dict = {
   nav_services: { sk: "Služby", en: "Services", cs: "Služby", hu: "Szolgáltatások", de: "Leistungen" },
   nav_blog: { sk: "Blog", en: "Blog", cs: "Blog", hu: "Blog", de: "Blog" },
   nav_stavitel: { sk: "Postav si web", en: "Build your site", cs: "Postav si web", hu: "Építs weboldalt", de: "Website bauen" },
+  /** Skrátený nápis na tlačidle v navigácii na telefóne. */
+  nav_stavitel_short: { sk: "Môj web", en: "My site", cs: "Můj web", hu: "Weboldalam", de: "Meine Website" },
   nav_about: { sk: "O nás", en: "About", cs: "O nás", hu: "Rólunk", de: "Über uns" },
   nav_contact: { sk: "Kontakt", en: "Contact", cs: "Kontakt", hu: "Kapcsolat", de: "Kontakt" },
   nav_cta: { sk: "Konzultácia zadarmo →", en: "Free consultation →", cs: "Konzultace zdarma →", hu: "Ingyenes konzultáció →", de: "Kostenlose Beratung →" },
@@ -460,9 +462,57 @@ const dict = {
   nav_menu_close: { sk: "Zavrieť menu", en: "Close menu", cs: "Zavřít menu", hu: "Menü bezárása", de: "Menü schließen" },
   lang_label: { sk: "Jazyk", en: "Language", cs: "Jazyk", hu: "Nyelv", de: "Sprache" },
   footer_made: { sk: "Made in Slovakia 🇸🇰", en: "Made in Slovakia 🇸🇰", cs: "Made in Slovakia 🇸🇰", hu: "Made in Slovakia 🇸🇰", de: "Made in Slovakia 🇸🇰" },
+
+  /* ── Rýchly štart na úvodnej stránke ──────────────────────────────
+     Blok hneď pod hero: názov firmy + odbor → tri hotové návrhy.
+     Odborov je osem a „Iné“; viac ich je až v staviteľovi. */
+  rs_label: { sk: "[ FIG.01 — tvoj web ]", en: "[ FIG.01 — your website ]", cs: "[ FIG.01 — tvůj web ]", hu: "[ FIG.01 — a weboldalad ]", de: "[ FIG.01 — deine Website ]" },
+  rs_title: { sk: "Tvoj web za 10 minút", en: "Your website in 10 minutes", cs: "Tvůj web za 10 minut", hu: "A weboldalad 10 perc alatt", de: "Deine Website in 10 Minuten" },
+  rs_sub: {
+    sk: "Napíš názov firmy a hneď uvidíš tri hotové návrhy. Zadarmo a bez registrácie.",
+    en: "Type your business name and you'll see three finished designs right away. Free and without signing up.",
+    cs: "Napiš název firmy a hned uvidíš tři hotové návrhy. Zdarma a bez registrace.",
+    hu: "Írd be a céged nevét, és azonnal látsz három kész tervet. Ingyenes, regisztráció nélkül.",
+    de: "Schreib deinen Firmennamen und du siehst sofort drei fertige Entwürfe. Kostenlos und ohne Registrierung.",
+  },
+  rs_nazov: { sk: "Názov firmy", en: "Business name", cs: "Název firmy", hu: "A cég neve", de: "Firmenname" },
+  rs_chyba: {
+    sk: "Napíš názov firmy, nech ho hneď uvidíš na webe.",
+    en: "Type your business name so you can see it on the site right away.",
+    cs: "Napiš název firmy, ať ho hned uvidíš na webu.",
+    hu: "Írd be a céged nevét, hogy azonnal lásd a weboldalon.",
+    de: "Schreib deinen Firmennamen, damit du ihn sofort auf der Website siehst.",
+  },
+  rs_odbor: { sk: "Čomu sa venuješ?", en: "What do you do?", cs: "Čemu se věnuješ?", hu: "Mivel foglalkozol?", de: "Was machst du?" },
+  rs_cta: { sk: "Ukáž mi môj web →", en: "Show me my website →", cs: "Ukaž mi můj web →", hu: "Mutasd a weboldalamat →", de: "Zeig mir meine Website →" },
+  rs_cena: {
+    sk: "Web 500 € bez DPH, 615 € s DPH. Platíš, až keď si návrh vyberieš.",
+    en: "Website €500 excl. VAT, €615 incl. VAT. You pay only once you pick a design.",
+    cs: "Web 500 € bez DPH, 615 € s DPH. Platíš, až když si návrh vybereš.",
+    hu: "Weboldal 500 € + áfa, 615 € áfával. Csak akkor fizetsz, ha kiválasztottad a tervet.",
+    de: "Website 500 € netto, 615 € brutto. Du zahlst erst, wenn du einen Entwurf wählst.",
+  },
+  rs_inak: {
+    sk: "Chceš niečo úplne na mieru? Napíš nám a vymyslíme to spolu.",
+    en: "Want something fully custom? Write to us and we'll work it out together.",
+    cs: "Chceš něco úplně na míru? Napiš nám a vymyslíme to spolu.",
+    hu: "Valami teljesen egyedit szeretnél? Írj nekünk, és közösen kitaláljuk.",
+    de: "Willst du etwas ganz Maßgeschneidertes? Schreib uns und wir finden es gemeinsam heraus.",
+  },
+  rs_inak_odkaz: { sk: "Napísať nám", en: "Write to us", cs: "Napsat nám", hu: "Írj nekünk", de: "Schreib uns" },
+  rs_o_kadernictvo: { sk: "Kaderníctvo a barber", en: "Hair & barber", cs: "Kadeřnictví a barber", hu: "Fodrászat és barber", de: "Friseur & Barbier" },
+  rs_o_salon: { sk: "Kozmetika a masáže", en: "Beauty & massage", cs: "Kosmetika a masáže", hu: "Kozmetika és masszázs", de: "Kosmetik & Massage" },
+  rs_o_gastro: { sk: "Kaviareň a reštaurácia", en: "Café & restaurant", cs: "Kavárna a restaurace", hu: "Kávézó és étterem", de: "Café & Restaurant" },
+  rs_o_upratovanie: { sk: "Upratovanie", en: "Cleaning", cs: "Úklid", hu: "Takarítás", de: "Reinigung" },
+  rs_o_remeselnik: { sk: "Stavba a rekonštrukcie", en: "Building & renovation", cs: "Stavba a rekonstrukce", hu: "Építés és felújítás", de: "Bau & Sanierung" },
+  rs_o_autoservis: { sk: "Autoservis", en: "Car service", cs: "Autoservis", hu: "Autószerviz", de: "Autowerkstatt" },
+  rs_o_fitness: { sk: "Fitness a tréningy", en: "Fitness & training", cs: "Fitness a tréninky", hu: "Fitnesz és edzés", de: "Fitness & Training" },
+  rs_o_obchod: { sk: "Obchod", en: "Shop", cs: "Obchod", hu: "Üzlet", de: "Laden" },
+  rs_o_ine: { sk: "Iné", en: "Something else", cs: "Jiné", hu: "Egyéb", de: "Anderes" },
 } satisfies Record<string, Preklad>;
 
 const phDict = {
+  ph_firma: { sk: "Kvety Lipa", en: "Lipa Flowers", cs: "Květiny Lípa", hu: "Hárs Virágok", de: "Blumen Linde" },
   ph_name: { sk: "Meno a priezvisko *", en: "Full name *", cs: "Jméno a příjmení *", hu: "Teljes név *", de: "Vor- und Nachname *" },
   ph_company: { sk: "Názov firmy / prevádzky *", en: "Company / business name *", cs: "Název firmy / provozovny *", hu: "Cég / üzlet neve *", de: "Name der Firma / des Betriebs *" },
   ph_email: { sk: "E-mail *", en: "E-mail *", cs: "E-mail *", hu: "E-mail *", de: "E-Mail *" },

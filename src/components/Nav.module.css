@@ -73,6 +73,27 @@
   display:none;
 }
 
+/* Tlačidlo Postav si web: výrazné, fialové, viditeľné aj na telefóne. */
+.stavitel{
+  display:inline-flex;
+  align-items:center;
+  font-family:var(--mono);
+  font-weight:700;
+  font-size:12px;
+  text-transform:uppercase;
+  letter-spacing:.05em;
+  text-decoration:none;
+  white-space:nowrap;
+  color:#fff;
+  background:#563387;
+  border-radius:var(--radius-pill);
+  padding:13px 20px;
+  min-height:44px;
+  transition:transform .25s cubic-bezier(.2,.7,.2,1),background .2s ease;
+}
+.stavitel:hover{background:#6637ED;transform:translateY(-2px);}
+.stavitelKratky{display:none;}
+
 @media (max-width:640px){
   .logoImg{
     height:48px;
@@ -95,6 +116,12 @@
   .right{
     gap:10px;
   }
+  .stavitel{
+    font-size:11px;
+    padding:10px 14px;
+  }
+  .stavitelDlhy{display:none;}
+  .stavitelKratky{display:inline;}
 }
 
 /* ── Rozbaľovacie menu služieb ─────────────────────────────────────── */

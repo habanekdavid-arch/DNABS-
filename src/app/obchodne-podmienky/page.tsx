@@ -78,11 +78,15 @@ export default function ObchodnePodmienkyPage() {
         <h2>7. Objednávka webu zo staviteľa</h2>
         <p>
           Pre web objednaný cez <a href="/stavitel">staviteľ webu</a> platí tento bod prednostne pred
-          bodmi 2 a 3. Celková cena, výška zálohy a mesačný paušál sú uvedené pred odoslaním
-          objednávky. Zmluva vzniká zaplatením zálohy. Zvyšok ceny klient platí až po tom, čo web
-          uvidí spustený na internete. Doplatením sa zapne mesačný paušál za hosting a podporu,
-          ktorý sa platí vopred na každý mesiac. Platby kartou spracúva spoločnosť Stripe, DNABS
-          údaje o karte nevidí ani neukladá.
+          bodmi 2 a 3. Cena sa platí dvoma jednorazovými platbami: zálohou vo výške 100 € bez DPH
+          (123 € s DPH) pri objednaní a doplatkom vo výške 400 € bez DPH (492 € s DPH) po odovzdaní
+          webu. Spolu teda 500 € bez DPH, 615 € s DPH. Obe sumy sú uvedené pred odoslaním
+          objednávky bez DPH aj s DPH; kartou sa platí suma s DPH. Zmluva vzniká zaplatením zálohy.
+          Doplatok je splatný až po tom, čo DNABS web odovzdá a klient ho uvidí spustený na
+          internete; skôr ho zaplatiť nemožno. Zaplatením doplatku je cena diela uhradená v plnej
+          výške a klientovi nevzniká žiadny ďalší opakovaný ani mesačný poplatok. Hosting, správu
+          alebo ďalšie úpravy si klient môže objednať samostatne na základe osobitnej dohody.
+          Platby kartou spracúva spoločnosť Stripe, DNABS údaje o karte nevidí ani neukladá.
         </p>
 
         <h2>8. Záverečné ustanovenia</h2>

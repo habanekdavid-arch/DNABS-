@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import TopNav from "@/components/hero/TopNav";
 import HeroTop from "@/components/hero/HeroTop";
+import RychlyStart from "@/components/RychlyStart";
 import AiAutomatizacie from "@/components/AiAutomatizacie";
 import HowItWorks from "@/components/HowItWorks";
 import ServicesMarquee from "@/components/ServicesMarquee";
@@ -29,6 +30,10 @@ export default function Home() {
         {/* Realizácie sú v koláži hore v hero — samostatná sekcia
             s jedným projektom už len opakovala to isté. */}
         <HeroTop />
+        {/* Hneď pod hero: názov firmy, odbor a tri hotové návrhy.
+            Najrýchlejšia cesta od návštevy k objednávke. Formulár na
+            mieru aj kontakt ostávajú nižšie ako druhá možnosť. */}
+        <RychlyStart />
         <HowItWorks />
         <ServicesMarquee />
         <ImpactCharts />

@@ -102,12 +102,13 @@ export default function Navod() {
           <section id="zverejnenie"><h2>Zverejnenie</h2>
             <p>Najprv otvor kartu Kontrola a oprav všetko oranžové. Potom si vyber:</p>
             <h3>Necháš to na nás</h3>
-            <p>Klikni na „Chcem tento web“. Pred odoslaním uvidíš celkovú cenu, zálohu aj mesačný paušál.</p>
+            <p>Klikni na „Chcem tento web“. Na jednej obrazovke uvidíš náhľad webu aj obe sumy, bez DPH aj s DPH. Platí sa dvakrát a nič viac — žiadny mesačný poplatok.</p>
             <ol>
-              <li><b>Zaplatíš zálohu.</b> Je to desatina ceny, platí sa kartou.</li>
+              <li><b>Zaplatíš zálohu 123 € s DPH</b> (100 € bez DPH) kartou.</li>
               <li><b>Web nahodíme my.</b> Skontrolujeme ho, pripojíme doménu a formulár.</li>
-              <li><b>Pozrieš si ho online a doplatíš zvyšok.</b> Tým sa zapne hosting a podpora.</li>
+              <li><b>Pozrieš si ho online a zaplatíš doplatok 492 € s DPH</b> (400 € bez DPH). Je to posledná platba.</li>
             </ol>
+            <p>Ak si web nestihol dokončiť, objednávke to nevadí. Čo si nestihol, doplníme spolu.</p>
             <p>Po objednaní dostaneš vlastnú stránku, kde vidíš, v akom stave web je.</p>
             <h3>Zverejníš ho sám</h3>
             <ol>

@@ -16,6 +16,7 @@ import { TEMY, pismo, tema } from "@/lib/stavitel/temy";
 import type { Stav } from "@/lib/stavitel/typy";
 import AkoPokracuje from "./AkoPokracuje";
 import Nahlad from "./Nahlad";
+import Vyber from "./Vyber";
 import Vitrina from "./Vitrina";
 import u from "./Uvod.module.css";
 import s from "./Stavitel.module.css";
@@ -29,8 +30,16 @@ const CIELE: [Ciel, string, string][] = [
 const FARBY = ["#E24A08", "#563387", "#1E6FA8", "#12A03F"];
 const kNemu = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
 
-/** Úvod staviteľa: koncept, údaje o firme a hotový web vedľa. */
+/**
+ * Úvod staviteľa. Má dva režimy:
+ *
+ *  1. „rychly“ (predvolený) — dva údaje a tri hotové weby so svojím
+ *     názvom. Toto vidí človek, ktorý prišiel z úvodky aj priamo.
+ *  2. „vsetky“ — pôvodný úvod so všetkými konceptmi, cieľmi a štýlmi.
+ *     Nič z neho nezmizlo, je pod odkazom „Ukázať všetky návrhy“.
+ */
 export default function Sprievodca({ naHotovo, rozrobene, naPokracuj, naSubor, cennik }: { naHotovo: (s: Stav) => void; rozrobene: string | null; naPokracuj: () => void; naSubor: (f: File) => void; cennik: Cennik | null }) {
+  const [rezim, setRezim] = useState<"rychly" | "vsetky">("rychly");
   const [z, setZ] = useState({ odbor: "upratovanie", nazov: "", mesto: "", telefon: "", email: "", ciel: "cena" as Ciel, tema: "" });
   const stav = useMemo(() => zostav({ ...z, tema: z.tema || undefined }), [z]);
   const zmen = (k: Partial<typeof z>) => setZ((p) => ({ ...p, ...k }));
@@ -38,6 +47,8 @@ export default function Sprievodca({ naHotovo, rozrobene, naPokracuj, naSubor, c
   const vybrany = koncept(z.tema);
   const vybranaTema = z.tema || odbor(z.odbor).tema;
   const vyberKoncept = (id: string) => { const k = koncept(id)!; zmen({ tema: k.id, odbor: k.odbor, ciel: k.ciel }); kNemu("firma"); };
+
+  if (rezim === "rychly") return <Vyber naHotovo={naHotovo} naVsetky={() => setRezim("vsetky")} rozrobene={rozrobene} naPokracuj={naPokracuj} />;
 
   return (
     <div className={u.uvod}>

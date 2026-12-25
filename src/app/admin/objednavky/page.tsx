@@ -18,10 +18,10 @@ export default async function AdminObjednavky({ searchParams }: { searchParams: 
   return (
     <div className={styles.page}>
       <div className={styles.header}>
-        <div><div className={styles.title}>Weby zo staviteľa</div><div className={styles.subtitle}>objednávky so zálohou</div></div>
+        <div><div className={styles.title}>Weby zo staviteľa</div><div className={styles.subtitle}>objednávky: záloha a doplatok</div></div>
         <div className={styles.headerActions}><Link href="/admin" className={styles.backToSite}>← Dopyty</Link><UserButton /></div>
       </div>
-      {o ? <Zoznam objednavky={o} sprava={sprava} nasadenie={daSaNasadit()} /> : <p className={styles.empty}>Tabuľka objednávok ešte neexistuje. Spusti v Neone migracie/002-navrhy.sql a 003-objednavky.sql.</p>}
+      {o ? <Zoznam objednavky={o} sprava={sprava} nasadenie={daSaNasadit()} /> : <p className={styles.empty}>Tabuľka objednávok ešte neexistuje. Spusti v Neone migracie/002-navrhy.sql, 003-objednavky.sql a 004-fakturacne-udaje.sql.</p>}
     </div>
   );
 }

@@ -9,6 +9,7 @@ import { stiahni, type Rozrobene } from "@/lib/stavitel/lokalne";
 import { bezDph } from "@/data/stavitelCennik";
 import type { Cennik } from "@/lib/stavitel/platby";
 import type { Stav } from "@/lib/stavitel/typy";
+import Nahlad from "./Nahlad";
 import { Tl } from "./Prvky";
 import s from "./Stavitel.module.css";
 
@@ -71,7 +72,7 @@ export function DialogStiahnut({ stav, chyb, lokalne, zavri, naKontrolu }: { sta
 }
 
 /** Farby krokov, zosvetlené na tmavý panel. */
-const FARBY = ["#FF8A5C", "#B79BFF", "#6FC0F2", "#5FD68A"];
+const FARBY = ["#FF8A5C", "#6FC0F2"];
 export const eura = (c: number) => `${(c / 100).toLocaleString("sk-SK", { minimumFractionDigits: c % 100 ? 2 : 0, maximumFractionDigits: 2 })} €`;
 type PropsObjednavky = { stav: Stav; odkaz: Odkaz; naOdkaz: (o: Odkaz) => void; zavri: () => void; cennik: Cennik | null; chyb: number; naKontrolu: () => void };
 
@@ -80,40 +81,67 @@ export function DialogObjednavka(p: PropsObjednavky) {
   return p.cennik ? <ObjednavkaSoZalohou {...p} cennik={p.cennik} /> : <DialogDopyt {...p} />;
 }
 
+/** Náhodný kľúč okna. Opakované odoslanie toho istého okna (dvojklik,
+ *  pomalá sieť) vytvorí na serveri stále tú istú objednávku a platbu. */
+const novyKluc = () => (globalThis.crypto?.randomUUID?.() ?? `k${Date.now()}${Math.random()}`).replace(/[^A-Za-z0-9_-]/g, "").slice(0, 64);
+
+/** Objednávka na jednej obrazovke: náhľad webu, súhrn dvoch platieb a
+ *  formulár. Obe platby sú jednorazové, mesačný paušál tu nie je. */
 function ObjednavkaSoZalohou({ stav, odkaz, naOdkaz, zavri, cennik, chyb, naKontrolu }: PropsObjednavky & { cennik: Cennik }) {
-  const [chyba, setChyba] = useState(""); const [caka, setCaka] = useState(false);
+  const [chyba, setChyba] = useState(""); const [caka, setCaka] = useState(false); const [naFirmu, setNaFirmu] = useState(false);
+  const [kluc] = useState(novyKluc);
+  const bezi = useRef(false);
   const odosli = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (bezi.current) return;
+    bezi.current = true;
     const d = new FormData(e.currentTarget), t = (k: string) => String(d.get(k) ?? "").trim();
     setCaka(true); setChyba("");
     try {
       const o = await uloz(stav, odkaz); naOdkaz(o);
-      const r = await posli("/api/stavitel/objednavky", { navrh: o.id, meno: t("name"), email: t("email"), telefon: t("phone"), ico: t("ico"), poznamka: t("message"), website: t("website"), suhlas: d.get("suhlas") === "on", cena: cennik.cena, mesacne: cennik.mesacne });
+      const r = await posli("/api/stavitel/objednavky", {
+        kluc, navrh: o.id, meno: t("name"), email: t("email"), telefon: t("phone"), poznamka: t("message"), website: t("website"),
+        suhlas: d.get("suhlas") === "on",
+        naFirmu, firmaNazov: naFirmu ? t("firmaNazov") : "", firmaAdresa: naFirmu ? t("firmaAdresa") : "",
+        ico: naFirmu ? t("ico") : "", dic: naFirmu ? t("dic") : "", icDph: naFirmu ? t("icDph") : "",
+      });
       trackLead({ formLocation: "stavitel", sluzba: "web", leadId: null, email: t("email"), phone: t("phone") });
       window.location.assign(((await r.json()) as { url: string }).url);
-    } catch (x) { setChyba((x as Error).message); setCaka(false); }
+    } catch (x) { setChyba((x as Error).message); setCaka(false); bezi.current = false; }
   };
-  const kroky: [string, string, string, number?][] = [
-    ["Teraz", eura(cennik.zaloha), `Záloha, desatina z ceny ${eura(cennik.cena)} s DPH`, cennik.zaloha],
-    ["Potom", "My web nahodíme", "Skontrolujeme ho, pripojíme doménu aj formulár"],
-    ["Keď je online", eura(cennik.cena - cennik.zaloha), "Doplatíš, až keď web uvidíš na internete", cennik.cena - cennik.zaloha],
-    ...(cennik.mesacne > 0 ? [["Každý mesiac", eura(cennik.mesacne), "Hosting, podpora a drobné úpravy, začne sa doplatením", cennik.mesacne] as [string, string, string, number]] : []),
+  const kroky: [string, number, string][] = [
+    ["Dnes", cennik.zaloha, "Záloha kartou. Až potom sa púšťame do práce."],
+    ["Po odovzdaní webu", cennik.doplatok, "Doplatíš, až keď web uvidíš na internete. Posledná platba."],
   ];
   return (
     <Dialog nazov="Chcem tento web" zavri={zavri} siroky><div className={s.objednavka}><div>
-      <ol className={s.cesta}>{kroky.map(([kedy, n, p, suma], i) => <li key={kedy} style={{ "--c": FARBY[i], "--p": `${((i + 1) / kroky.length) * 100}%` } as React.CSSProperties}><i>{kedy}</i><b>{n}{suma && <small>s DPH · {eura(bezDph(suma))} bez DPH</small>}</b><span>{p}</span></li>)}</ol>
-      <p className={s.rada}>Web spolu: {eura(cennik.cena)} s DPH, {eura(bezDph(cennik.cena))} bez DPH.</p>
-      {cennik.skusobny && <p className={s.zle}>Toto je skúšobná cena. Skutočnú doplň v src/data/stavitelCennik.ts.</p>}
-      {chyb > 0 && <p className={s.rada}>Na webe sú ešte vzorové veci. Môžeš ich <button type="button" className={s.odkaz} onClick={naKontrolu}>opraviť teraz</button> alebo ich doplníme spolu po objednaní.</p>}
+      <div style={{ display: "grid", height: 220, borderRadius: 18, overflow: "hidden", border: "1px solid rgba(255,255,255,.16)", width: "100%" }}>
+        <Nahlad stav={stav} zariadenie="pocitac" nehybny />
+      </div>
+      <ol className={s.cesta}>{kroky.map(([kedy, suma, popis], i) => (
+        <li key={kedy} style={{ "--c": FARBY[i], "--p": `${((i + 1) / kroky.length) * 100}%` } as React.CSSProperties}>
+          <i>{kedy}</i><b>{eura(suma)}<small>s DPH · {eura(bezDph(suma))} bez DPH</small></b><span>{popis}</span>
+        </li>))}
+      </ol>
+      <p className={s.rada}>Spolu {eura(cennik.cena)} s DPH, {eura(cennik.cenaBez)} bez DPH. Dve platby a nič viac — žiadny mesačný poplatok.</p>
+      {chyb > 0 && <p className={s.rada}>Čo si nestihol, doplníme spolu. Ak chceš, môžeš si to <button type="button" className={s.odkaz} onClick={naKontrolu}>pozrieť ešte teraz</button>.</p>}
       </div><div><form onSubmit={odosli}><div className={s.dvojpole}>
         <label>Meno<input name="name" required minLength={2} autoComplete="name" /></label>
         <label>E-mail<input name="email" type="email" required autoComplete="email" defaultValue={stav.firma.email} /></label>
-        <label>Telefón<input name="phone" type="tel" required autoComplete="tel" defaultValue={stav.firma.telefon} /></label>
-        <label>IČO, ak ho máš<input name="ico" inputMode="numeric" maxLength={20} /></label></div>
+        <label>Telefón<input name="phone" type="tel" required autoComplete="tel" defaultValue={stav.firma.telefon} /></label></div>
+        <label className={s.prepinac}><input type="checkbox" checked={naFirmu} onChange={(e) => setNaFirmu(e.target.checked)} /><span>Kupujem na firmu</span></label>
+        {naFirmu && <>
+          <label>Názov firmy<input name="firmaNazov" required maxLength={160} autoComplete="organization" defaultValue={stav.firma.nazov} /></label>
+          <label>Fakturačná adresa<input name="firmaAdresa" required maxLength={240} autoComplete="street-address" defaultValue={[stav.firma.adresa, stav.firma.mesto].filter(Boolean).join(", ")} /></label>
+          <div className={s.dvojpole}>
+            <label>IČO<input name="ico" required inputMode="numeric" maxLength={20} /></label>
+            <label>DIČ<input name="dic" maxLength={20} /></label>
+            <label>IČ DPH, ak si platiteľ<input name="icDph" maxLength={20} placeholder="SK…" /></label></div>
+        </>}
         <label>Čo ešte potrebuješ?<textarea name="message" rows={3} placeholder="Napr. doménu mojafirma.sk" /></label>
         <input name="website" tabIndex={-1} autoComplete="off" aria-hidden className={s.skryte} />
         <label className={s.prepinac}><input name="suhlas" type="checkbox" required /><span>Súhlasím s <a href="/obchodne-podmienky" target="_blank">obchodnými podmienkami</a> a spracovaním údajov kvôli objednávke.</span></label>
-        <button className={s.hlavne} disabled={caka}>{caka ? "Otváram platbu…" : `Objednať a zaplatiť ${eura(cennik.zaloha)} s DPH`}</button>
+        <button className={s.hlavne} disabled={caka}>{caka ? "Otváram platbu…" : `Objednať a zaplatiť ${eura(cennik.zaloha)}`}</button>
       </form>
       <small>Platí sa kartou cez Stripe. Údaje o karte nevidíme.{cennik.poznamka ? ` ${cennik.poznamka}` : ""}</small>
       {chyba && <p className={s.zle} role="alert">{chyba}</p>}</div></div>

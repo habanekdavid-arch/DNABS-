@@ -110,3 +110,28 @@ export function PoleFormulara({ pole, hodnota, zmen }: { pole: PoleSchemy; hodno
     </Riadok>
   );
 }
+
+/* ── Kontrola telefónu a e-mailu ─────────────────────────────────────
+   Hlásime ľudsky a hneď pri písaní, nie až pri odoslaní. Prázdne pole
+   nie je chyba — vypĺňať sa nemusí nič, dopĺňa sa to aj neskôr. */
+
+/** Vráti ľudskú vetu, čo je s číslom zle. Prázdny reťazec = je v poriadku. */
+export function chybaTelefonu(t: string): string {
+  const v = t.trim();
+  if (!v) return "";
+  if (/[a-záäčďéíĺľňóôŕšťúýž]/i.test(v)) return "V telefónnom čísle sú písmená. Nechaj v ňom len číslice.";
+  const cislice = v.replace(/\D/g, "");
+  if (cislice.length < 9) return "Toto číslo je prikrátke. Napíš ho celé, napríklad +421 900 123 456.";
+  if (cislice.length > 15) return "Toto číslo je pridlhé. Skontroluj ho, prosím.";
+  return "";
+}
+
+/** Vráti ľudskú vetu, čo je s e-mailom zle. Prázdny reťazec = je v poriadku. */
+export function chybaEmailu(e: string): string {
+  const v = e.trim();
+  if (!v) return "";
+  if (!v.includes("@")) return "V e-maile chýba zavináč. Napríklad ahoj@firma.sk.";
+  if (/\s/.test(v)) return "V e-maile je medzera. Vymaž ju, prosím.";
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) return "E-mail nemá správny tvar. Napríklad ahoj@firma.sk.";
+  return "";
+}

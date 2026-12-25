@@ -80,7 +80,12 @@ export default function Nav({ vlastnyKontakt = false }: { vlastnyKontakt?: boole
             </Link>
           </div>
         </div>
-        <Link href="/stavitel" className={`${styles.link} ${styles.lenSiroke}`}>{t("nav_stavitel")}</Link>
+        {/* Staviteľ nie je obyčajný odkaz — je to najrýchlejšia cesta
+            k objednávke, tak je z neho tlačidlo viditeľné aj na mobile. */}
+        <Link href="/stavitel" className={styles.stavitel}>
+          <span className={styles.stavitelDlhy}>{t("nav_stavitel")}</span>
+          <span className={styles.stavitelKratky}>{t("nav_stavitel_short")}</span>
+        </Link>
         <Link href="/o-nas" className={styles.link}>{t("nav_blog")}</Link>
         <Link href="/o-nas" className={styles.link}>{t("nav_about")}</Link>
         <Link href={kontakt} className={styles.link}>{t("nav_contact")}</Link>

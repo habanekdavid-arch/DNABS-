@@ -6,10 +6,11 @@ import { redirect } from "next/navigation";
 import { isAdminEmail } from "@/lib/admin";
 import { nasad } from "@/lib/stavitel/nasadenie";
 import { normalizuj } from "@/lib/stavitel/normalizuj";
-import { objednavkaPodlaId, zmenObjednavku } from "@/lib/stavitel/objednavky";
+import { objednavkaPodlaId, vsetkyObjednavky, zmenObjednavku } from "@/lib/stavitel/objednavky";
 import { postaOdovzdanie } from "@/lib/stavitel/posta";
 import { nacitajNavrh, ulozNavrh } from "@/lib/stavitel/ulozisko";
 import { vykresliDokument } from "@/lib/stavitel/vykresli";
+import { csvZaMesiac } from "./fakturacia";
 
 async function lenAdmin() {
   const user = await currentUser();
@@ -65,4 +66,16 @@ export async function zrus(id: string) {
   await lenAdmin();
   const po = await zmenObjednavku(id, { stav: "zrusena" }, ["caka"]);
   return spat(po ? "Objednávka je zrušená." : "Zaplatenú objednávku takto zrušiť nejde. Najprv vráť peniaze v Stripe.");
+}
+
+/** Podklady na faktúry za zvolený mesiac. Faktúry vystavuje externá firma,
+ *  my len odovzdáme zoznam zaplatených platieb. */
+export async function csvPlatieb(mesiac: string): Promise<{ nazov: string; obsah: string } | { chyba: string }> {
+  await lenAdmin();
+  if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(mesiac)) return { chyba: "Vyber mesiac." };
+  const o = await vsetkyObjednavky().catch((e) => { console.error("admin csv:", e); return null; });
+  if (!o) return { chyba: "Objednávky sa nepodarilo načítať." };
+  const obsah = csvZaMesiac(o, mesiac);
+  if (obsah.split("\r\n").length <= 2) return { chyba: `Za ${mesiac} neprišla žiadna platba.` };
+  return { nazov: `dnabs-platby-${mesiac}.csv`, obsah };
 }

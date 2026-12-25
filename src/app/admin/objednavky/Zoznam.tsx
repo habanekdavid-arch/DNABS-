@@ -1,10 +1,13 @@
+import { bezDph } from "@/data/stavitelCennik";
 import { NAZVY_STAVOV, type Objednavka } from "@/lib/stavitel/objednavky";
 import { eura } from "@/lib/stavitel/posta";
 import Tlacidlo from "./Tlacidlo";
 import { nahodWeb, odovzdaj, ulozAdresu, vymenNavrh, zrus } from "./actions";
+import { KopirovatFakturu, StiahnutCsv } from "./Fakturacia";
+import { mesiacePlatieb, textNaFakturu } from "./fakturacia";
 import s from "./objednavky.module.css";
 
-const PAUSAL: Record<string, string> = { active: "paušál beží", past_due: "paušál nezaplatený", unpaid: "paušál nezaplatený", canceled: "paušál zrušený" };
+const den = (iso: string) => (iso ? new Date(iso).toLocaleDateString("sk-SK") : "");
 const CO_TERAZ: Record<Objednavka["stav"], string> = {
   caka: "Klient nedokončil platbu. Ak neplatí, zavolaj mu.", zaplatena: "Skontroluj návrh, dolaď ho a nahoď.", pracujeme: "Pripoj doménu, vyskúšaj formulár a odovzdaj.",
   online: "Čaká sa na doplatok od klienta.", hotova: "", zrusena: "",
@@ -14,20 +17,29 @@ export default function Zoznam({ objednavky, sprava, nasadenie }: { objednavky: 
   return (
     <>
       {sprava && <p className={s.sprava} role="status">{sprava}</p>}
+      <StiahnutCsv mesiace={mesiacePlatieb(objednavky)} />
       {!objednavky.length && <p>Zatiaľ žiadne objednávky.</p>}
       <ul className={s.zoznam}>
         {objednavky.map((o) => (
           <li key={o.id} data-stav={o.stav}>
             <div className={s.hlava}><h2>{o.firma}</h2><b className={s.stav}>{NAZVY_STAVOV[o.stav]}</b></div>
             {CO_TERAZ[o.stav] && <p className={s.teraz}>{CO_TERAZ[o.stav]}</p>}
-            <p>{o.meno} · <a href={`mailto:${o.email}`}>{o.email}</a> · <a href={`tel:${o.telefon}`}>{o.telefon}</a>{o.ico ? ` · IČO ${o.ico}` : ""}</p>
-            <p>{eura(o.cena)}, z toho záloha {eura(o.zaloha)}{o.mesacne ? `, potom ${eura(o.mesacne)} mesačne` : ""}{o.predplatne_stav ? ` · ${PAUSAL[o.predplatne_stav] ?? o.predplatne_stav}` : ""} · {new Date(o.vytvorene).toLocaleDateString("sk-SK")}</p>
+            <p>{o.meno} · <a href={`mailto:${o.email}`}>{o.email}</a> · <a href={`tel:${o.telefon}`}>{o.telefon}</a></p>
+            {o.na_firmu
+              ? <p>Na firmu: {o.fa_firma}{o.fa_adresa ? `, ${o.fa_adresa}` : ""}{o.ico ? ` · IČO ${o.ico}` : ""}{o.dic ? ` · DIČ ${o.dic}` : ""}{o.ic_dph ? ` · IČ DPH ${o.ic_dph}` : ""}</p>
+              : <p>Nekupuje na firmu.</p>}
+            <div className={s.platby}>
+              <span>Objednané {den(o.vytvorene)} · spolu {eura(o.cena)} s DPH, {eura(bezDph(o.cena))} bez DPH</span>
+              <span>Záloha {eura(o.zaloha)} s DPH ({eura(bezDph(o.zaloha))} bez DPH) — {o.zaloha_platba ? <>zaplatená {den(o.zaloha_zaplatene)} · <code>{o.zaloha_platba}</code></> : "nezaplatená"}</span>
+              <span>Doplatok {eura(o.cena - o.zaloha)} s DPH ({eura(bezDph(o.cena - o.zaloha))} bez DPH) — {o.doplatok_platba ? <>zaplatený {den(o.doplatok_zaplatene)} · <code>{o.doplatok_platba}</code></> : o.stav === "online" ? "čaká sa naň" : "platí sa až po odovzdaní"}</span>
+            </div>
             {o.poznamka && <blockquote>{o.poznamka}</blockquote>}
             <div className={s.akcie}>
               <a href={`/navrh/${o.navrh_id}`} target="_blank">Pozrieť návrh</a>
               <a href={`/stavitel?navrh=${o.navrh_id}`} target="_blank">Doladiť v staviteľovi</a>
               <a href={`/stavitel/objednavka/${o.token}`} target="_blank">Stránka klienta</a>
               {o.web_url && <a href={o.web_url} target="_blank" rel="noopener">Hotový web</a>}
+              <KopirovatFakturu text={textNaFakturu(o)} />
             </div>
             {o.stav === "caka" && <form action={zrus.bind(null, o.id)}><Tlacidlo vedlajsie>Zrušiť objednávku</Tlacidlo></form>}
             {o.stav !== "caka" && o.stav !== "zrusena" && (

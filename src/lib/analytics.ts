@@ -183,3 +183,32 @@ export function trackContactClick(kind: "phone" | "email", where: string) {
     console.error(`${name}: dataLayer zlyhal`, err);
   }
 }
+
+/* ── STAVITEĽ WEBU ───────────────────────────────────────────────────
+   Cesta od úvodky po objednávku. Udalosti sú len na to, aby sme videli,
+   kde ľudia odpadávajú — preto v nich nie je ani názov firmy, ani meno,
+   ani e-mail či telefón. Súhlas s cookies rieši Google consent mode
+   nastavený v layoute, tu sa teda nič navyše nekontroluje.
+
+   Konverzia generate_lead a konverzie Google Ads ostávajú tam, kde boli
+   (trackLead) — tieto udalosti ich nenahrádzajú ani nedopĺňajú.
+   ─────────────────────────────────────────────────────────────────── */
+export type StavitelEvent =
+  | "stavitel_start"
+  | "stavitel_navrh_vybrany"
+  | "stavitel_krok"
+  | "stavitel_objednavka_otvorena";
+
+export function trackStavitel(name: StavitelEvent, params: Record<string, string | number> = {}) {
+  if (typeof window === "undefined") return;
+  try {
+    window.gtag?.("event", name, params);
+  } catch (err) {
+    console.error(`${name}: gtag zlyhal`, err);
+  }
+  try {
+    window.dataLayer?.push({ event: name, ...params });
+  } catch (err) {
+    console.error(`${name}: dataLayer zlyhal`, err);
+  }
+}

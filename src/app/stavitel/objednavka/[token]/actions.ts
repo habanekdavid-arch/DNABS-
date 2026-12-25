@@ -3,12 +3,15 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { objednavkaPodlaTokenu, spracujPlatbu } from "@/lib/stavitel/objednavky";
-import { skusobnePlatby, suma, vytvorPlatbu, ZDROJ, type Co } from "@/lib/stavitel/platby";
+import { skusobnePlatby, smieZaplatit, suma, vytvorPlatbu, ZDROJ, type Co } from "@/lib/stavitel/platby";
 
-/** Pošle klienta na platbu, ktorá je práve na rade. */
+/** Pošle klienta na platbu, ktorá je práve na rade.
+ *  Doplatok sa dá zaplatiť až po odovzdaní webu (stav „online“) a žiadna
+ *  z platieb sa nedá spustiť druhýkrát — rozhoduje stav objednávky na
+ *  serveri, nie tlačidlo v prehliadači. */
 export async function zaplat(token: string) {
   const o = await objednavkaPodlaTokenu(token);
-  const co: Co | null = o?.stav === "caka" ? "zaloha" : o?.stav === "online" ? "doplatok" : null;
+  const co: Co | null = !o ? null : smieZaplatit(o, "zaloha") ? "zaloha" : smieZaplatit(o, "doplatok") ? "doplatok" : null;
   if (!o || !co) redirect(`/stavitel/objednavka/${encodeURIComponent(token)}`);
   let kam = `/stavitel/objednavka/${o.token}`;
   if (skusobnePlatby()) {

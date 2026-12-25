@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { NAV_LINKS, NAV_CTA, NAV_LOGO } from "@/data/hlavicka";
+import { NAV_LINKS, NAV_CTA, NAV_LOGO, NAV_STAVITEL } from "@/data/hlavicka";
 import { VSTUPNE_STRANKY } from "@/data/vstupneStranky";
 import { useLanguage } from "@/lib/i18n";
 import PrepinacJazyka from "../PrepinacJazyka";
@@ -142,6 +142,14 @@ export default function TopNav() {
             )}
           </div>
 
+          {/* Staviteľ je najrýchlejšia cesta k objednávke, tak je to tlačidlo
+              a nie odkaz v rade. Na telefóne ostáva v riadku vedľa hamburgera
+              — tam sa zmestí skrátený nápis. */}
+          <a href={NAV_STAVITEL.href} className={styles.stavitel}>
+            <span className={styles.stavitelDlhy}>{NAV_STAVITEL.label[lang]}</span>
+            <span className={styles.stavitelKratky}>{t("nav_stavitel_short")}</span>
+          </a>
+
           <a href={NAV_CTA.href} className={styles.cta}>
             <span className={styles.dot} aria-hidden />
             {NAV_CTA.label[lang]}
@@ -182,10 +190,16 @@ export default function TopNav() {
                 ))}
             </div>
           ))}
+          <a href={NAV_STAVITEL.href} className={styles.panelStavitel}>
+            {NAV_STAVITEL.label[lang]}
+          </a>
           <a href={NAV_CTA.href} className={styles.panelCta}>
             <span className={styles.dot} aria-hidden />
             {NAV_CTA.label[lang]}
           </a>
+          {/* Prepínač jazyka je na telefóne len tu — v riadku navigácie už
+              nie je miesto vedľa tlačidla Postav si web. */}
+          <PrepinacJazyka className={styles.jazykVPaneli} />
         </div>
       </nav>
 

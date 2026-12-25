@@ -1,0 +1,121 @@
+/* Blok „Tvoj web za 10 minút" hneď pod hero na úvodnej stránke.
+   Jedna karta, jedno pole, jedno hlavné tlačidlo. Farby a typografia
+   sú z globals.css (premenné --fig-*), nič vlastné. */
+
+.sekcia{padding-top:clamp(40px,6vh,72px);}
+
+.karta{
+  position:relative;
+  max-width:880px;
+  margin:0 auto;
+  display:grid;
+  gap:18px;
+  justify-items:stretch;
+  padding:clamp(24px,4vw,52px);
+  border-radius:clamp(24px,3vw,36px);
+  border:1px solid var(--fig-ram);
+  background:rgba(255,255,255,.72);
+  -webkit-backdrop-filter:blur(18px);
+  backdrop-filter:blur(18px);
+  box-shadow:0 30px 80px -40px rgba(14,14,17,.4);
+}
+
+.nadpis{margin:0;}
+.sub{margin:0;max-width:52ch;font-size:clamp(16px,1.3vw,18.5px);line-height:1.5;color:var(--fig-ink-2);}
+
+.pole{display:grid;gap:8px;margin-top:6px;}
+.pole>span{
+  font-family:var(--gmono),ui-monospace,monospace;
+  font-size:12.5px;
+  letter-spacing:.07em;
+  text-transform:uppercase;
+  color:var(--fig-ink-3);
+}
+.pole input{
+  width:100%;
+  min-height:60px;
+  padding:12px 18px;
+  border:1px solid var(--fig-ram);
+  border-radius:16px;
+  background:#fff;
+  color:var(--fig-ink);
+  font:500 clamp(18px,2vw,22px)/1.3 var(--font-geist),system-ui,sans-serif;
+  transition:border-color .2s ease,box-shadow .2s ease;
+}
+.pole input:hover{border-color:rgba(14,14,17,.34);}
+.pole input:focus{outline:0;border-color:#563387;box-shadow:0 0 0 3px rgba(86,51,135,.2);}
+.pole input::placeholder{color:rgba(14,14,17,.34);}
+
+.chyba{margin:-8px 0 0;font-size:15px;color:#A33A00;}
+
+.odbory{border:0;padding:0;margin:0;min-width:0;}
+.odbory legend{
+  padding:0;
+  margin-bottom:12px;
+  font-family:var(--gmono),ui-monospace,monospace;
+  font-size:12.5px;
+  letter-spacing:.07em;
+  text-transform:uppercase;
+  color:var(--fig-ink-3);
+}
+.dlazdice{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;}
+.dlazdice button{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  min-height:62px;
+  padding:12px 16px;
+  text-align:left;
+  border:1px solid var(--fig-ram);
+  border-radius:18px;
+  background:#fff;
+  color:var(--fig-ink);
+  font:500 15.5px/1.25 var(--font-geist),system-ui,sans-serif;
+  cursor:pointer;
+  transition:border-color .2s ease,transform .2s ease,box-shadow .2s ease,background .2s ease,color .2s ease;
+}
+.dlazdice svg{width:26px;height:26px;flex:none;color:#563387;transition:color .2s ease;}
+.dlazdice button:hover{border-color:#563387;transform:translateY(-2px);box-shadow:0 14px 30px -18px rgba(14,14,17,.5);}
+.dlazdice button[aria-pressed=true]{background:#0E0E11;border-color:#0E0E11;color:#fff;}
+.dlazdice button[aria-pressed=true] svg{color:#FF5A1F;}
+
+.hlavne{
+  justify-self:start;
+  display:inline-flex;
+  align-items:center;
+  gap:14px;
+  min-height:64px;
+  margin-top:6px;
+  padding:14px 32px;
+  border:0;
+  border-radius:999px;
+  background:#563387;
+  color:#fff;
+  font-family:var(--manrope),system-ui,sans-serif;
+  font-weight:800;
+  font-size:clamp(16px,1.5vw,19px);
+  letter-spacing:.01em;
+  text-transform:uppercase;
+  cursor:pointer;
+  transition:background .25s ease,transform .25s cubic-bezier(.2,.7,.2,1);
+}
+.hlavne:hover{background:#6637ED;transform:translateY(-2px);}
+.hlavne:disabled{opacity:.6;cursor:default;transform:none;}
+
+.cena{margin:0;font-size:15px;color:var(--fig-ink-2);}
+.inak{margin:0;font-size:14.5px;color:var(--fig-ink-3);}
+.inak a{color:inherit;text-underline-offset:4px;}
+.inak a:hover{color:#563387;}
+
+@media (max-width:760px){
+  .dlazdice{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .dlazdice button{min-height:58px;padding:10px 12px;gap:9px;font-size:14.5px;}
+  .dlazdice svg{width:22px;height:22px;}
+  .hlavne{justify-self:stretch;justify-content:center;text-align:center;}
+}
+@media (max-width:420px){
+  .dlazdice{grid-template-columns:1fr;}
+}
+@media (prefers-reduced-motion:reduce){
+  .dlazdice button:hover,.hlavne:hover{transform:none;}
+}

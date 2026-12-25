@@ -26,16 +26,42 @@ Otvor http://localhost:3000/stavitel.
 
 ## 2. Ako to funguje a zarába
 
+Web sa platí **dvoma pevnými jednorazovými platbami**:
+
+| Platba | Bez DPH | S DPH 23 % |
+| --- | --- | --- |
+| Záloha hneď | 100 € | 123 € |
+| Doplatok po odovzdaní webu | 400 € | 492 € |
+| **Spolu** | **500 €** | **615 €** |
+
+Kartou sa platí suma s DPH. **Mesačný paušál sa neúčtuje ani nesľubuje.**
+Kód paušálu ostáva v repe pripravený (`mesacne` v cenníku), ale je vypnutý
+a platba funguje bez neho.
+
 1. Klient si web poskladá sám a klikne na „Chcem tento web“.
-2. Zaplatí **zálohu 10 %** kartou cez Stripe.
+2. Na jednej obrazovke vidí náhľad webu, súhrn „Dnes 123 €, po odovzdaní
+   492 €“, vyplní meno, e-mail, telefón, prípadne fakturačné údaje firmy,
+   odsúhlasí podmienky a zaplatí **zálohu 123 € s DPH** kartou cez Stripe.
 3. Tebe príde e-mail a objednávka je v `/admin/objednavky`.
 4. Návrh doladíš a klikneš na **Nahodiť na Vercel**.
 5. Pripojíš doménu, vyskúšaš formulár a klikneš na **Odovzdať klientovi**.
    Klient dostane e-mail s odkazom na web a na doplatok.
-6. Klient zaplatí **zvyšných 90 %** a tým sa zapne **mesačný paušál**.
+6. Klient zaplatí **doplatok 492 € s DPH**. Tým je všetko vybavené,
+   nič ďalšie sa neplatí. Doplatok sa nedá zaplatiť skôr, než web odovzdáš.
 
-Ceny sú na jednom mieste: `src/data/stavitelCennik.ts`. Kým tam nie sú,
-ostrý web platbu neponúka a tlačidlo pošle len dopyt.
+Nedokončený web objednávku neblokuje — klientovi sa len ukáže veta
+„Čo si nestihol, doplníme spolu.“
+
+Ceny sú na jednom mieste: `src/data/stavitelCennik.ts`, v eurách **bez DPH**.
+Sumu počíta vždy server, z prehliadača sa žiadna cena neberie. Staré
+objednávky si ponechajú ceny, s ktorými vznikli.
+
+**Proti dvojitej platbe:** okno objednávky má vlastný kľúč (stĺpec `kluc`),
+takže opakované odoslanie vytvorí stále tú istú objednávku. Platba v Stripe
+sa zakladá s `Idempotency-Key`, takže opakované kliknutie otvorí tú istú
+platobnú stránku. Zaplatenie potvrdí len overený webhook (alebo návrat, pri
+ktorom sa stav načíta priamo zo Stripe) a stav objednávky sa mení podmienene,
+takže dvakrát doručený webhook nespraví nič navyše.
 
 **Úprava návrhu po objednaní:** klikni na „Doladiť v staviteľovi“, uprav, daj
 Zdieľať, odkaz vlož do „Ďalšie možnosti → Vymeniť návrh“ a nahoď znova.
@@ -45,15 +71,19 @@ Kódy sú spoločné, po každom použití ich vymeň.
 
 ## 3. Nasadenie na dnabs.online
 
-1. V Neon SQL editore spusti `migracie/002-navrhy.sql` a `003-objednavky.sql`.
-2. V `src/data/stavitelCennik.ts` doplň cenu webu a mesačný paušál.
+1. V Neon SQL editore spusti `migracie/002-navrhy.sql`, `003-objednavky.sql`
+   a `004-fakturacne-udaje.sql`. Štvrtú migráciu spusti **pred** nasadením
+   novej verzie — zapisujú sa do nej fakturačné údaje a dátumy platieb.
+   Dá sa spustiť opakovane bez škody.
+2. V `src/data/stavitelCennik.ts` sú ceny bez DPH (záloha 100, doplatok 400,
+   DPH 0,23). Mení sa len tu.
 3. **Stripe:** vytvor samostatný účet pre DNABS, nie ten istý ako pre iný
    e-shop. Vo Verceli nastav `STRIPE_SECRET_KEY`.
 4. **Stripe webhook:** adresa `https://dnabs.online/api/stavitel/stripe`,
-   udalosti `checkout.session.completed`,
-   `checkout.session.async_payment_succeeded`,
-   `customer.subscription.updated`, `customer.subscription.deleted`.
-   Podpisové tajomstvo daj do `STRIPE_WEBHOOK_SECRET`.
+   udalosti `checkout.session.completed` a
+   `checkout.session.async_payment_succeeded`. Podpisové tajomstvo daj do
+   `STRIPE_WEBHOOK_SECRET`. Predplatné sa nepoužíva, obe platby sú
+   jednorazové (`mode: payment`).
 5. **Nahadzovanie:** vo Verceli vytvor token a nastav
    `VERCEL_NASADENIE_TOKEN` a `VERCEL_NASADENIE_TEAM`. Weby klientov sú
    komerčné, over si, že na to máš správny plán Vercelu.
@@ -136,7 +166,11 @@ Kontrast textu a pozadia aspoň 4,5 : 1. Písmo len zo zoznamu PISMA.
 
 ## 6. Čo staviteľ zatiaľ nerobí
 
-- **Faktúry:** Stripe pošle potvrdenie o platbe, faktúru vystavuješ ty.
+- **Faktúry:** Stripe pošle potvrdenie o platbe, faktúry vystavuje externá
+  firma. V `/admin/objednavky` máš pri každej objednávke „Kopírovať údaje na
+  faktúru“ a hore „Stiahnuť CSV“ za zvolený mesiac (odberateľ, adresa, IČO,
+  DIČ, IČ DPH, položka, suma bez DPH, DPH, suma s DPH, dátum platby, číslo
+  platby v Stripe).
 - **Doména na klik:** pripájaš ju ručne v projekte klienta vo Verceli.
 - **Viac podstránok a e-shop.** Web je jedna stránka.
 - **Obsadenosť termínov:** rezervácia je žiadosť, nie kalendár.

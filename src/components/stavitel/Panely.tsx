@@ -15,6 +15,8 @@ import s from "./Stavitel.module.css";
 /** Úprava stavu. Rovnaký kľúč za sebou = jeden krok späť. */
 export type Uprav = (f: (s: Stav) => Stav, kluc?: string) => void;
 type P = { stav: Stav; uprav: Uprav };
+/** Po zmazaní neotvárame otázku „Naozaj?“, ale ponúkneme „Vrátiť späť“. */
+type SoSpat = { poZmazani?: (text: string) => void };
 
 const presun = <T,>(z: T[], od: number, kam: number): T[] => { if (kam < 0 || kam >= z.length) return z; const n = [...z]; n.splice(kam, 0, n.splice(od, 1)[0]); return n; };
 
@@ -49,28 +51,28 @@ const TlChytit = () => <svg viewBox="0 0 24 24" width="18" height="18" fill="cur
 
 const POZ: Record<Pozadie, string> = { zaklad: "Základné", plocha: "Jemné", akcent: "Farebné", tmave: "Tmavé" };
 
-export function PanelSekcia({ stav, uprav, id, spat }: P & { id: string; spat: () => void }) {
+export function PanelSekcia({ stav, uprav, id, spat, poZmazani }: P & SoSpat & { id: string; spat: () => void }) {
   const x = stav.sekcie.find((q) => q.id === id);
   if (!x) return null;
   const sch = SCHEMA[x.typ];
   const zmen = (f: (q: Sekcia) => Sekcia, kluc?: string) => uprav((st) => ({ ...st, sekcie: st.sekcie.map((q) => (q.id === id ? f(q) : q)) }), kluc);
   return (<>
     <div className={s.detailHlava}>
-      <button type="button" className={s.odkaz} onClick={spat}>← Všetky sekcie</button>
+      <button type="button" className={s.odkaz} onClick={spat}>← Späť</button>
       <span>
         <Tl n="kopia" popis="Zdvojiť sekciu" onClick={() => uprav((st) => { const i = st.sekcie.findIndex((q) => q.id === id); return { ...st, sekcie: [...st.sekcie.slice(0, i + 1), { ...structuredClone(x), id: noveId() }, ...st.sekcie.slice(i + 1)] }; })} />
-        <Tl n="kos" popis="Zmazať sekciu" onClick={() => { uprav((st) => ({ ...st, sekcie: st.sekcie.filter((q) => q.id !== id) })); spat(); }} />
+        <Tl n="kos" popis="Zmazať sekciu" onClick={() => { uprav((st) => ({ ...st, sekcie: st.sekcie.filter((q) => q.id !== id) })); spat(); poZmazani?.(`${sch.nazov}: časť je preč.`); }} />
       </span>
     </div>
     <h2>{sch.nazov}</h2>
     <Volby nazov="Rozloženie" hodnota={x.variant} volby={sch.varianty} zmen={(v) => zmen((q) => ({ ...q, variant: v }))} />
     <Volby nazov="Pozadie" hodnota={x.pozadie} volby={POZADIA.map((p) => [p, POZ[p]] as const)} zmen={(v) => zmen((q) => ({ ...q, pozadie: v }))} />
     {sch.polia.map((p) => <PoleFormulara key={p.k} pole={p} hodnota={x.data[p.k]} zmen={(h) => zmen((q) => ({ ...q, data: { ...q.data, [p.k]: h } }), `${id}.${p.k}`)} />)}
-    {sch.zoznamy.map((z) => <ZoznamPoloziek key={z.k} z={z} polozky={x.zoznamy[z.k]} kluc={`${id}.${z.k}`} zmen={(n, k) => zmen((q) => ({ ...q, zoznamy: { ...q.zoznamy, [z.k]: n } }), k)} />)}
+    {sch.zoznamy.map((z) => <ZoznamPoloziek key={z.k} z={z} polozky={x.zoznamy[z.k]} kluc={`${id}.${z.k}`} poZmazani={poZmazani} zmen={(n, k) => zmen((q) => ({ ...q, zoznamy: { ...q.zoznamy, [z.k]: n } }), k)} />)}
   </>);
 }
 
-function ZoznamPoloziek({ z, polozky, zmen, kluc }: { z: Zoznam; polozky: Polozka[]; zmen: (n: Polozka[], kluc?: string) => void; kluc: string }) {
+function ZoznamPoloziek({ z, polozky, zmen, kluc, poZmazani }: SoSpat & { z: Zoznam; polozky: Polozka[]; zmen: (n: Polozka[], kluc?: string) => void; kluc: string }) {
   const [otvorena, setOtvorena] = useState<number | null>(null);
   return (
     <div className={s.skupina}><h3>{z.nazov}</h3>
@@ -80,7 +82,7 @@ function ZoznamPoloziek({ z, polozky, zmen, kluc }: { z: Zoznam; polozky: Polozk
           <div key={i} className={s.polozka}>
             <div><button type="button" className={s.meno} aria-expanded={otvorena === i} onClick={() => setOtvorena(otvorena === i ? null : i)}><b>{nazov}</b>{typeof p.cena === "number" && <span>{String(p.cena).replace(".", ",")}</span>}</button>
               <Tl n="hore" popis={`${nazov}: vyššie`} disabled={i === 0} onClick={() => { zmen(presun(polozky, i, i - 1)); setOtvorena(null); }} />
-              <Tl n="kos" popis={`Zmazať: ${nazov}`} onClick={() => { zmen(polozky.filter((_, j) => j !== i)); setOtvorena(null); }} /></div>
+              <Tl n="kos" popis={`Zmazať: ${nazov}`} onClick={() => { zmen(polozky.filter((_, j) => j !== i)); setOtvorena(null); poZmazani?.(`${nazov}: riadok je preč.`); }} /></div>
             {otvorena === i && <div className={s.vnutroPolozky}>{z.polia.map((f) => <PoleFormulara key={f.k} pole={f} hodnota={p[f.k]} zmen={(h) => zmen(polozky.map((q, j) => (j === i ? { ...q, [f.k]: h } : q)), `${kluc}.${i}.${f.k}`)} />)}</div>}
           </div>);
       })}
@@ -133,7 +135,6 @@ export function PanelFirma({ stav, uprav }: P) {
   const f = stav.firma;
   const zmen = (k: string, h: unknown) => uprav((x) => ({ ...x, firma: { ...x.firma, [k]: h } }), `firma.${k}`);
   const pole = (k: "nazov" | "mesto" | "adresa" | "telefon" | "email" | "instagram" | "facebook" | "dopytyUrl", nazov: string, pomoc?: string, typ = "text") => <Riadok nazov={nazov} pomoc={pomoc} id={`f-${k}`}><input id={`f-${k}`} type={typ} value={f[k]} maxLength={300} onChange={(e) => zmen(k, e.target.value)} /></Riadok>;
-  const den = (i: number, h: string) => zmen("hodiny", f.hodiny.map((x, j) => (j === i ? h : x)));
   return (<>
     <h2>Firma</h2>
     {pole("nazov", "Názov")}
@@ -141,16 +142,36 @@ export function PanelFirma({ stav, uprav }: P) {
     {pole("telefon", "Telefón", undefined, "tel")}
     {pole("email", "E-mail", "Sem chodia správy z formulára.", "email")}
     {pole("adresa", "Ulica a číslo")}{pole("mesto", "Mesto")}
-    <div className={s.skupina}><h3>Otváracie hodiny</h3>
-      {DNI.sk.map((d, i) => { const [od, az] = (f.hodiny[i] || "8:00-17:00").split("-").map((t) => t.padStart(5, "0")); const on = Boolean(f.hodiny[i]); const cas = (t: string) => t.replace(/^0(\d)/, "$1"); return (
-        <div key={d} className={s.den}><label><input type="checkbox" checked={on} onChange={(e) => den(i, e.target.checked ? "8:00-17:00" : "")} />{d}</label>
-          {on ? <span><input type="time" aria-label={`${d} od`} value={od} onChange={(e) => e.target.value && den(i, `${cas(e.target.value)}-${cas(az)}`)} /><input type="time" aria-label={`${d} do`} value={az} onChange={(e) => e.target.value && den(i, `${cas(od)}-${cas(e.target.value)}`)} /></span> : <span>zatvorené</span>}</div>); })}
-    </div>
+    <PanelHodiny stav={stav} uprav={uprav} />
     <div className={s.skupina}><h3>Siete a formulár</h3>
       {pole("instagram", "Instagram", "Celá adresa s https://", "url")}{pole("facebook", "Facebook", undefined, "url")}
       {pole("dopytyUrl", "Adresa na príjem správ", "Nepovinné. Napr. z Formspree. Bez nej sa návštevníkovi otvorí e-mail s hotovou správou.", "url")}
     </div>
   </>);
+}
+
+/** Otváracie hodiny. Najčastejší prípad je jedno ťuknutie, zvyšok je
+ *  pod „Iné hodiny“ — kto má otvorené aj v sobotu, nájde si to tam. */
+export const BEZNE_HODINY = ["8:00-16:00", "8:00-16:00", "8:00-16:00", "8:00-16:00", "8:00-16:00", "", ""];
+/** S čím web vznikol. Kým to človek nezmenil, nemá čo otvárať deň po dni. */
+const VZOROVE_HODINY = ["8:00-17:00", "8:00-17:00", "8:00-17:00", "8:00-17:00", "8:00-17:00", "", ""];
+
+export function PanelHodiny({ stav, uprav }: P) {
+  const f = stav.firma;
+  const zmen = (h: string[]) => uprav((x) => ({ ...x, firma: { ...x.firma, hodiny: h } }), "firma.hodiny");
+  const den = (i: number, h: string) => zmen(f.hodiny.map((x, j) => (j === i ? h : x)));
+  const sedi = (vzor: string[]) => vzor.every((h, i) => (f.hodiny[i] ?? "") === h);
+  const bezne = sedi(BEZNE_HODINY);
+  return (
+    <div className={s.skupina}><h3>Otváracie hodiny</h3>
+      <button type="button" className={s.vedlajsie} onClick={() => zmen([...BEZNE_HODINY])}>Po až Pi 8:00 – 16:00{bezne ? " ✓" : ""}</button>
+      <details className={s.skupina} open={!bezne && !sedi(VZOROVE_HODINY) && f.hodiny.some(Boolean)}><summary>Iné hodiny</summary>
+        {DNI.sk.map((d, i) => { const [od, az] = (f.hodiny[i] || "8:00-17:00").split("-").map((t) => t.padStart(5, "0")); const on = Boolean(f.hodiny[i]); const cas = (t: string) => t.replace(/^0(\d)/, "$1"); return (
+          <div key={d} className={s.den}><label><input type="checkbox" checked={on} onChange={(e) => den(i, e.target.checked ? "8:00-17:00" : "")} />{d}</label>
+            {on ? <span><input type="time" aria-label={`${d} od`} value={od} onChange={(e) => e.target.value && den(i, `${cas(e.target.value)}-${cas(az)}`)} /><input type="time" aria-label={`${d} do`} value={az} onChange={(e) => e.target.value && den(i, `${cas(od)}-${cas(e.target.value)}`)} /></span> : <span>zatvorené</span>}</div>); })}
+      </details>
+    </div>
+  );
 }
 
 export function PanelWeb({ stav, uprav, naProjekt, naSubor, naNovy }: P & { naProjekt: () => void; naSubor: (f: File) => void; naNovy: () => void }) {

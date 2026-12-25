@@ -14,3 +14,9 @@ li[data-stav=zaplatena] .stav,li[data-stav=pracujeme] .stav{background:#563387;c
 .hlavne,.vedlajsie{min-height:42px;padding:8px 18px;border-radius:99px;font:inherit;font-weight:600;cursor:pointer;}.hlavne{background:#0e0e11;color:#fff;border:0;}.vedlajsie{background:#fff;color:#0a0a0a;border:1px solid rgba(10,10,10,.3);}.hlavne:disabled,.vedlajsie:disabled{opacity:.5;cursor:default;}
 .sprava{background:#e9e3fd;border-radius:12px;padding:13px 18px;margin-bottom:20px;max-width:980px;overflow-wrap:anywhere;}
 .hlavne:not(:disabled):hover{background:#563387;}
+.fakturacia{display:flex;flex-wrap:wrap;gap:12px;align-items:end;max-width:980px;margin-bottom:20px;padding:16px 18px;background:#fff;border:1px solid rgba(14,14,17,.12);border-radius:16px;}
+.fakturacia label{display:grid;gap:5px;font-size:14px;}
+.fakturacia select,.fakturacia input{min-height:42px;padding:8px 12px;border:1px solid rgba(10,10,10,.24);border-radius:10px;font:inherit;background:#fff;}
+.fakturacia small{flex-basis:100%;color:rgba(10,10,10,.66);font-size:14px;}
+.platby{display:grid;gap:4px;font-size:14.5px;color:rgba(10,10,10,.78);}
+.platby code{font-size:13px;overflow-wrap:anywhere;}

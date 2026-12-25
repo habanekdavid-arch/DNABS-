@@ -5,7 +5,7 @@ import Nav from "@/components/Nav";
 import { STAVITEL_CENNIK, bezDph } from "@/data/stavitelCennik";
 import { notFound } from "next/navigation";
 import { objednavkaPodlaTokenu, overNavrat } from "@/lib/stavitel/objednavky";
-import { cennik, skusobnePlatby } from "@/lib/stavitel/platby";
+import { skusobnePlatby, smieZaplatit } from "@/lib/stavitel/platby";
 import { eura } from "@/lib/stavitel/posta";
 import { zaplat } from "./actions";
 import Tlacidlo from "./Tlacidlo";
@@ -22,13 +22,14 @@ export default async function StranaObjednavky({ params, searchParams }: { param
   let o = await objednavkaPodlaTokenu(token);
   if (!o) notFound();
   if (platba && !skusobnePlatby() && (o.stav === "caka" || o.stav === "online")) { await overNavrat(o, platba); o = (await objednavkaPodlaTokenu(token)) ?? o; }
+  /* Doplatok je zvyšok z ceny uloženej pri objednaní. Mesačný paušál sa neúčtuje. */
   const doplatok = o.cena - o.zaloha, kde = KDE[o.stav];
   const text = {
-    caka: ["Ostáva zaplatiť zálohu", `Po zaplatení zálohy ${eura(o.zaloha)} začneme web pripravovať.`],
+    caka: ["Ostáva zaplatiť zálohu", `Po zaplatení zálohy ${eura(o.zaloha)} s DPH začneme web pripravovať.`],
     zaplatena: ["Záloha prišla, ďakujeme", "Web skontrolujeme, doladíme a nahodíme na internet. Ozveme sa ti kvôli doméne a formulárom."],
     pracujeme: ["Web pripravujeme", "Je nahodený a dolaďujeme posledné veci. Keď bude hotový, pošleme ti e-mail."],
-    online: ["Tvoj web je online", "Pozri si ho. Ak je všetko v poriadku, zaplať doplatok a web je tvoj."],
-    hotova: ["Web je celý tvoj", o.mesacne ? "Hosting a podpora bežia. Keď budeš chcieť niečo zmeniť, napíš nám." : "Keď budeš chcieť niečo zmeniť, napíš nám."],
+    online: ["Tvoj web je online", "Pozri si ho. Ak je všetko v poriadku, zaplať doplatok a web je tvoj. Je to posledná platba."],
+    hotova: ["Web je celý tvoj", "Zaplatené je všetko, nič ďalšie sa neplatí. Keď budeš chcieť niečo zmeniť, napíš nám."],
     zrusena: ["Objednávka je zrušená", "Ak je to omyl, napíš nám."],
   }[o.stav];
 
@@ -37,7 +38,7 @@ export default async function StranaObjednavky({ params, searchParams }: { param
       <AmbientBlobs />
       <Nav />
       <main>
-        {skusobnePlatby() && <p className={styles.skuska}>Skúšobný režim: nikto nič neplatí.{cennik()?.skusobny ? " Aj cena je skúšobná." : ""}</p>}
+        {skusobnePlatby() && <p className={styles.skuska}>Skúšobný režim: nikto nič neplatí.</p>}
         <p className="fig-label">[ {o.firma} ]</p>
         <h1 className="fig-title" data-fx>{text[0]}</h1>
         <p className={styles.uvod}>{text[1]}</p>
@@ -47,16 +48,15 @@ export default async function StranaObjednavky({ params, searchParams }: { param
         <div className={styles.akcie}>
           {o.web_url && (o.stav === "online" || o.stav === "hotova") && <a className={styles.vedlajsie} href={o.web_url} target="_blank" rel="noopener">Otvoriť web</a>}
           {!platba || o.stav === "online" || skusobnePlatby() ? <>
-            {o.stav === "caka" && <form action={zaplat.bind(null, o.token)}><Tlacidlo>Zaplatiť zálohu {eura(o.zaloha)}</Tlacidlo></form>}
-            {o.stav === "online" && <form action={zaplat.bind(null, o.token)}><Tlacidlo>Zaplatiť {eura(doplatok + o.mesacne)}{o.mesacne ? " a zapnúť podporu" : ""}</Tlacidlo></form>}
+            {smieZaplatit(o, "zaloha") && <form action={zaplat.bind(null, o.token)}><Tlacidlo>Zaplatiť zálohu {eura(o.zaloha)}</Tlacidlo></form>}
+            {smieZaplatit(o, "doplatok") && <form action={zaplat.bind(null, o.token)}><Tlacidlo>Zaplatiť doplatok {eura(doplatok)}</Tlacidlo></form>}
           </> : null}
           <a className={styles.odkaz} href={`/navrh/${o.navrh_id}`} target="_blank">Pozrieť objednaný návrh</a>
         </div>
-        <div className={styles.panel}><h2>Platby s DPH</h2><dl className={styles.ceny}>
-          <div><dt>Cena webu</dt><dd>{eura(o.cena)}<small>{eura(bezDph(o.cena))} bez DPH</small></dd></div>
-          <div><dt>Záloha{o.zaloha_platba ? ", zaplatená" : ""}</dt><dd>{eura(o.zaloha)}<small>{eura(bezDph(o.zaloha))} bez DPH</small></dd></div>
-          <div><dt>Doplatok po spustení{o.doplatok_platba ? ", zaplatený" : ""}</dt><dd>{eura(doplatok)}<small>{eura(bezDph(doplatok))} bez DPH</small></dd></div>
-          {o.mesacne > 0 && <div><dt>Hosting a podpora, od doplatenia</dt><dd>{eura(o.mesacne)} mesačne<small>{eura(bezDph(o.mesacne))} bez DPH</small></dd></div>}
+        <div className={styles.panel}><h2>Dve platby, nič viac</h2><dl className={styles.ceny}>
+          <div><dt>Záloha{o.zaloha_platba ? ", zaplatená" : ", platí sa hneď"}</dt><dd>{eura(o.zaloha)} s DPH<small>{eura(bezDph(o.zaloha))} bez DPH</small></dd></div>
+          <div><dt>Doplatok{o.doplatok_platba ? ", zaplatený" : " po odovzdaní webu"}</dt><dd>{eura(doplatok)} s DPH<small>{eura(bezDph(doplatok))} bez DPH</small></dd></div>
+          <div><dt>Spolu</dt><dd>{eura(o.cena)} s DPH<small>{eura(bezDph(o.cena))} bez DPH</small></dd></div>
         </dl>{STAVITEL_CENNIK.poznamka && <p className={styles.poznamka}>{STAVITEL_CENNIK.poznamka}</p>}</div>
         <p className={styles.pata}>Odkaz na túto stránku si ulož. Otázky? <a href="mailto:contact.dnabs@gmail.com">contact.dnabs@gmail.com</a></p>
       </main>

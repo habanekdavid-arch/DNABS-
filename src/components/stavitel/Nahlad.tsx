@@ -15,10 +15,12 @@ const SIRKA: Record<Zariadenie, number> = { pocitac: 1280, tablet: 820, mobil: 3
  * obsah webu sa nedostane k dnabs.online. Po prvom načítaní sa už rám
  * neobnovuje, len dostáva nový obsah správou — nebliká a drží posun.
  */
-export default function Nahlad({ stav, vybrana, posun, zariadenie, naSpravu, pozastav, nehybny }: {
+export default function Nahlad({ stav, vybrana, posun, zariadenie, naSpravu, pozastav, nehybny, bezNastrojov }: {
   stav: Stav; vybrana?: string; posun?: number; zariadenie: Zariadenie; naSpravu?: (m: SpravaNahladu) => void;
   /** Kým človek píše priamo do náhľadu, obsah sa mu neprekresľuje. */
   pozastav?: () => boolean; nehybny?: boolean;
+  /** „Pozrieť ako zákazník“: náhľad bez lišt a bez písania do textu. */
+  bezNastrojov?: boolean;
 }) {
   const ram = useRef<HTMLIFrameElement>(null);
   const obal = useRef<HTMLDivElement>(null);
@@ -51,13 +53,18 @@ export default function Nahlad({ stav, vybrana, posun, zariadenie, naSpravu, poz
 
   useEffect(() => {
     if (!hotovo || pozastav?.()) return;
-    const id = requestAnimationFrame(() => ram.current?.contentWindow?.postMessage({ ciel: "dnabs-nahlad", typ: "obnov", css: css(stav), telo: vykresliTelo(stav, "editor"), trieda: triedaTela(stav.styl) + (nehybny ? " e-ticho" : ""), pisma: pismaUrl(stav.styl), k: konfig(stav, "editor") }, "*"));
+    const id = requestAnimationFrame(() => ram.current?.contentWindow?.postMessage({ ciel: "dnabs-nahlad", typ: "obnov", css: css(stav), telo: vykresliTelo(stav, "editor"), trieda: triedaTela(stav.styl) + (nehybny || bezNastrojov ? " e-ticho" : ""), pisma: pismaUrl(stav.styl), k: konfig(stav, "editor") }, "*"));
     return () => cancelAnimationFrame(id);
-  }, [stav, hotovo, pozastav, nehybny]);
+  }, [stav, hotovo, pozastav, nehybny, bezNastrojov]);
 
   useEffect(() => {
     if (hotovo) ram.current?.contentWindow?.postMessage({ ciel: "dnabs-nahlad", typ: "vyber", id: vybrana ?? "", posun: Boolean(posun) }, "*");
   }, [vybrana, posun, hotovo]);
+
+  /* Pri prezeraní „ako zákazník“ sa do webu nedá písať ani ťahať fotky. */
+  useEffect(() => {
+    if (hotovo) ram.current?.contentWindow?.postMessage({ ciel: "dnabs-nahlad", typ: "nastroje", vypni: Boolean(nehybny || bezNastrojov) }, "*");
+  }, [nehybny, bezNastrojov, hotovo]);
 
   /* Web sa kreslí v skutočnej šírke zariadenia a celý sa zmenší, aby
      úzke okno editora neukazovalo mobilnú verziu namiesto počítačovej. */
