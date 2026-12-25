@@ -7,7 +7,7 @@
 /* Odtiene palety. Miešame cez color-mix, aby kresba šla za farbou webu. */
 const svetl = (c: string, n: number) => `color-mix(in srgb, #fff ${n}%, ${c})`;
 const tmav = (c: string, n: number) => `color-mix(in srgb, #000 ${n}%, ${c})`;
-const AKC = "var(--akc)", AKC2 = "var(--akc2)", TXT = "var(--text)", BG = "var(--bg)", PLO = "var(--plocha)";
+const AKC = "var(--akc)", BG = "var(--bg)", PLO = "var(--plocha)";
 
 /** Zvislý prechod: svetlá strana hore vľavo, tmavá dole vpravo. */
 const prechod = (id: string, od: string, po: string, x2 = 1, y2 = 1) =>

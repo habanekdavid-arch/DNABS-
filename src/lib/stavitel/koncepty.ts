@@ -41,7 +41,10 @@ export const KONCEPTY: Koncept[] = [
     ["faq", { p: "plocha" }],
     ["kontakt"],
   ] },
-  { id: "ucty", hlavny: true, nazov: "Účtovníctvo", odbor: "poradenstvo", ciel: "dopyt", tlacidlo: "Nezáväzná konzultácia", sekcie: [
+  /* Účtovníctvo zatiaľ bez vlastných kresieb (motív listiny) — kým ich
+     nemá, neponúka sa vo výbere, aby nikto nedostal web s prázdnymi
+     obrázkami. Po doplnení kresieb stačí vrátiť hlavny: true. */
+  { id: "ucty", nazov: "Účtovníctvo", odbor: "poradenstvo", ciel: "dopyt", tlacidlo: "Nezáväzná konzultácia", sekcie: [
     ["hero", { v: "vedla", p: "zaklad", d: { nadpis: "Papiere necháte *na nás*", podnadpis: "Účtovníctvo, mzdy a daňové priznania pre živnostníkov a malé firmy. Termíny strážime my.", tlacidlo2: "Cenník", ciel2: "cennik" } }],
     ["sluzby", { p: "plocha", d: { nadpis: "S čím vám pomôžeme" } }],
     ["cennik", { p: "zaklad", d: { nadpis: "Koľko to stojí", uvod: "Mesačný paušál podľa počtu dokladov. Jednorazové úkony sa platia zvlášť." } }],
