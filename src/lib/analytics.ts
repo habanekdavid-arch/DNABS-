@@ -197,6 +197,8 @@ export type StavitelEvent =
   | "stavitel_start"
   | "stavitel_navrh_vybrany"
   | "stavitel_krok"
+  | "stavitel_asistent_skryty"
+  | "stavitel_asistent_spat"
   | "stavitel_objednavka_otvorena";
 
 export function trackStavitel(name: StavitelEvent, params: Record<string, string | number> = {}) {

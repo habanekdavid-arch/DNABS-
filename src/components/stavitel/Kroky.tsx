@@ -1,11 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { rady as radyKrokov } from "@/lib/stavitel/asistent";
 import { nastav } from "@/lib/stavitel/cesta";
 import { kontrast } from "@/lib/stavitel/farby";
 import { SCHEMA } from "@/lib/stavitel/schema";
 import { PALETY, PISMA, pismo } from "@/lib/stavitel/temy";
 import { MOTIVY, type Sekcia, type Stav, type Styl } from "@/lib/stavitel/typy";
+import Asistent from "./Asistent";
 import { Farba, Ik, Posuvnik, Riadok, VyberPisma, chybaEmailu, chybaTelefonu } from "./Prvky";
 import { PanelHodiny, type Uprav } from "./Panely";
 import s from "./Stavitel.module.css";
@@ -74,6 +76,8 @@ type Props = {
 };
 
 export default function Kroky({ stav, uprav, krok, naKrok, foto, objednaj, poZmazani, naViac, chyb, naKontrolu }: Props) {
+  /* Čo v ktorom kroku ešte chýba. Z toho žije asistent aj fajky v bodkách. */
+  const rady = useMemo(() => radyKrokov(stav), [stav]);
   return (
     <section className={s.sprievodca} aria-label="Krok za krokom">
       <div className={s.krokyHlava}>
@@ -82,11 +86,13 @@ export default function Kroky({ stav, uprav, krok, naKrok, foto, objednaj, poZma
       </div>
       <nav className={s.bodky} aria-label="Kroky">
         {NAZVY_KROKOV.map((n, i) => (
-          <button key={n} type="button" aria-current={i + 1 === krok ? "step" : undefined} aria-label={`Krok ${i + 1} z ${POCET_KROKOV}: ${n}`} onClick={() => naKrok(i + 1)}>
-            <i aria-hidden>{i + 1}</i><span>{n}</span>
+          <button key={n} type="button" data-hotovo={rady[i].hotovo ? "" : undefined} aria-current={i + 1 === krok ? "step" : undefined}
+            aria-label={`Krok ${i + 1} z ${POCET_KROKOV}: ${n}${rady[i].hotovo ? ", hotový" : ""}`} onClick={() => naKrok(i + 1)}>
+            <i aria-hidden>{rady[i].hotovo ? "✓" : i + 1}</i><span>{n}</span>
           </button>
         ))}
       </nav>
+      <Asistent rady={rady} krok={krok} nazvy={NAZVY_KROKOV} naKrok={naKrok} objednaj={objednaj} />
 
       <div className={s.krokTelo}>
         {krok === 1 && <KrokUvod stav={stav} uprav={uprav} />}
