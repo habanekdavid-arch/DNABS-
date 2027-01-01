@@ -20,6 +20,7 @@ import styles from "./Agenti.module.css";
    ─────────────────────────────────────────────────────────────────── */
 
 const OBSAH: Record<"label" | "titul" | "sub" | "treba" | "nastavenie" | "mesacne" | "sDph"
+  | "bezDph" | "agent" | "mesiac"
   | "kupit" | "otvaram" | "dopyt" | "poznamka" | "suhlas" | "podmienky" | "chyba", Preklad> = {
   label: { sk: "Na predaj", cs: "Na prodej", en: "For sale", hu: "Eladó", de: "Im Angebot" },
   titul: {
@@ -37,9 +38,12 @@ const OBSAH: Record<"label" | "titul" | "sub" | "treba" | "nastavenie" | "mesacn
     de: "Wir richten Ihnen einen Agenten ein, danach läuft er. Preis vorab bekannt, Kauf mit einem Klick.",
   },
   treba: { sk: "Treba", cs: "Třeba", en: "Needs", hu: "Kell", de: "Nötig" },
-  nastavenie: { sk: "jednorazovo", cs: "jednorázově", en: "one-off", hu: "egyszeri", de: "einmalig" },
-  mesacne: { sk: "potom mesačne", cs: "potom měsíčně", en: "then monthly", hu: "utána havonta", de: "danach monatlich" },
+  nastavenie: { sk: "Jednorazovo za nastavenie", cs: "Jednorázově za nastavení", en: "One-off setup", hu: "Egyszeri beállítás", de: "Einmalige Einrichtung" },
+  mesacne: { sk: "Potom každý mesiac", cs: "Potom každý měsíc", en: "Then every month", hu: "Utána havonta", de: "Danach monatlich" },
   sDph: { sk: "s DPH", cs: "s DPH", en: "incl. VAT", hu: "áfával", de: "inkl. MwSt." },
+  bezDph: { sk: "bez DPH", cs: "bez DPH", en: "excl. VAT", hu: "áfa nélkül", de: "zzgl. MwSt." },
+  agent: { sk: "Agent", cs: "Agent", en: "Agent", hu: "Ügynök", de: "Agent" },
+  mesiac: { sk: "mesiac", cs: "měsíc", en: "month", hu: "hó", de: "Monat" },
   kupit: { sk: "Kúpiť", cs: "Koupit", en: "Buy", hu: "Megveszem", de: "Kaufen" },
   otvaram: { sk: "Otváram platbu…", cs: "Otevírám platbu…", en: "Opening payment…", hu: "Fizetés megnyitása…", de: "Zahlung wird geöffnet…" },
   dopyt: { sk: "Mám záujem", cs: "Mám zájem", en: "I'm interested", hu: "Érdekel", de: "Ich habe Interesse" },
@@ -73,7 +77,13 @@ function kluc(id: string): string {
   } catch { return ""; }
 }
 
-function Riadok({ a, lang, platby, naDopyt }: { a: Agent; lang: Lang; platby: boolean; naDopyt: (nazov: string) => void }) {
+/* Farby kariet. Zhodujú sa s krokmi v sekcii „Ako to funguje" nižšie,
+   takže obe sekcie pôsobia ako jedna séria a nie ako dva cudzie bloky. */
+const FARBY = ["#E24A08", "#563387", "#1E6FA8", "#12A03F"];
+
+function Karta({ a, i, spolu, lang, platby, naDopyt }: {
+  a: Agent; i: number; spolu: number; lang: Lang; platby: boolean; naDopyt: (nazov: string) => void;
+}) {
   const [caka, setCaka] = useState(false);
   const [chyba, setChyba] = useState("");
   const nazov = a.nazov[lang];
@@ -92,30 +102,52 @@ function Riadok({ a, lang, platby, naDopyt }: { a: Agent; lang: Lang; platby: bo
     } catch (e) { setChyba((e as Error).message); setCaka(false); }
   };
 
+  /* Cena sa uvádza dvakrát naschvál. Firma počíta v sumách bez DPH,
+     živnostník neplatca vidí, koľko naozaj zaplatí — a nikto nemusí
+     hádať, ktoré z tých dvoch čísel je ktoré. */
+  const Cena = ({ popis, bez, zaMesiac }: { popis: string; bez: number; zaMesiac?: boolean }) => (
+    <div className={styles.cena}>
+      <span className={styles.cenaPopis}>{popis}</span>
+      <span className={styles.cenaHlavna}>
+        {eura(sDph(bez), lang)}
+        {zaMesiac && <small> / {OBSAH.mesiac[lang]}</small>}
+        <span className={styles.cenaDph}> {OBSAH.sDph[lang]}</span>
+      </span>
+      <span className={styles.cenaVedlajsia}>
+        {eura(bez, lang)}{zaMesiac && ` / ${OBSAH.mesiac[lang]}`} {OBSAH.bezDph[lang]}
+      </span>
+    </div>
+  );
+
   return (
-    <article className={styles.riadok}>
+    <article className={styles.karta} style={{ "--c": FARBY[i % FARBY.length] } as React.CSSProperties}>
+      <div className={styles.hlava}>
+        <span className={styles.poradie}>
+          {OBSAH.agent[lang]} {String(i + 1).padStart(2, "0")}
+          <span className={styles.zo}> / {String(spolu).padStart(2, "0")}</span>
+        </span>
+        <span className={styles.spustenie}>{a.spustenie[lang]}</span>
+      </div>
+
       <span className={styles.ikona} aria-hidden>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
           <path d={a.ikona} />
         </svg>
       </span>
 
-      <div className={styles.text}>
-        <h3 className={styles.nazov}>{nazov}</h3>
-        <p className={styles.veta}>{a.veta[lang]}</p>
-        {/* Čo k tomu potrebujeme, v jednom riadku — aby to človek vedel
-            dopredu, ale nezaberalo to pol karty. */}
-        <p className={styles.treba}>
-          <b>{OBSAH.treba[lang]}:</b> {a.treba.map((x) => x[lang]).join(" · ")}
-        </p>
+      <h3 className={styles.nazov}>{nazov}</h3>
+      <p className={styles.veta}>{a.veta[lang]}</p>
+
+      <div className={styles.treba}>
+        <span className={styles.trebaPopis}>{OBSAH.treba[lang]}</span>
+        <ul>
+          {a.treba.map((x) => <li key={x[lang]}>{x[lang]}</li>)}
+        </ul>
       </div>
 
-      {/* Popis vľavo, číslo vpravo — tak sedia sumy všetkých agentov
-          na jednej hrane a cena sa dá porovnať očami. */}
-      <div className={styles.cena}>
-        <i>{OBSAH.nastavenie[lang]}</i><b>{eura(sDph(a.nastavenie), lang)}</b>
-        <i>{OBSAH.mesacne[lang]}</i><b className={styles.mesacne}>{eura(sDph(a.mesacne), lang)}<small>/mes</small></b>
-        <span className={styles.sDph}>{OBSAH.sDph[lang]} · {a.spustenie[lang].toLowerCase()}</span>
+      <div className={styles.ceny}>
+        <Cena popis={OBSAH.nastavenie[lang]} bez={a.nastavenie} />
+        <Cena popis={OBSAH.mesacne[lang]} bez={a.mesacne} zaMesiac />
       </div>
 
       <div className={styles.akcia}>
@@ -128,6 +160,8 @@ function Riadok({ a, lang, platby, naDopyt }: { a: Agent; lang: Lang; platby: bo
             </a>}
         {chyba && <p className={styles.zle} role="alert">{chyba}</p>}
       </div>
+
+      <span className={styles.pruh} aria-hidden />
     </article>
   );
 }
@@ -154,10 +188,10 @@ export default function Agenti({ platby = false }: { platby?: boolean }) {
           <p className="fig-sub">{OBSAH.sub[lang]}</p>
         </Reveal>
 
-        <div className={styles.zoznam}>
-          {AGENTI.map((a) => (
-            <Reveal key={a.id}>
-              <Riadok a={a} lang={lang} platby={platby} naDopyt={naDopyt} />
+        <div className={styles.mriezka}>
+          {AGENTI.map((a, i) => (
+            <Reveal key={a.id} style={{ transitionDelay: `${i * 90}ms` }}>
+              <Karta a={a} i={i} spolu={AGENTI.length} lang={lang} platby={platby} naDopyt={naDopyt} />
             </Reveal>
           ))}
         </div>
