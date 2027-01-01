@@ -21,6 +21,9 @@ async function posli(to: string, subject: string, riadky: string[], replyTo = MY
 const PODPIS = ["", "DNABS", `${MY} · ${WEB}`];
 const stranka = (o: Objednavka) => `${WEB}/stavitel/objednavka/${o.token}`;
 const doplatok = (o: Objednavka) => o.cena - o.zaloha;
+/** Do koľkých dní posielame klientovi finálnu verziu webu. Sľubujeme to
+ *  v e-maile po zaplatení zálohy, tak nech je to na jednom mieste. */
+const DNI_NA_WEB = 5;
 
 export const upozorni = (co: string, text: string) => posli(MY, `Staviteľ: ${co}`, [text, "", `${WEB}/admin/objednavky`]);
 
@@ -28,9 +31,10 @@ export async function postaPoPlatbe(o: Objednavka, co: Co) {
   if (co === "zaloha") {
     await posli(o.email, "Záloha prišla, pripravujeme tvoj web", [
       `Ahoj ${o.meno.split(/\s+/)[0]},`, "",
-      `záloha ${sumaText(o.zaloha)} za web pre ${o.firma} je zaplatená. Web teraz skontrolujeme, doladíme a nahodíme.`, "",
-      "Ozveme sa ti kvôli doméne a formulárom. Stav vidíš tu:", stranka(o), "",
-      `Doplatok ${sumaText(doplatok(o))} zaplatíš až vtedy, keď web uvidíš online. Nič iné sa neplatí.`,
+      `ďakujeme za objednávku aj za zaplatenú zálohu ${sumaText(o.zaloha)} za web pre ${o.firma}.`, "",
+      `Web teraz doladíme, pripojíme doménu a formuláre. Finálnu verziu čakaj ${DNI_NA_WEB} dní.`, "",
+      "Ozveme sa ti kvôli doméne a textom. Stav vidíš tu:", stranka(o), "",
+      `Keď sa ti návrh bude páčiť, doplatíš ${sumaText(doplatok(o))} a web je tvoj. Nič iné sa neplatí.`,
       ...PODPIS,
     ]);
     await posli(MY, `Záloha ${eura(o.zaloha)} zaplatená: ${o.firma}`, [`${o.meno}, ${o.email}, ${o.telefon}`, o.ico ? `IČO: ${o.ico}` : "", o.poznamka ? `Poznámka: ${o.poznamka}` : "", "", `Objednávka: ${WEB}/admin/objednavky`, `Návrh: ${WEB}/navrh/${o.navrh_id}`].filter((x, i) => x || i === 3), o.email);
