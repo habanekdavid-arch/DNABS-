@@ -1,121 +1,100 @@
-/* Karty agentov. Rovnaká reč ako zvyšok webu: tenký rám, mono štítky,
-   pokojné plochy. Cena je na karte naschvál veľká — je to prvé, čo
-   človek hľadá, a my ju nemáme čo skrývať. */
+/* Agenti na predaj. Jeden široký riadok na agenta: čo to je, čo k tomu
+   treba, koľko to stojí, kúpiť. Žiadne vysoké karty — sekcia stojí
+   hneď pod staviteľom a nesmie zobrať pol stránky. */
 
-.sekcia { padding-block: clamp(64px, 9vw, 120px); }
-.uvod { max-width: 62ch; margin-bottom: clamp(28px, 4vw, 48px); }
+.sekcia { padding-block: clamp(44px, 6vw, 80px); }
+.uvod { max-width: 62ch; margin-bottom: clamp(20px, 3vw, 32px); }
 
-.mriezka {
+.zoznam { display: grid; gap: 10px; }
+.zoznam > * { display: block; }
+
+.riadok {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(16px, 2vw, 24px);
-  align-items: stretch;
-}
-.mriezka > * { display: flex; }
-
-.karta {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  width: 100%;
-  padding: clamp(20px, 2.4vw, 30px);
+  grid-template-columns: 44px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: clamp(14px, 2vw, 26px);
+  padding: 16px clamp(16px, 1.8vw, 22px);
   border: 1px solid var(--fig-ram, rgba(14, 14, 17, .12));
-  border-radius: var(--radius, 18px);
+  border-radius: var(--radius, 16px);
   background: color-mix(in srgb, var(--ink, #0e0e11) 2%, #fff);
-  transition: border-color .25s ease, transform .25s ease;
+  transition: border-color .25s ease, background .25s ease;
 }
-.karta:hover { border-color: color-mix(in srgb, var(--accent, #ff5a01) 55%, transparent); transform: translateY(-3px); }
-@media (prefers-reduced-motion: reduce) { .karta:hover { transform: none; } }
+.riadok:hover { border-color: color-mix(in srgb, var(--accent, #ff5a01) 50%, transparent); background: #fff; }
 
-.hlava { display: flex; align-items: center; gap: 12px; }
 .ikona {
   display: grid; place-items: center;
-  width: 42px; height: 42px; flex: 0 0 42px;
+  width: 44px; height: 44px;
   border-radius: 12px;
   color: var(--accent, #ff5a01);
   background: color-mix(in srgb, var(--accent, #ff5a01) 12%, transparent);
 }
 .ikona svg { width: 22px; height: 22px; }
-.nazov { margin: 0; font: 700 clamp(18px, 1.5vw, 21px)/1.25 var(--manrope, system-ui), sans-serif; }
 
-.veta { margin: 0; color: color-mix(in srgb, var(--ink, #0e0e11) 72%, #fff); line-height: 1.55; }
-
-.blok { display: grid; gap: 7px; }
-.podnadpis {
-  font: 600 11px/1 var(--gmono, ui-monospace), monospace;
-  letter-spacing: .12em; text-transform: uppercase;
-  color: color-mix(in srgb, var(--ink, #0e0e11) 52%, #fff);
+.text { display: grid; gap: 3px; min-width: 0; }
+.nazov { margin: 0; font: 700 clamp(16px, 1.3vw, 19px)/1.25 var(--manrope, system-ui), sans-serif; }
+.veta { margin: 0; font-size: 14.5px; line-height: 1.45; color: color-mix(in srgb, var(--ink, #0e0e11) 70%, #fff); }
+.treba {
+  margin: 2px 0 0;
+  font: 400 12.5px/1.45 var(--gmono, ui-monospace), monospace;
+  color: color-mix(in srgb, var(--ink, #0e0e11) 50%, #fff);
 }
-.zoznam { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
-.zoznam li {
-  position: relative; padding-left: 20px; line-height: 1.5;
-  color: color-mix(in srgb, var(--ink, #0e0e11) 82%, #fff);
-}
-.zoznam li::before {
-  content: ""; position: absolute; left: 4px; top: .62em;
-  width: 7px; height: 7px; border-radius: 2px;
-  background: var(--accent, #ff5a01);
-}
-/* Čo potrebujeme od klienta — tichšie, nie je to predajný argument. */
-.treba li::before { background: none; border: 1.5px solid color-mix(in srgb, var(--ink, #0e0e11) 40%, #fff); }
+.treba b { font-weight: 600; letter-spacing: .06em; text-transform: uppercase; font-size: 11px; }
 
-/* Cena, strop a pätka držia spolu pri spodnej hrane, aby v susedných
-   kartách sedeli v jednej línii aj keď je obsah nad nimi rôzne dlhý. */
-.spodok { margin-top: auto; display: grid; gap: 14px; }
-
+/* Cena: popis vľavo, suma vpravo. Vďaka mriežke sedia sumy všetkých
+   agentov na jednej hrane a dajú sa porovnať očami. */
 .cena {
-  display: grid; gap: 6px;
-  padding: 14px 16px;
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--ink, #0e0e11) 5%, #fff);
+  display: grid; grid-template-columns: auto auto;
+  column-gap: 16px; row-gap: 4px;
+  align-items: baseline; white-space: nowrap;
 }
-.cenaRiadok { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
-.cenaPopis { font-size: 14px; color: color-mix(in srgb, var(--ink, #0e0e11) 62%, #fff); }
-.cenaSuma { font: 700 clamp(17px, 1.5vw, 20px)/1.2 var(--manrope, system-ui), sans-serif; white-space: nowrap; }
-.cenaSuma i { font: 500 12px/1 inherit; font-style: normal; color: color-mix(in srgb, var(--ink, #0e0e11) 52%, #fff); }
-.sDph {
-  font: 500 12px/1.4 var(--gmono, ui-monospace), monospace;
+.cena i {
+  font: 400 11.5px/1 var(--gmono, ui-monospace), monospace; font-style: normal;
+  letter-spacing: .06em; text-transform: uppercase;
   color: color-mix(in srgb, var(--ink, #0e0e11) 48%, #fff);
 }
-
-.strop {
-  margin: 0; font-size: 13px; line-height: 1.5;
-  color: color-mix(in srgb, var(--ink, #0e0e11) 58%, #fff);
+.cena b {
+  justify-self: end; display: flex; align-items: baseline;
+  font: 700 clamp(18px, 1.5vw, 22px)/1.2 var(--manrope, system-ui), sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.mesacne { font-size: clamp(15px, 1.2vw, 17px) !important; color: color-mix(in srgb, var(--ink, #0e0e11) 76%, #fff); }
+.cena small { font: 600 11.5px/1 var(--gmono, ui-monospace), monospace; color: color-mix(in srgb, var(--ink, #0e0e11) 46%, #fff); }
+.sDph {
+  grid-column: 1 / -1; justify-self: end; margin-top: 2px;
+  font: 400 11.5px/1.4 var(--gmono, ui-monospace), monospace;
+  color: color-mix(in srgb, var(--ink, #0e0e11) 44%, #fff);
 }
 
-.pata { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-.spustenie {
-  font: 600 11px/1 var(--gmono, ui-monospace), monospace;
-  letter-spacing: .1em; text-transform: uppercase;
-  color: color-mix(in srgb, var(--ink, #0e0e11) 52%, #fff);
-}
+.akcia { display: grid; gap: 6px; justify-items: end; }
 .tlacidlo {
-  display: inline-flex; align-items: center; gap: 8px;
-  min-height: 44px; padding: 11px 20px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 46px; padding: 12px 22px; border: 0;
   border-radius: var(--radius-pill, 999px);
   background: var(--ink, #0e0e11); color: #fff;
   font: 600 15px/1 var(--manrope, system-ui), sans-serif;
-  text-decoration: none;
+  text-decoration: none; cursor: pointer; white-space: nowrap;
   transition: background .2s ease;
 }
 .tlacidlo:hover { background: var(--accent, #ff5a01); }
+.tlacidlo:disabled { opacity: .65; cursor: default; }
+.zle { margin: 0; max-width: 34ch; font-size: 13px; line-height: 1.4; color: #b3300a; text-align: right; }
 
 .poznamka {
-  margin: clamp(20px, 2.5vw, 30px) 0 0;
-  max-width: 72ch; font-size: 13px; line-height: 1.6;
+  margin: clamp(16px, 2vw, 24px) 0 0;
+  max-width: 78ch; font-size: 13px; line-height: 1.6;
   color: color-mix(in srgb, var(--ink, #0e0e11) 55%, #fff);
 }
+.poznamka a { color: inherit; text-underline-offset: 3px; }
 
-@media (max-width: 860px) {
-  .mriezka { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 960px) {
+  .riadok { grid-template-columns: 44px minmax(0, 1fr) auto; row-gap: 14px; }
+  /* Tlačidlo ide pod text, cez celú šírku riadku. */
+  .akcia { grid-column: 1 / -1; justify-items: stretch; }
+  .tlacidlo { width: 100%; }
 }
-
-/* Dve akcie vedľa seba: kúpiť hneď, alebo sa najprv spýtať. */
-.dveTlacidla { display: inline-flex; align-items: center; gap: 14px; flex-wrap: wrap; }
-.tlacidlo { border: 0; cursor: pointer; font-family: var(--manrope, system-ui), sans-serif; }
-.odkazTl {
-  font-size: 14px;
-  color: color-mix(in srgb, var(--ink, #0e0e11) 62%, #fff);
-  text-decoration: underline; text-underline-offset: 4px;
+@media (max-width: 560px) {
+  /* Ikona patrí k nadpisu, nie doprostred riadku. */
+  .riadok { grid-template-columns: 44px minmax(0, 1fr); align-items: start; }
+  .cena { grid-column: 1 / -1; justify-content: start; column-gap: 14px; }
+  .sDph { justify-self: start; }
 }
-.odkazTl:hover { color: var(--ink, #0e0e11); }

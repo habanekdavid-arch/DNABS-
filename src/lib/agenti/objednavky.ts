@@ -125,11 +125,18 @@ export async function zmenAgenta(id: string, z: Zmena, zoStavov: readonly StavAg
     await zapisLokalne(n); return n;
   }
   const v = <K extends keyof Zmena>(k: K) => (z[k] ?? null) as string | null;
+  const b = (k: keyof Zmena) => (typeof z[k] === "boolean" ? (z[k] as boolean) : null);
+  /* Kontaktné a fakturačné údaje prichádzajú až s platbou, zo Stripe.
+     COALESCE drží, že sa prepíše len to, čo naozaj prišlo. */
   const r = (await getSql()`UPDATE agenti_objednavky SET
       stav = COALESCE(${v("stav")}, stav), platba = COALESCE(${v("platba")}, platba),
       zaplatene = CASE WHEN ${v("platba")} IS NOT NULL AND zaplatene IS NULL THEN now() ELSE zaplatene END,
       spustene = CASE WHEN ${v("stav")} = 'bezi' AND spustene IS NULL THEN now() ELSE spustene END,
       predplatne = COALESCE(${v("predplatne")}, predplatne), predplatne_stav = COALESCE(${v("predplatne_stav")}, predplatne_stav),
+      meno = COALESCE(${v("meno")}, meno), email = COALESCE(${v("email")}, email), telefon = COALESCE(${v("telefon")}, telefon),
+      firma = COALESCE(${v("firma")}, firma), fa_firma = COALESCE(${v("fa_firma")}, fa_firma), fa_adresa = COALESCE(${v("fa_adresa")}, fa_adresa),
+      ico = COALESCE(${v("ico")}, ico), dic = COALESCE(${v("dic")}, dic), ic_dph = COALESCE(${v("ic_dph")}, ic_dph),
+      na_firmu = COALESCE(${b("na_firmu")}, na_firmu),
       poznamka = COALESCE(${v("poznamka")}, poznamka), upravene = now()
     WHERE id = ${id} AND stav = ANY(${[...zoStavov]}) RETURNING *`) as ObjednavkaAgenta[];
   return uprav(r[0]);

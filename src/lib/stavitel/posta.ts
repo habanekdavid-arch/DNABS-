@@ -13,6 +13,7 @@ export const sumaText = (c: number) => `${eura(c)} s DPH (${eura(bezDph(c))} bez
 /** E-mail nikdy nesmie zhodiť objednávku ani platbu, preto len zapíše chybu. */
 export async function posli(to: string, subject: string, riadky: string[], replyTo = MY) {
   const user = process.env.GMAIL_USER, pass = process.env.GMAIL_APP_PASSWORD;
+  if (!to) { console.info(`stavitel: e-mail neodoslaný (nemáme adresu): ${subject}`); return; }
   if (!user || !pass) { console.info(`stavitel: e-mail neodoslaný (chýba Gmail): ${subject}`); return; }
   try {
     await nodemailer.createTransport({ service: "gmail", auth: { user, pass } }).sendMail({ from: `"DNABS" <${user}>`, to, replyTo, subject: subject.replace(/[\r\n]+/g, " "), text: riadky.join("\n") });

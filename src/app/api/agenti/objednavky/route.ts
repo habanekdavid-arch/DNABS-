@@ -5,34 +5,24 @@ import { cennikAgenta, skusobnePlatbyAgenta, vytvorPlatbuAgenta } from "@/lib/ag
 import { privela } from "@/lib/stavitel/ulozisko";
 
 const chyba = (error: string, status: number) => NextResponse.json({ error }, { status });
-const EMAIL_RE = /^[^\s@<>,;]+@[^\s@<>,;]+\.[^\s@<>,;]{2,}$/;
 const KLUC_RE = /^[A-Za-z0-9_-]{16,64}$/;
 
-/** Objednávka agenta: uloží ju a pošle klienta zaplatiť.
- *  Ceny počíta vždy server z cenníka, z prehliadača sa berie len id. */
+/** Kúpa agenta na jedno kliknutie.
+ *
+ *  Z prehliadača príde len to, ktorého agenta chce a kľúč okna. Meno,
+ *  e-mail, telefón, fakturačnú adresu aj IČ DPH si vypýta Stripe na
+ *  svojej stránke a my si ich prevezmeme, keď platba prejde. Ceny
+ *  počíta vždy server z cenníka. */
 export async function POST(request: Request) {
-  if (privela(request, "agent", 10)) return chyba("Priveľa pokusov. Skús to o pár minút.", 429);
+  if (privela(request, "agent", 20)) return chyba("Priveľa pokusov. Skús to o pár minút.", 429);
   let d: Record<string, unknown>;
   try { d = (await request.json()) as Record<string, unknown>; } catch { return chyba("Neplatné dáta.", 400); }
   const t = (k: string, max: number) => (typeof d[k] === "string" ? (d[k] as string).trim().slice(0, max) : "");
-  /* Pasca na roboty: skutočný človek toto pole nevidí, a teda nevyplní. */
-  if (t("website", 10)) return chyba("Neplatné dáta.", 400);
 
   const a = agent(t("agent", 40));
   if (!a) return chyba("Takého agenta nemáme.", 400);
   const ceny = cennikAgenta(a.id);
-  if (!ceny) return chyba("Platba teraz nie je zapnutá. Pošli nám dopyt a ozveme sa.", 503);
-
-  const meno = t("meno", 120), email = t("email", 160), telefon = t("telefon", 40);
-  if (meno.length < 2 || !EMAIL_RE.test(email) || telefon.replace(/\D/g, "").length < 6) return chyba("Doplň meno, e-mail a telefón.", 400);
-  if (d.suhlas !== true) return chyba("Bez súhlasu s podmienkami objednávku nevieme prijať.", 400);
-
-  const naFirmu = d.naFirmu === true;
-  const fa = { fa_firma: t("firmaNazov", 160), fa_adresa: t("firmaAdresa", 240), ico: t("ico", 20), dic: t("dic", 20), ic_dph: t("icDph", 20) };
-  if (naFirmu && (fa.fa_firma.length < 2 || fa.fa_adresa.length < 5 || fa.ico.replace(/\D/g, "").length < 6)) {
-    return chyba("Pri nákupe na firmu doplň názov firmy, adresu a IČO.", 400);
-  }
-  const udaje = naFirmu ? { na_firmu: true, ...fa } : { na_firmu: false, fa_firma: "", fa_adresa: "", ico: "", dic: "", ic_dph: "" };
+  if (!ceny) return chyba("Platba teraz nie je zapnutá. Napíš nám a ozveme sa.", 503);
 
   const web = new URL(request.url).origin;
   const odpoved = async (o: ObjednavkaAgenta) => {
@@ -49,21 +39,21 @@ export async function POST(request: Request) {
   };
 
   try {
-    /* To isté okno má vlastný kľúč. Druhé odoslanie (dvojklik, obnovenie,
-       pomalá sieť) preto nevytvorí druhú objednávku ani platbu. */
+    /* Kľúč drží jedno okno a jedného agenta. Opakované kliknutie preto
+       vracia tú istú objednávku a tú istú platbu, nie druhú. */
     const kluc = KLUC_RE.test(t("kluc", 64)) ? t("kluc", 64) : "";
     if (kluc) {
       const uz = await agentPodlaKluca(kluc);
-      if (uz) return uz.stav === "caka" ? odpoved(uz) : NextResponse.json({ url: `${web}/agenti/objednavka/${uz.token}` });
+      if (uz) return uz.stav === "caka" && uz.agent === a.id ? odpoved(uz) : NextResponse.json({ url: `${web}/agenti/objednavka/${uz.token}` });
     }
     const o = await vytvorObjednavkuAgenta({
-      agent: a.id, meno, email, telefon, firma: udaje.fa_firma || t("firma", 160),
-      poznamka: t("poznamka", 2000), kluc, ...udaje,
+      agent: a.id, meno: "", email: "", telefon: "", firma: "", poznamka: "", kluc,
+      na_firmu: false, fa_firma: "", fa_adresa: "", ico: "", dic: "", ic_dph: "",
       nastavenie: ceny.nastavenie, mesacne: ceny.mesacne,
     });
     return odpoved(o);
   } catch (e) {
     console.error("agenti: objednávka zlyhala:", e);
-    return chyba("Objednávku sa nepodarilo uložiť. Nič si nezaplatil, skús to znova.", 502);
+    return chyba("Objednávku sa nepodarilo otvoriť. Nič si nezaplatil, skús to znova.", 502);
   }
 }

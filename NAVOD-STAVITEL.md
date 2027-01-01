@@ -98,6 +98,19 @@ Kódy sú spoločné, po každom použití ich vymeň.
    komerčné, over si, že na to máš správny plán Vercelu.
 6. Najprv skús všetko s testovacím kľúčom Stripe (`sk_test_…`) a kartou
    4242 4242 4242 4242. Až potom prepni na ostrý.
+
+   Kým kľúč nemáš, na preview beží **skúšobný režim**: premenná
+   `STAVITEL_SKUSOBNE_PLATBY=1` (len v Preview) prepne platbu na
+   napodobeninu — klikneš „Zaplatiť“, objednávka sa tvári ako zaplatená
+   a prejdeš celú cestu, ale nikto nič neplatí. Na stránke je o tom
+   oranžový pruh. Akonáhle pribudne `STRIPE_SECRET_KEY`, režim sa sám
+   vypne a platba ide na skutočnú bránu Stripe. Na produkcii
+   (`VERCEL_ENV=production`) sa skúšobný režim nezapne nikdy.
+
+   Pri agentoch nemáme vlastný formulár: meno, e-mail, telefón,
+   fakturačnú adresu aj IČ DPH si vypýta Stripe na svojej stránke a my
+   si ich prevezmeme z overenej odpovede, keď platba prejde. Od
+   kliknutia na „Kúpiť“ je klient rovno v platbe.
 7. Daj právnikovi skontrolovať bod 7 obchodných podmienok. Nie je v nich,
    kedy a koľko zo zálohy vraciaš, to musíš rozhodnúť ty.
 8. Do zásad ochrany súkromia doplň ukladanie návrhov, objednávky a Stripe.

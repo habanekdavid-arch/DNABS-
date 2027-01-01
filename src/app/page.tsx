@@ -36,6 +36,10 @@ export default function Home() {
             Najrýchlejšia cesta od návštevy k objednávke. Formulár na
             mieru aj kontakt ostávajú nižšie ako druhá možnosť. */}
         <RychlyStart />
+        {/* Hneď pod staviteľom: hotové veci, ktoré sa dajú kúpiť na
+            jedno kliknutie. Kto si web stavať nechce, má tu druhý
+            dôvod ostať. */}
+        <Agenti platby={agentiSaPlatia()} />
         <HowItWorks />
         <ServicesMarquee />
         <ImpactCharts />
@@ -48,10 +52,6 @@ export default function Home() {
         {/* AI automatizácie tesne pred otázkami — kto sa sem doscrolluje,
             už vie, čo robíme, a FAQ potom odpovie aj na otázky o AI. */}
         <AiAutomatizacie />
-        {/* Hneď za vysvetlením, ako automatizácia funguje, nech si ju
-            vie človek rovno aj kúpiť. */}
-        {/* Kartou sa agent kúpi len vtedy, keď sú kľúče Stripe nastavené. */}
-        <Agenti platby={agentiSaPlatia()} />
         <HomeFaq />
         <Referencie />
         <Contact />

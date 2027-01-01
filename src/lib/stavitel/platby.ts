@@ -12,7 +12,17 @@ import type { Objednavka } from "./objednavky";
    prehliadača sa žiadna suma neberie.
    ─────────────────────────────────────────────────────────────────── */
 const DEV = process.env.NODE_ENV !== "production";
+/** Ostrý web. Na ňom sa skúšobný režim nezapne nikdy, nech sa v premenných
+ *  stane čokoľvek. */
+const OSTRY = process.env.VERCEL_ENV === "production";
 export const ZDROJ = "dnabs-stavitel";
+
+/** Skúšobný režim: platba sa len napodobní, nikto nič nezaplatí.
+ *  Zapne sa lokálne, alebo na preview, keď je nastavené
+ *  STAVITEL_SKUSOBNE_PLATBY=1. Len pokiaľ nie je kľúč Stripe — s kľúčom
+ *  ide platba vždy na skutočnú bránu (v testovacom aj ostrom režime). */
+export const skusobnePlatby = () =>
+  !process.env.STRIPE_SECRET_KEY && !OSTRY && (DEV || process.env.STAVITEL_SKUSOBNE_PLATBY === "1");
 
 /** Sumy v centoch. `*Bez` je bez DPH, ostatné s DPH. Kartou sa platí s DPH. */
 export type Cennik = {
@@ -27,17 +37,21 @@ export type Cennik = {
 /** Sumy v centoch, alebo null, keď sa platiť nedá. */
 export function cennik(): Cennik | null {
   if (!(C.zaloha > 0) || !(C.doplatok >= 0) || !(C.dph >= 0 && C.dph < 1)) return null;
-  if (!DEV && !(process.env.STRIPE_SECRET_KEY && process.env.STRIPE_WEBHOOK_SECRET)) return null;
+  if (!skusobnePlatby() && !(process.env.STRIPE_SECRET_KEY && process.env.STRIPE_WEBHOOK_SECRET)) return null;
   const zalohaBez = Math.round(C.zaloha * 100), doplatokBez = Math.round(C.doplatok * 100);
   const zaloha = sDph(zalohaBez), doplatok = sDph(doplatokBez);
   return { zaloha, zalohaBez, doplatok, doplatokBez, cena: zaloha + doplatok, cenaBez: zalohaBez + doplatokBez, mesacne: 0, poznamka: C.poznamka };
 }
-/** Lokálne bez kľúča sa platba len napodobní. Na ostrom webe nikdy. */
-export const skusobnePlatby = () => DEV && !process.env.STRIPE_SECRET_KEY;
-
 export type Session = {
   id: string; url: string | null; mode: string; payment_status: string; amount_total: number | null; currency: string | null;
   metadata: Record<string, string> | null; subscription?: string | null;
+  /** Údaje, ktoré si Stripe vypýtal na svojej stránke. Pri agentoch sa
+   *  z nich plní objednávka — formulár u nás preto netreba. */
+  customer_details?: {
+    name?: string | null; email?: string | null; phone?: string | null;
+    address?: { line1?: string | null; line2?: string | null; postal_code?: string | null; city?: string | null; country?: string | null } | null;
+    tax_ids?: { type?: string | null; value?: string | null }[] | null;
+  } | null;
 };
 
 /** Jedno volanie Stripe REST API. Používa ho aj predaj agentov. */

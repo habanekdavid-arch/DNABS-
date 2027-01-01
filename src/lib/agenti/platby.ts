@@ -1,6 +1,6 @@
 import "server-only";
 import { AGENTI, agent, centySDph, DPH } from "@/data/agenti";
-import { stripeVolanie, type Session } from "@/lib/stavitel/platby";
+import { skusobnePlatby, stripeVolanie, type Session } from "@/lib/stavitel/platby";
 import { MY, PODPIS, posli, sumaText, WEB } from "@/lib/stavitel/posta";
 import { agentPodlaId, NAZVY_STAVOV, zmenAgenta, type ObjednavkaAgenta } from "./objednavky";
 
@@ -12,32 +12,40 @@ import { agentPodlaId, NAZVY_STAVOV, zmenAgenta, type ObjednavkaAgenta } from ".
    Sumy počíta vždy server z cenníka v src/data/agenti.ts. Z prehliadača
    sa berie len id agenta, nikdy žiadna suma.
    ─────────────────────────────────────────────────────────────────── */
-const DEV = process.env.NODE_ENV !== "production";
 export const ZDROJ_AGENT = "dnabs-agent";
 
 /** Ceny agenta v centoch s DPH, alebo null, keď sa platiť nedá. */
 export function cennikAgenta(id: string): { nastavenie: number; mesacne: number } | null {
   const a = agent(id);
   if (!a || !(a.nastavenie > 0) || !(a.mesacne > 0)) return null;
-  if (!DEV && !(process.env.STRIPE_SECRET_KEY && process.env.STRIPE_WEBHOOK_SECRET)) return null;
+  if (!skusobnePlatby() && !(process.env.STRIPE_SECRET_KEY && process.env.STRIPE_WEBHOOK_SECRET)) return null;
   return { nastavenie: centySDph(a.nastavenie), mesacne: centySDph(a.mesacne) };
 }
 /** Dá sa agentov vôbec kúpiť kartou? Bez kľúčov ponúkneme dopyt. */
 export const agentiSaPlatia = () => AGENTI.some((a) => cennikAgenta(a.id));
-/** Lokálne bez kľúča sa platba len napodobní. Na ostrom webe nikdy. */
-export const skusobnePlatbyAgenta = () => DEV && !process.env.STRIPE_SECRET_KEY;
+/** Skúšobný režim je spoločný s webom — rozhoduje jedna premenná. */
+export const skusobnePlatbyAgenta = skusobnePlatby;
 
 const bezDphCentov = (c: number) => Math.round(c / (1 + DPH));
 const nazovAgenta = (o: ObjednavkaAgenta) => agent(o.agent)?.nazov.sk ?? o.agent;
 
-/** Stránka platby. Opakované kliknutie vráti tú istú platbu, nie druhú. */
+/** Stránka platby. Opakované kliknutie vráti tú istú platbu, nie druhú.
+ *
+ *  Meno, e-mail, telefón, fakturačnú adresu aj IČ DPH si vypýta priamo
+ *  Stripe na svojej stránke — u nás preto nie je žiadny formulár a od
+ *  kliknutia na „Kúpiť“ je klient rovno v platbe. Údaje si prevezmeme
+ *  späť z overenej odpovede Stripe, keď platba prejde. */
 export async function vytvorPlatbuAgenta(o: ObjednavkaAgenta, web: string): Promise<Session> {
   if (o.stav !== "caka" || o.platba) throw new Error("Táto objednávka je už vybavená.");
   const adresa = `${web}/agenti/objednavka/${o.token}`;
   const nazov = nazovAgenta(o);
   const dph = `${Math.round(DPH * 100)} % DPH`;
   return stripeVolanie<Session>("checkout/sessions", {
-    customer_email: o.email, client_reference_id: o.id, locale: "sk", mode: "subscription",
+    ...(o.email ? { customer_email: o.email } : {}),
+    client_reference_id: o.id, locale: "sk", mode: "subscription",
+    billing_address_collection: "required",
+    "phone_number_collection[enabled]": "true",
+    "tax_id_collection[enabled]": "true",
     success_url: `${adresa}?platba={CHECKOUT_SESSION_ID}`, cancel_url: adresa,
     "metadata[zdroj]": ZDROJ_AGENT, "metadata[objednavka]": o.id, "metadata[agent]": o.agent,
     "subscription_data[metadata][zdroj]": ZDROJ_AGENT, "subscription_data[metadata][objednavka]": o.id,
@@ -74,7 +82,7 @@ export async function spracujPlatbuAgenta(s: Session): Promise<void> {
     return;
   }
   if (o.platba === s.id) return;
-  const po = await zmenAgenta(o.id, { stav: "zaplatena", platba: s.id, predplatne: s.subscription ?? "" }, ["caka"]);
+  const po = await zmenAgenta(o.id, { stav: "zaplatena", platba: s.id, predplatne: s.subscription ?? "", ...zoStripe(s) }, ["caka"]);
   if (po) { await postaPoPlatbeAgenta(po); return; }
   const teraz = await agentPodlaId(o.id);
   if (teraz && teraz.platba !== s.id) await upozorni("Platba navyše", `Objednávka ${o.id} (${nazovAgenta(o)}) je v stave „${NAZVY_STAVOV[teraz.stav]}“, ale prišla ďalšia platba ${s.id}. Skontroluj ju v Stripe a prípadne vráť.`);
@@ -87,6 +95,25 @@ export async function overNavratAgenta(o: ObjednavkaAgenta, session: string): Pr
     const s = await stripeVolanie<Session>(`checkout/sessions/${encodeURIComponent(session)}`);
     if (s.metadata?.objednavka === o.id) await spracujPlatbuAgenta(s);
   } catch (e) { console.error("agenti: overenie platby zlyhalo:", e); }
+}
+
+/** Kontaktné a fakturačné údaje z overenej odpovede Stripe. Prepíšu sa
+ *  len tie, ktoré Stripe naozaj vrátil — prázdnym nič neprepíšeme. */
+function zoStripe(s: Session): Partial<ObjednavkaAgenta> {
+  const d = s.customer_details;
+  if (!d) return {};
+  const a = d.address;
+  const adresa = [a?.line1, a?.line2, [a?.postal_code, a?.city].filter(Boolean).join(" "), a?.country].filter(Boolean).join(", ");
+  const icDph = (d.tax_ids ?? []).find((x) => x?.value)?.value ?? "";
+  const meno = (d.name ?? "").trim();
+  return {
+    ...(meno ? { meno, firma: meno } : {}),
+    ...(d.email ? { email: d.email } : {}),
+    ...(d.phone ? { telefon: d.phone } : {}),
+    ...(adresa ? { fa_adresa: adresa } : {}),
+    /* IČ DPH vyplní len ten, kto kupuje na firmu. */
+    ...(icDph ? { ic_dph: icDph, na_firmu: true, fa_firma: meno } : {}),
+  };
 }
 
 async function postaPoPlatbeAgenta(o: ObjednavkaAgenta) {
