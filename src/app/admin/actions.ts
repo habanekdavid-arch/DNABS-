@@ -7,6 +7,7 @@ import { del } from "@vercel/blob";
 import { isAdminEmail } from "@/lib/admin";
 import { getSql } from "@/lib/db";
 import { LEAD_STATUSES } from "@/lib/leadStatus";
+import { spustiMigracie } from "@/lib/migracie";
 
 async function requireAdmin() {
   const user = await currentUser();
@@ -45,4 +46,23 @@ export async function deleteLead(id: number) {
   await sql`DELETE FROM leads WHERE id = ${id}`;
   revalidatePath("/admin");
   redirect("/admin");
+}
+
+/** Vytvorí chýbajúce tabuľky a stĺpce priamo z administrácie, nech sa
+ *  netreba prihlasovať do Neonu. Všetky migrácie sú písané tak, že sa
+ *  dajú spustiť opakovane — existujúce dáta sa nedotkne. */
+export async function spustiMigracieAkcia() {
+  await requireAdmin();
+  try {
+    const v = await spustiMigracie();
+    const zle = v.filter((x) => x.chyba);
+    revalidatePath("/admin");
+    revalidatePath("/admin/objednavky");
+    revalidatePath("/admin/agenti");
+    revalidatePath("/admin/navrhy");
+    if (zle.length) return { ok: false, sprava: zle.map((x) => `${x.subor}: ${x.chyba}`).join(" · ") };
+    return { ok: true, sprava: `Hotovo. Prešlo ${v.length} ${v.length === 1 ? "migrácia" : v.length < 5 ? "migrácie" : "migrácií"}, spolu ${v.reduce((n, x) => n + x.prikazov, 0)} príkazov.` };
+  } catch (e) {
+    return { ok: false, sprava: (e as Error).message };
+  }
 }

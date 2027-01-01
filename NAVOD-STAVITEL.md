@@ -71,11 +71,13 @@ Kódy sú spoločné, po každom použití ich vymeň.
 
 ## 3. Nasadenie na dnabs.online
 
-1. V Neon SQL editore spusti `migracie/002-navrhy.sql`, `003-objednavky.sql`,
-   `004-fakturacne-udaje.sql`, `005-agenti.sql` a `006-kontrolny-zoznam.sql`.
-   Migrácie 004 až 006 spusti **pred** nasadením novej verzie — zapisujú sa
-   do nich fakturačné údaje, dátumy platieb, objednávky agentov a kontrolný
-   zoznam. Všetky sa dajú spustiť opakovane bez škody.
+1. **Databáza:** otvor `/admin` a stlač **Pripraviť databázu**. Dorobí
+   všetky chýbajúce tabuľky a stĺpce a dá sa stlačiť koľkokrát chceš —
+   existujúcich dát sa nedotkne. To isté tlačidlo použi vždy, keď v
+   `migracie/` pribudne nový súbor.
+
+   Ak by si to radšej robil ručne, sú to súbory `migracie/001` až `006`
+   a dajú sa po poradí vložiť do Neon SQL editora.
 2. V `src/data/stavitelCennik.ts` sú ceny webu bez DPH (záloha 100,
    doplatok 400, DPH 0,23). Ceny agentov sú v `src/data/agenti.ts`
    (nastavenie a mesačne, tiež bez DPH). Menia sa len tam.

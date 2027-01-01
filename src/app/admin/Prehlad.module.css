@@ -85,3 +85,25 @@ a.dlazdica:hover { border-color: rgba(255, 255, 255, .26); background: rgba(255,
   .polozka { grid-template-columns: minmax(0, 1fr) auto; }
   .detail { grid-column: 1 / -1; }
 }
+
+/* Príprava databázy: tlačidlo, ktoré dorobí chýbajúce tabuľky. */
+.migracie { display: grid; gap: 10px; justify-items: start; margin-top: 12px; }
+.tlacidlo, .tlacidloVyrazne {
+  min-height: 40px; padding: 9px 18px; border-radius: 999px;
+  font: 600 14px/1 inherit; cursor: pointer;
+  border: 1px solid rgba(255, 255, 255, .24); background: transparent; color: inherit;
+  transition: background .2s ease, border-color .2s ease;
+}
+.tlacidlo:hover { border-color: rgba(255, 255, 255, .5); background: rgba(255, 255, 255, .07); }
+.tlacidloVyrazne { background: #ff5a01; border-color: #ff5a01; color: #0a0a0a; }
+.tlacidloVyrazne:hover { background: #ff7a33; border-color: #ff7a33; }
+.tlacidlo:disabled, .tlacidloVyrazne:disabled { opacity: .6; cursor: default; }
+.ok { font-size: 14px; line-height: 1.5; color: #9cffba; }
+.zle { font-size: 14px; line-height: 1.5; color: #ffb48a; overflow-wrap: anywhere; }
+
+.databaza { margin-top: 4px; font-size: 14px; }
+.databaza summary {
+  cursor: pointer; font: 400 11px/1 ui-monospace, monospace;
+  letter-spacing: .12em; text-transform: uppercase; opacity: .55;
+}
+.databaza p { margin-top: 10px; opacity: .7; line-height: 1.5; }

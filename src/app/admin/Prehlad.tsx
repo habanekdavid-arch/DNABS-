@@ -3,6 +3,7 @@ import { agent } from "@/data/agenti";
 import { NAZVY_STAVOV as STAVY_AGENTA, type ObjednavkaAgenta } from "@/lib/agenti/objednavky";
 import { NAZVY_STAVOV, type Objednavka } from "@/lib/stavitel/objednavky";
 import type { PrehladNavrhu } from "@/lib/stavitel/ulozisko";
+import Migracie from "./Migracie";
 import s from "./Prehlad.module.css";
 
 /* ── PREHĽAD NAVRCHU ADMINA ──────────────────────────────────────────
@@ -46,9 +47,10 @@ export default function Prehlad({ objednavky, agenti, dopyty, navrhy }: {
   if (!objednavky) {
     return (
       <div className={s.chyba}>
-        <strong>Tabuľky objednávok ešte neexistujú.</strong> Spusti v Neone{" "}
-        <code>migracie/002-navrhy.sql</code>, <code>003-objednavky.sql</code>, <code>004-fakturacne-udaje.sql</code>
-        {" "}a <code>005-agenti.sql</code>. Dovtedy sa návrh klienta neuloží a objednávka nevznikne.
+        <strong>Databáza ešte nie je pripravená.</strong> Chýbajú tabuľky na návrhy, objednávky a agentov,
+        takže sa návrh klienta neuloží a objednávka nevznikne. Stlač tlačidlo a dorobím ich —
+        existujúcich dát sa to nedotkne.
+        <Migracie vyrazne />
       </div>
     );
   }
@@ -141,8 +143,8 @@ export default function Prehlad({ objednavky, agenti, dopyty, navrhy }: {
 
       {agenti === null && (
         <div className={s.chyba}>
-          <strong>Tabuľka agentov ešte neexistuje.</strong> Spusti v Neone <code>migracie/005-agenti.sql</code>.
-          Dovtedy sa agent nedá kúpiť kartou.
+          <strong>Tabuľka agentov ešte neexistuje.</strong> Agent sa dovtedy nedá kúpiť kartou.
+          <Migracie vyrazne />
         </div>
       )}
 
@@ -181,6 +183,12 @@ export default function Prehlad({ objednavky, agenti, dopyty, navrhy }: {
           </ul>
         </div>
       )}
+      {/* Keď pribudne nová migrácia, dorobí sa tým istým tlačidlom. */}
+      <details className={s.databaza}>
+        <summary>Databáza</summary>
+        <p>Dorobí chýbajúce tabuľky a stĺpce. Dá sa stlačiť koľkokrát chceš, nič neprepíše.</p>
+        <Migracie />
+      </details>
     </section>
   );
 }
