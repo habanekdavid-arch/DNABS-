@@ -71,19 +71,28 @@ Kódy sú spoločné, po každom použití ich vymeň.
 
 ## 3. Nasadenie na dnabs.online
 
-1. V Neon SQL editore spusti `migracie/002-navrhy.sql`, `003-objednavky.sql`
-   a `004-fakturacne-udaje.sql`. Štvrtú migráciu spusti **pred** nasadením
-   novej verzie — zapisujú sa do nej fakturačné údaje a dátumy platieb.
-   Dá sa spustiť opakovane bez škody.
-2. V `src/data/stavitelCennik.ts` sú ceny bez DPH (záloha 100, doplatok 400,
-   DPH 0,23). Mení sa len tu.
+1. V Neon SQL editore spusti `migracie/002-navrhy.sql`, `003-objednavky.sql`,
+   `004-fakturacne-udaje.sql`, `005-agenti.sql` a `006-kontrolny-zoznam.sql`.
+   Migrácie 004 až 006 spusti **pred** nasadením novej verzie — zapisujú sa
+   do nich fakturačné údaje, dátumy platieb, objednávky agentov a kontrolný
+   zoznam. Všetky sa dajú spustiť opakovane bez škody.
+2. V `src/data/stavitelCennik.ts` sú ceny webu bez DPH (záloha 100,
+   doplatok 400, DPH 0,23). Ceny agentov sú v `src/data/agenti.ts`
+   (nastavenie a mesačne, tiež bez DPH). Menia sa len tam.
 3. **Stripe:** vytvor samostatný účet pre DNABS, nie ten istý ako pre iný
    e-shop. Vo Verceli nastav `STRIPE_SECRET_KEY`.
 4. **Stripe webhook:** adresa `https://dnabs.online/api/stavitel/stripe`,
-   udalosti `checkout.session.completed` a
-   `checkout.session.async_payment_succeeded`. Podpisové tajomstvo daj do
-   `STRIPE_WEBHOOK_SECRET`. Predplatné sa nepoužíva, obe platby sú
-   jednorazové (`mode: payment`).
+   udalosti `checkout.session.completed`,
+   `checkout.session.async_payment_succeeded`,
+   `customer.subscription.updated` a `customer.subscription.deleted`.
+   Podpisové tajomstvo daj do `STRIPE_WEBHOOK_SECRET`. Tá istá adresa
+   obsluhuje weby aj agentov, druhý webhook netreba.
+
+   Pri webe sú obe platby jednorazové (`mode: payment`) a predplatné
+   nevzniká. Agent je predplatné (`mode: subscription`): na prvej faktúre
+   je jednorazové nastavenie aj prvý mesiac, potom chodí mesačný paušál.
+   Keď predplatné prestane chodiť, objednávka agenta sa označí ako zrušená
+   a príde ti e-mail.
 5. **Nahadzovanie:** vo Verceli vytvor token a nastav
    `VERCEL_NASADENIE_TOKEN` a `VERCEL_NASADENIE_TEAM`. Weby klientov sú
    komerčné, over si, že na to máš správny plán Vercelu.

@@ -43,6 +43,8 @@ export type Objednavka = {
   zaloha_platba: string; doplatok_platba: string; predplatne: string; predplatne_stav: string; web_url: string;
   /** Kedy platba naozaj prišla. Prázdne, kým neprišla. */
   zaloha_zaplatene: string; doplatok_zaplatene: string;
+  /** Odškrtnuté kroky kontrolného zoznamu, oddelené čiarkami. */
+  kroky: string;
 };
 type Zmena = Partial<Omit<Objednavka, "id" | "token" | "vytvorene">>;
 
@@ -57,7 +59,7 @@ function uprav(o: Partial<Objednavka> | null | undefined): Objednavka | null {
   return {
     ...(o as Objednavka),
     na_firmu: o.na_firmu === true, fa_firma: o.fa_firma ?? "", fa_adresa: o.fa_adresa ?? "", dic: o.dic ?? "", ic_dph: o.ic_dph ?? "", kluc: o.kluc ?? "",
-    mesacne: o.mesacne ?? 0, ico: o.ico ?? "",
+    mesacne: o.mesacne ?? 0, ico: o.ico ?? "", kroky: o.kroky ?? "",
     vytvorene: t(o.vytvorene), zaloha_zaplatene: t(o.zaloha_zaplatene), doplatok_zaplatene: t(o.doplatok_zaplatene),
   };
 }
@@ -75,7 +77,7 @@ export async function vytvorObjednavku(d: NovaObjednavka): Promise<Objednavka> {
   const o: Objednavka = {
     ...d, mesacne: 0, id: randomBytes(9).toString("base64url"), token: randomBytes(24).toString("base64url"), stav: "caka",
     vytvorene: new Date().toISOString(), zaloha_platba: "", doplatok_platba: "", predplatne: "", predplatne_stav: "", web_url: "",
-    zaloha_zaplatene: "", doplatok_zaplatene: "",
+    zaloha_zaplatene: "", doplatok_zaplatene: "", kroky: "",
   };
   if (DEV) await zapisLokalne(o);
   else await getSql()`INSERT INTO objednavky (id, token, stav, navrh_id, firma, meno, email, telefon, ico, poznamka, na_firmu, fa_firma, fa_adresa, dic, ic_dph, kluc, cena, zaloha, mesacne)
@@ -120,7 +122,8 @@ export async function zmenObjednavku(id: string, z: Zmena, zoStavov: readonly St
       zaloha_platba = COALESCE(${v("zaloha_platba")}, zaloha_platba), doplatok_platba = COALESCE(${v("doplatok_platba")}, doplatok_platba),
       zaloha_zaplatene = CASE WHEN ${v("zaloha_platba")} IS NOT NULL AND zaloha_zaplatene IS NULL THEN now() ELSE zaloha_zaplatene END,
       doplatok_zaplatene = CASE WHEN ${v("doplatok_platba")} IS NOT NULL AND doplatok_zaplatene IS NULL THEN now() ELSE doplatok_zaplatene END,
-      predplatne = COALESCE(${v("predplatne")}, predplatne), predplatne_stav = COALESCE(${v("predplatne_stav")}, predplatne_stav), upravene = now()
+      predplatne = COALESCE(${v("predplatne")}, predplatne), predplatne_stav = COALESCE(${v("predplatne_stav")}, predplatne_stav),
+      kroky = COALESCE(${v("kroky")}, kroky), upravene = now()
     WHERE id = ${id} AND stav = ANY(${[...zoStavov]}) RETURNING *`) as Objednavka[];
   return uprav(r[0]);
 }

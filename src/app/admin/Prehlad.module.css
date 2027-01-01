@@ -65,6 +65,21 @@ a.dlazdica:hover { border-color: rgba(255, 255, 255, .26); background: rgba(255,
 .stav_online { border-color: color-mix(in srgb, #f2c200 55%, transparent); color: #ffe27a; }
 .stav_hotova { border-color: color-mix(in srgb, #54fa80 50%, transparent); color: #9cffba; }
 .stav_zrusena { opacity: .5; }
+.stav_caka { border-color: color-mix(in srgb, #ff5a01 45%, transparent); color: #ffb48a; }
+.stav_stavame { border-color: color-mix(in srgb, #00e9ff 50%, transparent); color: #8ef0ff; }
+.stav_bezi { border-color: color-mix(in srgb, #54fa80 50%, transparent); color: #9cffba; }
+
+/* Štítok typu: hneď je vidieť, či ide o web, agenta, dopyt či návrh. */
+.typ {
+  display: inline-block; margin-right: 9px; padding: 2px 7px;
+  border-radius: 6px; font: 600 10.5px/1.5 ui-monospace, monospace;
+  letter-spacing: .07em; text-transform: uppercase; vertical-align: 1px;
+  border: 1px solid rgba(255, 255, 255, .18); color: rgba(255, 255, 255, .72);
+}
+.typ[data-typ="Web"] { border-color: color-mix(in srgb, #ff5a01 55%, transparent); color: #ffb48a; }
+.typ[data-typ="Agent"] { border-color: color-mix(in srgb, #9a7bff 60%, transparent); color: #c7b4ff; }
+.typ[data-typ="Dopyt"] { border-color: color-mix(in srgb, #00e9ff 45%, transparent); color: #8ef0ff; }
+.typ[data-typ="Návrh"] { opacity: .65; }
 
 @media (max-width: 720px) {
   .polozka { grid-template-columns: minmax(0, 1fr) auto; }

@@ -1,8 +1,9 @@
 import { bezDph } from "@/data/stavitelCennik";
+import { hotoveKroky, KROKY_OBJEDNAVKY, postupKrokov } from "@/lib/stavitel/kroky";
 import { NAZVY_STAVOV, type Objednavka } from "@/lib/stavitel/objednavky";
 import { eura } from "@/lib/stavitel/posta";
 import Tlacidlo from "./Tlacidlo";
-import { nahodWeb, odovzdaj, ulozAdresu, vymenNavrh, zrus } from "./actions";
+import { nahodWeb, odovzdaj, ulozAdresu, ulozKroky, vymenNavrh, zrus } from "./actions";
 import { KopirovatFakturu, StiahnutCsv } from "./Fakturacia";
 import { mesiacePlatieb, textNaFakturu } from "./fakturacia";
 import s from "./objednavky.module.css";
@@ -41,6 +42,9 @@ export default function Zoznam({ objednavky, sprava, nasadenie }: { objednavky: 
               {o.web_url && <a href={o.web_url} target="_blank" rel="noopener">Hotový web</a>}
               <KopirovatFakturu text={textNaFakturu(o)} />
             </div>
+            {/* Kontrolný zoznam: aby sa web neodovzdal bez domény alebo
+                s formulárom, ktorý nikam neposiela. */}
+            {o.stav !== "caka" && o.stav !== "zrusena" && <KontrolnyZoznam o={o} />}
             {o.stav === "caka" && <form action={zrus.bind(null, o.id)}><Tlacidlo vedlajsie>Zrušiť objednávku</Tlacidlo></form>}
             {o.stav !== "caka" && o.stav !== "zrusena" && (
               <div className={s.praca}>
@@ -57,5 +61,30 @@ export default function Zoznam({ objednavky, sprava, nasadenie }: { objednavky: 
         ))}
       </ul>
     </>
+  );
+}
+
+/** Osem vecí, na ktoré sa nesmie zabudnúť. Dve si systém odškrtne sám
+ *  podľa stavu objednávky, ostatné odškrtáva človek. */
+function KontrolnyZoznam({ o }: { o: Objednavka }) {
+  const hotove = hotoveKroky(o);
+  const { hotovo, spolu } = postupKrokov(o);
+  return (
+    <details className={s.kontrola} open={hotovo < spolu}>
+      <summary>Kontrolný zoznam — {hotovo} z {spolu} hotových</summary>
+      <form action={ulozKroky.bind(null, o.id)}>
+        <ul>
+          {KROKY_OBJEDNAVKY.map((k) => (
+            <li key={k.id}>
+              <label>
+                <input type="checkbox" name="krok" value={k.id} defaultChecked={hotove.has(k.id)} disabled={k.sam} />
+                <span>{k.text}{k.sam && <i> — odškrtne sa samo</i>}</span>
+              </label>
+            </li>
+          ))}
+        </ul>
+        <Tlacidlo vedlajsie>Uložiť zoznam</Tlacidlo>
+      </form>
+    </details>
   );
 }

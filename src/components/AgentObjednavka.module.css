@@ -1,0 +1,90 @@
+/* Okno objednávky agenta. Tá istá reč ako karty: tenký rám, mono
+   štítky, pokojné plochy. Cena je hore a veľká — je to prvé, čo
+   človek hľadá, a nemáme ju čo skrývať. */
+
+.dialog {
+  width: min(560px, calc(100vw - 24px));
+  max-height: calc(100dvh - 32px);
+  padding: 0;
+  border: 1px solid var(--fig-ram, rgba(14, 14, 17, .14));
+  border-radius: var(--radius, 18px);
+  background: #fff;
+  color: var(--ink, #0e0e11);
+  box-shadow: 0 32px 80px -24px rgba(14, 14, 17, .4);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.dialog::backdrop { background: rgba(14, 14, 17, .55); backdrop-filter: blur(3px); }
+
+.telo { display: grid; gap: 18px; padding: clamp(18px, 3vw, 28px); }
+
+.hlava { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
+.hlava h2 { margin: 0; font: 700 clamp(19px, 2vw, 24px)/1.2 var(--manrope, system-ui), sans-serif; }
+.krizik {
+  flex: none; width: 36px; height: 36px; border: 0; border-radius: 10px;
+  background: color-mix(in srgb, var(--ink, #0e0e11) 6%, #fff);
+  color: inherit; font-size: 15px; cursor: pointer;
+}
+.krizik:hover { background: color-mix(in srgb, var(--ink, #0e0e11) 12%, #fff); }
+
+.suhrn {
+  display: grid; gap: 10px;
+  padding: 16px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--ink, #0e0e11) 5%, #fff);
+}
+.riadok { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
+.riadok span { display: grid; gap: 3px; font-size: 14.5px; }
+.riadok small { font-size: 12.5px; line-height: 1.45; color: color-mix(in srgb, var(--ink, #0e0e11) 58%, #fff); }
+.riadok b { display: grid; justify-items: end; gap: 2px; font: 700 clamp(18px, 1.8vw, 22px)/1.1 var(--manrope, system-ui), sans-serif; white-space: nowrap; }
+.riadok i { font: 500 11.5px/1 var(--gmono, ui-monospace), monospace; font-style: normal; color: color-mix(in srgb, var(--ink, #0e0e11) 52%, #fff); }
+.bez { margin: 0; font: 500 12px/1.4 var(--gmono, ui-monospace), monospace; color: color-mix(in srgb, var(--ink, #0e0e11) 48%, #fff); }
+
+.treba { display: grid; gap: 7px; }
+.podnadpis {
+  font: 600 11px/1 var(--gmono, ui-monospace), monospace;
+  letter-spacing: .12em; text-transform: uppercase;
+  color: color-mix(in srgb, var(--ink, #0e0e11) 52%, #fff);
+}
+.treba ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 5px; }
+.treba li { position: relative; padding-left: 20px; line-height: 1.5; font-size: 14.5px; }
+.treba li::before {
+  content: ""; position: absolute; left: 4px; top: .62em;
+  width: 7px; height: 7px; border-radius: 2px;
+  border: 1.5px solid color-mix(in srgb, var(--ink, #0e0e11) 40%, #fff);
+}
+.strop { margin: 4px 0 0; font-size: 13px; line-height: 1.5; color: color-mix(in srgb, var(--ink, #0e0e11) 58%, #fff); }
+
+.formular { display: grid; gap: 12px; }
+.formular label { display: grid; gap: 6px; font-size: 14px; min-width: 0; }
+.formular input:not([type=checkbox]), .formular textarea {
+  width: 100%; min-height: 46px; padding: 11px 14px;
+  border: 1px solid var(--fig-ram, rgba(14, 14, 17, .16));
+  border-radius: 12px; background: #fff; color: inherit;
+  font: inherit; font-size: 15px;
+}
+.formular textarea { resize: vertical; line-height: 1.45; }
+.formular input:focus-visible, .formular textarea:focus-visible { outline: 2px solid var(--accent, #ff5a01); outline-offset: 0; border-color: transparent; }
+.dvojpole { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+
+.prepinac { display: flex !important; align-items: flex-start; gap: 10px; cursor: pointer; line-height: 1.45; }
+.prepinac input { flex: none; width: 20px; height: 20px; margin-top: 1px; accent-color: var(--accent, #ff5a01); }
+
+.hlavne {
+  min-height: 50px; padding: 13px 22px; border: 0;
+  border-radius: var(--radius-pill, 999px);
+  background: var(--ink, #0e0e11); color: #fff;
+  font: 600 15.5px/1 var(--manrope, system-ui), sans-serif;
+  cursor: pointer; transition: background .2s ease;
+}
+.hlavne:hover { background: var(--accent, #ff5a01); }
+.hlavne:disabled { opacity: .6; cursor: default; }
+
+.drobne { margin: 0; font-size: 12.5px; line-height: 1.5; color: color-mix(in srgb, var(--ink, #0e0e11) 55%, #fff); }
+.odkaz { justify-self: start; font-size: 14px; color: inherit; text-underline-offset: 4px; }
+.zle { margin: 0; padding: 12px 15px; border-radius: 12px; background: #ffe6da; font-size: 14.5px; }
+.skryte { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+
+@media (max-width: 520px) {
+  .dvojpole { grid-template-columns: minmax(0, 1fr); }
+}

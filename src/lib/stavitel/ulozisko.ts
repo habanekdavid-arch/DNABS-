@@ -1,6 +1,6 @@
 import "server-only";
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { getSql } from "@/lib/db";
 import type { Stav } from "./typy";
@@ -55,6 +55,29 @@ async function zapis(id: string, stav: Stav, hash: string, novy: boolean) {
   const sql = getSql();
   if (novy) await sql`INSERT INTO navrhy (id, kluc_hash, nazov, odbor, data) VALUES (${id}, ${hash}, ${stav.firma.nazov}, ${stav.odbor}, ${data}::jsonb)`;
   else await sql`UPDATE navrhy SET data = ${data}::jsonb, nazov = ${stav.firma.nazov}, odbor = ${stav.odbor}, upravene = now() WHERE id = ${id}`;
+}
+
+/** Prehľad návrhov pre admina: kto si web postavil. Bez dát samotného
+ *  webu — tie sú veľké a v zozname ich netreba. */
+export type PrehladNavrhu = { id: string; nazov: string; odbor: string; vytvorene: string; upravene: string };
+
+export async function vsetkyNavrhy(limit = 200): Promise<PrehladNavrhu[]> {
+  if (LOKALNE) {
+    const subory = (await readdir(PRIECINOK).catch(() => [] as string[])).filter((x) => x.endsWith(".json"));
+    const v = await Promise.all(subory.map(async (x) => {
+      const cesta = path.join(PRIECINOK, x);
+      const [z, info] = await Promise.all([
+        readFile(cesta, "utf8").then((r) => JSON.parse(r) as { data?: { firma?: { nazov?: string }; odbor?: string } }).catch(() => null),
+        stat(cesta).catch(() => null),
+      ]);
+      const kedy = info ? new Date(info.mtimeMs).toISOString() : "";
+      return { id: x.replace(/\.json$/, ""), nazov: z?.data?.firma?.nazov ?? "", odbor: z?.data?.odbor ?? "", vytvorene: kedy, upravene: kedy };
+    }));
+    return v.sort((a, b) => b.upravene.localeCompare(a.upravene)).slice(0, limit);
+  }
+  const r = (await getSql()`SELECT id, nazov, odbor, vytvorene, upravene FROM navrhy ORDER BY upravene DESC LIMIT ${limit}`) as Record<string, unknown>[];
+  const t = (x: unknown) => (typeof x === "string" ? x : x instanceof Date ? x.toISOString() : "");
+  return r.map((x) => ({ id: String(x.id), nazov: String(x.nazov ?? ""), odbor: String(x.odbor ?? ""), vytvorene: t(x.vytvorene), upravene: t(x.upravene) }));
 }
 
 /** Kódy na stiahnutie webu: STAVITEL_KODY=kod-jeden,kod-dva

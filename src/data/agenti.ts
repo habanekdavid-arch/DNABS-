@@ -36,6 +36,10 @@ export type Agent = {
 export const DPH = 0.23;
 /** Suma s DPH z ceny bez DPH. */
 export const sDph = (eur: number) => Math.round(eur * (1 + DPH) * 100) / 100;
+/** Cena z cenníka (eurá bez DPH) na centy s DPH — v nich sa platí. */
+export const centySDph = (eur: number) => Math.round(eur * (1 + DPH) * 100);
+/** Agent podľa id, alebo null. Z prehliadača sa berie len id. */
+export const agent = (id: unknown) => AGENTI.find((a) => a.id === id) ?? null;
 
 export const AGENTI: Agent[] = [
   {

@@ -5,7 +5,9 @@ import { isAdminEmail } from "@/lib/admin";
 import { getSql } from "@/lib/db";
 import { LEAD_STATUSES, getStatus } from "@/lib/leadStatus";
 import { budgetLabel, entityLabel, projectTypeLabel, timelineLabel } from "@/lib/leadLabels";
+import { vsetciAgenti } from "@/lib/agenti/objednavky";
 import { vsetkyObjednavky } from "@/lib/stavitel/objednavky";
+import { vsetkyNavrhy } from "@/lib/stavitel/ulozisko";
 import Prehlad from "./Prehlad";
 import StatusSelect from "./StatusSelect";
 import DeleteLeadButton from "./DeleteLeadButton";
@@ -71,11 +73,14 @@ export default async function AdminPage({
 
   const sql = getSql();
   const leads = (await sql`SELECT * FROM leads ORDER BY created_at DESC LIMIT 200`) as Lead[];
-  /* Objednávky zo staviteľa. Keď tabuľka ešte nie je, prehľad to povie
-     a zvyšok admina funguje ďalej. */
-  const objednavky = await vsetkyObjednavky().catch((e) => { console.error("admin prehľad:", e); return null; });
-  const novychDopytov = leads.filter((l) => l.status === "new").length;
-  const agentskychDopytov = leads.filter((l) => l.status === "new" && jeAgent(l)).length;
+  /* Objednávky, agenti a postavené návrhy. Keď niektorá tabuľka ešte
+     nie je, prehľad to povie a zvyšok admina funguje ďalej. */
+  const [objednavky, agenti, navrhy] = await Promise.all([
+    vsetkyObjednavky().catch((e) => { console.error("admin prehľad:", e); return null; }),
+    vsetciAgenti().catch((e) => { console.error("admin agenti:", e); return null; }),
+    vsetkyNavrhy().catch((e) => { console.error("admin návrhy:", e); return null; }),
+  ]);
+  const dopyty = leads.map((l) => ({ id: l.id, created_at: l.created_at, name: l.name, email: l.email, status: l.status, agent: jeAgent(l) }));
 
   const counts = LEAD_STATUSES.map((status) => ({
     ...status,
@@ -97,6 +102,12 @@ export default async function AdminPage({
           <Link href="/admin/objednavky" className={styles.backToSite}>
             Weby zo staviteľa
           </Link>
+          <Link href="/admin/agenti" className={styles.backToSite}>
+            Agenti
+          </Link>
+          <Link href="/admin/navrhy" className={styles.backToSite}>
+            Postavené weby
+          </Link>
           <Link href="/" className={styles.backToSite}>
             ← Späť na web
           </Link>
@@ -104,7 +115,7 @@ export default async function AdminPage({
         </div>
       </div>
 
-      <Prehlad objednavky={objednavky} novychDopytov={novychDopytov} agentskychDopytov={agentskychDopytov} />
+      <Prehlad objednavky={objednavky} agenti={agenti} dopyty={dopyty} navrhy={navrhy} />
 
       {/* Prehľad stavov — každý dlaždica zároveň filtruje zoznam. */}
       <div id="dopyty" className={styles.pipeline}>

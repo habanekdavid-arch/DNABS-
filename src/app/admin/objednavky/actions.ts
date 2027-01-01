@@ -8,6 +8,7 @@ import { nasad } from "@/lib/stavitel/nasadenie";
 import { normalizuj } from "@/lib/stavitel/normalizuj";
 import { objednavkaPodlaId, vsetkyObjednavky, zmenObjednavku } from "@/lib/stavitel/objednavky";
 import { postaOdovzdanie } from "@/lib/stavitel/posta";
+import { zoZaskrtnutych } from "@/lib/stavitel/kroky";
 import { nacitajNavrh, ulozNavrh } from "@/lib/stavitel/ulozisko";
 import { vykresliDokument } from "@/lib/stavitel/vykresli";
 import { csvZaMesiac } from "./fakturacia";
@@ -60,6 +61,14 @@ export async function odovzdaj(id: string) {
   if (!po) return spat("Túto objednávku sa v tomto stave odovzdať nedá.");
   await postaOdovzdanie(po);
   return spat("Odovzdané. Klient dostal e-mail s odkazom na web a doplatok.");
+}
+
+/** Kontrolný zoznam: čo je na objednávke hotové. Posielajú sa všetky
+ *  zaškrtnuté naraz, takže odškrtnutie funguje rovnako ako zaškrtnutie. */
+export async function ulozKroky(id: string, f: FormData) {
+  await lenAdmin();
+  await zmenObjednavku(id, { kroky: zoZaskrtnutych(f.getAll("krok").map(String)) });
+  return spat("Kontrolný zoznam je uložený.");
 }
 
 export async function zrus(id: string) {

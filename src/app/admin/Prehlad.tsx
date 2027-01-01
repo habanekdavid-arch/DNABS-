@@ -1,13 +1,16 @@
 import Link from "next/link";
+import { agent } from "@/data/agenti";
+import { NAZVY_STAVOV as STAVY_AGENTA, type ObjednavkaAgenta } from "@/lib/agenti/objednavky";
 import { NAZVY_STAVOV, type Objednavka } from "@/lib/stavitel/objednavky";
+import type { PrehladNavrhu } from "@/lib/stavitel/ulozisko";
 import s from "./Prehlad.module.css";
 
 /* ── PREHĽAD NAVRCHU ADMINA ──────────────────────────────────────────
    Jediná otázka, na ktorú má odpovedať: čo mám robiť teraz?
 
    Preto je hore zaplatené a nezačaté — to je práca, ktorá čaká — a až
-   pod tým zvyšok. Čísla sú odkazy, nie ozdoba: kliknutím sa človek
-   dostane na zoznam.
+   pod tým všetko ostatné v jednom prúde: objednávky webov, objednávky
+   agentov, dopyty a postavené návrhy. Čísla sú odkazy, nie ozdoba.
    ─────────────────────────────────────────────────────────────────── */
 
 const eura = (centy: number) =>
@@ -24,38 +27,95 @@ const datum = (iso: string) => {
   return d.toLocaleDateString("sk-SK");
 };
 
-export default function Prehlad({ objednavky, novychDopytov, agentskychDopytov }: {
+/** Dopyt z formulára, len to, čo sem treba. */
+export type DopytPrehlad = { id: number; created_at: string; name: string; email: string; status: string; agent: boolean };
+
+/** Jeden riadok spoločného prúdu — nech je všetko na jednom mieste. */
+type Polozka = {
+  kluc: string; typ: "Web" | "Agent" | "Dopyt" | "Návrh";
+  nazov: string; detail: string; stav: string; stavKluc: string;
+  suma: number | null; kedy: string; kam: string;
+};
+
+export default function Prehlad({ objednavky, agenti, dopyty, navrhy }: {
   objednavky: Objednavka[] | null;
-  novychDopytov: number;
-  agentskychDopytov: number;
+  agenti: ObjednavkaAgenta[] | null;
+  dopyty: DopytPrehlad[];
+  navrhy: PrehladNavrhu[] | null;
 }) {
   if (!objednavky) {
     return (
       <div className={s.chyba}>
         <strong>Tabuľky objednávok ešte neexistujú.</strong> Spusti v Neone{" "}
-        <code>migracie/002-navrhy.sql</code>, <code>003-objednavky.sql</code> a <code>004-fakturacne-udaje.sql</code>.
-        Dovtedy sa návrh klienta neuloží a objednávka nevznikne.
+        <code>migracie/002-navrhy.sql</code>, <code>003-objednavky.sql</code>, <code>004-fakturacne-udaje.sql</code>
+        {" "}a <code>005-agenti.sql</code>. Dovtedy sa návrh klienta neuloží a objednávka nevznikne.
       </div>
     );
   }
+  const ag = agenti ?? [];
 
   const v = (stav: Objednavka["stav"]) => objednavky.filter((o) => o.stav === stav);
   const zacat = v("zaplatena");
   const rozrobene = v("pracujeme");
   const naDoplatok = v("online");
   const cakaZaloha = v("caka");
+  const novychDopytov = dopyty.filter((d) => d.status === "new").length;
+  const agentskychDopytov = dopyty.filter((d) => d.status === "new" && d.agent).length;
+
+  /* Zaplatený agent, ktorý ešte nebeží — rovnaká naliehavosť ako web. */
+  const agentiNaPracu = ag.filter((o) => o.stav === "zaplatena" || o.stav === "stavame");
+  const agentiBezia = ag.filter((o) => o.stav === "bezi");
+  /* Paušál beží každému zaplatenému agentovi, kým ho klient nezruší. */
+  const mesacne = ag.filter((o) => o.platba && o.stav !== "zrusena").reduce((n, o) => n + o.mesacne, 0);
 
   /* Peniaze, ktoré už naozaj prišli, a tie, čo ešte majú prísť. */
-  const prislo = objednavky.reduce((n, o) => n + (o.zaloha_zaplatene ? o.zaloha : 0) + (o.doplatok_zaplatene ? o.cena - o.zaloha : 0), 0);
+  const prislo = objednavky.reduce((n, o) => n + (o.zaloha_zaplatene ? o.zaloha : 0) + (o.doplatok_zaplatene ? o.cena - o.zaloha : 0), 0)
+    + ag.reduce((n, o) => n + (o.zaplatene ? o.nastavenie + o.mesacne : 0), 0);
   const caka = naDoplatok.reduce((n, o) => n + (o.cena - o.zaloha), 0);
 
   const dlazdice = [
-    { k: "zacat", nazov: "Začať robiť", n: zacat.length, kam: "/admin/objednavky", dolezite: true, popis: "záloha prišla" },
-    { k: "rozrobene", nazov: "Rozrobené", n: rozrobene.length, kam: "/admin/objednavky", dolezite: false, popis: "pracujeme na nich" },
-    { k: "doplatok", nazov: "Čaká na doplatok", n: naDoplatok.length, kam: "/admin/objednavky", dolezite: false, popis: eura(caka) + " vonku" },
+    { k: "zacat", nazov: "Weby: začať robiť", n: zacat.length, kam: "/admin/objednavky", dolezite: true, popis: "záloha prišla" },
+    { k: "agenti", nazov: "Agenti: začať robiť", n: agentiNaPracu.length, kam: "/admin/agenti", dolezite: true, popis: "zaplatené, nebežia" },
+    { k: "rozrobene", nazov: "Rozrobené weby", n: rozrobene.length, kam: "/admin/objednavky", dolezite: false, popis: "pracujeme na nich" },
+    { k: "doplatok", nazov: "Čaká na doplatok", n: naDoplatok.length, kam: "/admin/objednavky", dolezite: false, popis: `${eura(caka)} vonku` },
     { k: "zaloha", nazov: "Čaká na zálohu", n: cakaZaloha.length, kam: "/admin/objednavky", dolezite: false, popis: "ešte nezaplatili" },
     { k: "dopyty", nazov: "Nové dopyty", n: novychDopytov, kam: "#dopyty", dolezite: novychDopytov > 0, popis: agentskychDopytov ? `z toho ${agentskychDopytov} na agenta` : "z formulára" },
+    { k: "navrhy", nazov: "Postavené weby", n: navrhy?.length ?? 0, kam: "/admin/navrhy", dolezite: false, popis: "ľudia v staviteľovi" },
   ];
+
+  /* Práca, ktorá čaká: zaplatené weby aj zaplatení agenti, v jednom
+     zozname a od najstaršieho — to je poradie, v akom sa to má robiť. */
+  const teraz: Polozka[] = [
+    ...zacat.map((o) => ({
+      kluc: `w${o.id}`, typ: "Web" as const, nazov: o.firma || o.meno, detail: `${o.meno} · ${o.email}`,
+      stav: "Záloha zaplatená", stavKluc: "zaplatena", suma: o.zaloha, kedy: o.zaloha_zaplatene || o.vytvorene, kam: "/admin/objednavky",
+    })),
+    ...agentiNaPracu.map((o) => ({
+      kluc: `a${o.id}`, typ: "Agent" as const, nazov: `${agent(o.agent)?.nazov.sk ?? o.agent} — ${o.firma || o.meno}`, detail: `${o.meno} · ${o.email}`,
+      stav: STAVY_AGENTA[o.stav], stavKluc: o.stav, suma: o.nastavenie + o.mesacne, kedy: o.zaplatene || o.vytvorene, kam: "/admin/agenti",
+    })),
+  ].sort((a, b) => a.kedy.localeCompare(b.kedy));
+
+  /* Jeden spoločný prúd: kto objednal web, kto kúpil agenta, kto sa
+     ozval z formulára a kto si len postavil web v staviteľovi. */
+  const vsetko: Polozka[] = [
+    ...objednavky.map((o) => ({
+      kluc: `w${o.id}`, typ: "Web" as const, nazov: o.firma || o.meno, detail: `${o.meno} · ${o.email}`,
+      stav: NAZVY_STAVOV[o.stav], stavKluc: o.stav, suma: o.cena, kedy: o.vytvorene, kam: "/admin/objednavky",
+    })),
+    ...ag.map((o) => ({
+      kluc: `a${o.id}`, typ: "Agent" as const, nazov: `${agent(o.agent)?.nazov.sk ?? o.agent} — ${o.firma || o.meno}`, detail: `${o.meno} · ${o.email}`,
+      stav: STAVY_AGENTA[o.stav], stavKluc: o.stav, suma: o.nastavenie + o.mesacne, kedy: o.vytvorene, kam: "/admin/agenti",
+    })),
+    ...dopyty.slice(0, 40).map((d) => ({
+      kluc: `d${d.id}`, typ: "Dopyt" as const, nazov: d.name, detail: d.email,
+      stav: d.agent ? "Pýta sa na agenta" : "Dopyt z formulára", stavKluc: d.status === "new" ? "caka" : "", suma: null, kedy: d.created_at, kam: `/admin/leads/${d.id}`,
+    })),
+    ...(navrhy ?? []).slice(0, 40).map((n) => ({
+      kluc: `n${n.id}`, typ: "Návrh" as const, nazov: n.nazov || "Web bez názvu", detail: "postavil si ho sám v staviteľovi",
+      stav: "Neobjednané", stavKluc: "", suma: null, kedy: n.upravene, kam: "/admin/navrhy",
+    })),
+  ].sort((a, b) => b.kedy.localeCompare(a.kedy)).slice(0, 14);
 
   return (
     <section className={s.prehlad}>
@@ -67,24 +127,36 @@ export default function Prehlad({ objednavky, novychDopytov, agentskychDopytov }
             <span className={s.popis}>{d.popis}</span>
           </Link>
         ))}
+        <Link href="/admin/agenti" className={`${s.dlazdica} ${s.peniaze}`}>
+          <span className={s.cislo}>{eura(mesacne)}</span>
+          <span className={s.nazov}>Mesačne z agentov</span>
+          <span className={s.popis}>{agentiBezia.length} beží · paušály s DPH</span>
+        </Link>
         <div className={`${s.dlazdica} ${s.peniaze}`}>
           <span className={s.cislo}>{eura(prislo)}</span>
-          <span className={s.nazov}>Zaplatené</span>
-          <span className={s.popis}>zálohy aj doplatky</span>
+          <span className={s.nazov}>Zaplatené spolu</span>
+          <span className={s.popis}>weby aj agenti</span>
         </div>
       </div>
 
-      {zacat.length > 0 && (
+      {agenti === null && (
+        <div className={s.chyba}>
+          <strong>Tabuľka agentov ešte neexistuje.</strong> Spusti v Neone <code>migracie/005-agenti.sql</code>.
+          Dovtedy sa agent nedá kúpiť kartou.
+        </div>
+      )}
+
+      {teraz.length > 0 && (
         <div className={s.teraz}>
           <div className={s.terazNadpis}>Zaplatené a nezačaté — toto je práca, ktorá čaká</div>
           <ul className={s.zoznam}>
-            {zacat.map((o) => (
-              <li key={o.id}>
-                <Link href="/admin/objednavky" className={s.polozka}>
-                  <span className={s.firma}>{o.firma || o.meno}</span>
-                  <span className={s.detail}>{o.meno} · {o.email}</span>
-                  <span className={s.suma}>{eura(o.zaloha)} zaplatené</span>
-                  <span className={s.kedy}>{datum(o.zaloha_zaplatene || o.vytvorene)}</span>
+            {teraz.map((p) => (
+              <li key={p.kluc}>
+                <Link href={p.kam} className={s.polozka}>
+                  <span className={s.firma}><span className={s.typ} data-typ={p.typ}>{p.typ}</span>{p.nazov}</span>
+                  <span className={s.detail}>{p.detail}</span>
+                  <span className={s.suma}>{p.suma === null ? "" : `${eura(p.suma)} zaplatené`}</span>
+                  <span className={s.kedy}>{datum(p.kedy)}</span>
                 </Link>
               </li>
             ))}
@@ -92,17 +164,17 @@ export default function Prehlad({ objednavky, novychDopytov, agentskychDopytov }
         </div>
       )}
 
-      {objednavky.length > 0 && (
+      {vsetko.length > 0 && (
         <div className={s.posledne}>
-          <div className={s.terazNadpis}>Posledné objednávky</div>
+          <div className={s.terazNadpis}>Všetko naposledy — objednávky, agenti, dopyty aj postavené weby</div>
           <ul className={s.zoznam}>
-            {objednavky.slice(0, 6).map((o) => (
-              <li key={o.id}>
-                <Link href="/admin/objednavky" className={s.polozka}>
-                  <span className={s.firma}>{o.firma || o.meno}</span>
-                  <span className={`${s.stav} ${s["stav_" + o.stav]}`}>{NAZVY_STAVOV[o.stav]}</span>
-                  <span className={s.suma}>{eura(o.cena)}</span>
-                  <span className={s.kedy}>{datum(o.vytvorene)}</span>
+            {vsetko.map((p) => (
+              <li key={p.kluc}>
+                <Link href={p.kam} className={s.polozka}>
+                  <span className={s.firma}><span className={s.typ} data-typ={p.typ}>{p.typ}</span>{p.nazov}</span>
+                  <span className={`${s.stav} ${p.stavKluc ? s["stav_" + p.stavKluc] : ""}`}>{p.stav}</span>
+                  <span className={s.suma}>{p.suma === null ? "" : eura(p.suma)}</span>
+                  <span className={s.kedy}>{datum(p.kedy)}</span>
                 </Link>
               </li>
             ))}

@@ -109,3 +109,13 @@
 @media (max-width: 860px) {
   .mriezka { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Dve akcie vedľa seba: kúpiť hneď, alebo sa najprv spýtať. */
+.dveTlacidla { display: inline-flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.tlacidlo { border: 0; cursor: pointer; font-family: var(--manrope, system-ui), sans-serif; }
+.odkazTl {
+  font-size: 14px;
+  color: color-mix(in srgb, var(--ink, #0e0e11) 62%, #fff);
+  text-decoration: underline; text-underline-offset: 4px;
+}
+.odkazTl:hover { color: var(--ink, #0e0e11); }

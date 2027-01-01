@@ -4,21 +4,21 @@ import { bezDph } from "@/data/stavitelCennik";
 import type { Objednavka } from "./objednavky";
 import type { Co } from "./platby";
 
-const MY = "contact.dnabs@gmail.com";
-const WEB = "https://dnabs.online";
+export const MY = "contact.dnabs@gmail.com";
+export const WEB = "https://dnabs.online";
 export const eura = (c: number) => `${(c / 100).toLocaleString("sk-SK", { minimumFractionDigits: c % 100 ? 2 : 0, maximumFractionDigits: 2 })} €`;
 /** „123 € s DPH (100 € bez DPH)“ — každú sumu ukazujeme oboma spôsobmi. */
 export const sumaText = (c: number) => `${eura(c)} s DPH (${eura(bezDph(c))} bez DPH)`;
 
 /** E-mail nikdy nesmie zhodiť objednávku ani platbu, preto len zapíše chybu. */
-async function posli(to: string, subject: string, riadky: string[], replyTo = MY) {
+export async function posli(to: string, subject: string, riadky: string[], replyTo = MY) {
   const user = process.env.GMAIL_USER, pass = process.env.GMAIL_APP_PASSWORD;
   if (!user || !pass) { console.info(`stavitel: e-mail neodoslaný (chýba Gmail): ${subject}`); return; }
   try {
     await nodemailer.createTransport({ service: "gmail", auth: { user, pass } }).sendMail({ from: `"DNABS" <${user}>`, to, replyTo, subject: subject.replace(/[\r\n]+/g, " "), text: riadky.join("\n") });
   } catch (e) { console.error("stavitel: e-mail zlyhal:", subject, e); }
 }
-const PODPIS = ["", "DNABS", `${MY} · ${WEB}`];
+export const PODPIS = ["", "DNABS", `${MY} · ${WEB}`];
 const stranka = (o: Objednavka) => `${WEB}/stavitel/objednavka/${o.token}`;
 const doplatok = (o: Objednavka) => o.cena - o.zaloha;
 /** Do koľkých dní posielame klientovi finálnu verziu webu. Sľubujeme to

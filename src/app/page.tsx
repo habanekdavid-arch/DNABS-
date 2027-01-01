@@ -4,6 +4,7 @@ import HeroTop from "@/components/hero/HeroTop";
 import RychlyStart from "@/components/RychlyStart";
 import AiAutomatizacie from "@/components/AiAutomatizacie";
 import Agenti from "@/components/Agenti";
+import { agentiSaPlatia } from "@/lib/agenti/platby";
 import HowItWorks from "@/components/HowItWorks";
 import ServicesMarquee from "@/components/ServicesMarquee";
 import Services from "@/components/Services";
@@ -49,7 +50,8 @@ export default function Home() {
         <AiAutomatizacie />
         {/* Hneď za vysvetlením, ako automatizácia funguje, nech si ju
             vie človek rovno aj kúpiť. */}
-        <Agenti />
+        {/* Kartou sa agent kúpi len vtedy, keď sú kľúče Stripe nastavené. */}
+        <Agenti platby={agentiSaPlatia()} />
         <HomeFaq />
         <Referencie />
         <Contact />

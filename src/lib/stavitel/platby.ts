@@ -40,7 +40,8 @@ export type Session = {
   metadata: Record<string, string> | null; subscription?: string | null;
 };
 
-async function stripe(cesta: string, telo?: Record<string, string>, idempotencia?: string): Promise<Session> {
+/** Jedno volanie Stripe REST API. Používa ho aj predaj agentov. */
+export async function stripeVolanie<T = Session>(cesta: string, telo?: Record<string, string>, idempotencia?: string): Promise<T> {
   const r = await fetch(`https://api.stripe.com/v1/${cesta}`, {
     method: telo ? "POST" : "GET", cache: "no-store",
     headers: {
@@ -50,10 +51,11 @@ async function stripe(cesta: string, telo?: Record<string, string>, idempotencia
     },
     body: telo ? new URLSearchParams(telo) : undefined,
   });
-  const d = (await r.json()) as Session & { error?: { message?: string } };
+  const d = (await r.json()) as T & { error?: { message?: string } };
   if (!r.ok) throw new Error(`Stripe ${r.status}: ${d.error?.message ?? "neznáma chyba"}`);
   return d;
 }
+const stripe = stripeVolanie;
 export const nacitajSession = (id: string) => stripe(`checkout/sessions/${encodeURIComponent(id)}`);
 
 export type Co = "zaloha" | "doplatok";
