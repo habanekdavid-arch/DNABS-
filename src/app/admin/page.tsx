@@ -5,6 +5,8 @@ import { isAdminEmail } from "@/lib/admin";
 import { getSql } from "@/lib/db";
 import { LEAD_STATUSES, getStatus } from "@/lib/leadStatus";
 import { budgetLabel, entityLabel, projectTypeLabel, timelineLabel } from "@/lib/leadLabels";
+import { vsetkyObjednavky } from "@/lib/stavitel/objednavky";
+import Prehlad from "./Prehlad";
 import StatusSelect from "./StatusSelect";
 import DeleteLeadButton from "./DeleteLeadButton";
 import styles from "./admin.module.css";
@@ -32,6 +34,9 @@ type Lead = {
   attachment_url: string | null;
   attachment_name: string | null;
 };
+
+/** Dopyt na agenta z kariet na úvodke — tie predvypĺňajú správu takto. */
+const jeAgent = (l: Lead) => /^\s*(Mám záujem o|Mám zájem o|I'm interested in|Érdekel|Ich interessiere mich für)\s*:/i.test(l.message ?? "");
 
 function relativeTime(iso: string) {
   const minutes = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
@@ -66,6 +71,11 @@ export default async function AdminPage({
 
   const sql = getSql();
   const leads = (await sql`SELECT * FROM leads ORDER BY created_at DESC LIMIT 200`) as Lead[];
+  /* Objednávky zo staviteľa. Keď tabuľka ešte nie je, prehľad to povie
+     a zvyšok admina funguje ďalej. */
+  const objednavky = await vsetkyObjednavky().catch((e) => { console.error("admin prehľad:", e); return null; });
+  const novychDopytov = leads.filter((l) => l.status === "new").length;
+  const agentskychDopytov = leads.filter((l) => l.status === "new" && jeAgent(l)).length;
 
   const counts = LEAD_STATUSES.map((status) => ({
     ...status,
@@ -78,7 +88,7 @@ export default async function AdminPage({
     <div className={styles.page}>
       <div className={styles.header}>
         <div>
-          <div className={styles.title}>Objednávky</div>
+          <div className={styles.title}>Prehľad</div>
           <div className={styles.subtitle}>
             {leads.length} {leads.length === 1 ? "dopyt" : leads.length < 5 ? "dopyty" : "dopytov"} celkom
           </div>
@@ -94,8 +104,10 @@ export default async function AdminPage({
         </div>
       </div>
 
+      <Prehlad objednavky={objednavky} novychDopytov={novychDopytov} agentskychDopytov={agentskychDopytov} />
+
       {/* Prehľad stavov — každý dlaždica zároveň filtruje zoznam. */}
-      <div className={styles.pipeline}>
+      <div id="dopyty" className={styles.pipeline}>
         <Link
           href="/admin"
           className={`${styles.stat} ${activeStatus ? "" : styles.statActive}`}
@@ -148,6 +160,9 @@ export default async function AdminPage({
                       <Link href={`/admin/leads/${lead.id}`} className={styles.rowLink}>
                         {lead.name}
                       </Link>
+                      {/* Dopyt z karty agenta na úvodke — nech je hneď vidieť,
+                          že nejde o bežný dopyt na web. */}
+                      {jeAgent(lead) && <span className={styles.znackaAgent}>Agent</span>}
                       <div className={styles.sub}>
                         <a href={`mailto:${lead.email}`}>{lead.email}</a>
                       </div>
