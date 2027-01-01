@@ -1,100 +1,168 @@
-/* Agenti na predaj. Jeden široký riadok na agenta: čo to je, čo k tomu
-   treba, koľko to stojí, kúpiť. Žiadne vysoké karty — sekcia stojí
-   hneď pod staviteľom a nesmie zobrať pol stránky. */
+/* Agenti na predaj — karty v rovnakej reči ako kroky v sekcii
+   „Ako to funguje" nižšie: poradie v hlavičke, farebný akcent a pruh
+   pri spodnej hrane. Obe sekcie tak pôsobia ako jedna séria.
 
-.sekcia { padding-block: clamp(44px, 6vw, 80px); }
-.uvod { max-width: 62ch; margin-bottom: clamp(20px, 3vw, 32px); }
+   Predtým to boli úzke riadky, v ktorých sa text aj ceny tlačili na
+   jednu výšku a nedali sa čítať. */
 
-.zoznam { display: grid; gap: 10px; }
-.zoznam > * { display: block; }
+.sekcia { padding-block: clamp(48px, 6.5vw, 88px); }
+.uvod { max-width: 62ch; margin-bottom: clamp(26px, 3.4vw, 42px); }
 
-.riadok {
+.mriezka {
   display: grid;
-  grid-template-columns: 44px minmax(0, 1fr) auto auto;
-  align-items: center;
-  gap: clamp(14px, 2vw, 26px);
-  padding: 16px clamp(16px, 1.8vw, 22px);
-  border: 1px solid var(--fig-ram, rgba(14, 14, 17, .12));
-  border-radius: var(--radius, 16px);
-  background: color-mix(in srgb, var(--ink, #0e0e11) 2%, #fff);
-  transition: border-color .25s ease, background .25s ease;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(14px, 1.6vw, 22px);
+  align-items: stretch;
 }
-.riadok:hover { border-color: color-mix(in srgb, var(--accent, #ff5a01) 50%, transparent); background: #fff; }
+.mriezka > * { display: block; height: 100%; }
+
+.karta {
+  position: relative;
+  display: flex; flex-direction: column;
+  height: 100%;
+  padding: clamp(20px, 1.8vw, 26px) clamp(18px, 1.6vw, 24px) clamp(22px, 2vw, 28px);
+  border: 1px solid var(--fig-ram, rgba(14, 14, 17, .12));
+  border-radius: var(--radius-lg, 22px);
+  background: #fff;
+  transition: transform .3s cubic-bezier(.2, .8, .2, 1), border-color .3s, box-shadow .3s;
+}
+.karta:hover {
+  transform: translateY(-4px);
+  border-color: color-mix(in srgb, var(--c) 55%, transparent);
+  box-shadow: 0 18px 40px rgba(14, 14, 17, .08);
+}
+
+/* ── hlavička ─────────────────────────────────────────────────────── */
+.hlava {
+  display: flex; align-items: baseline; justify-content: space-between;
+  gap: 10px; margin-bottom: clamp(16px, 1.6vw, 22px);
+}
+.poradie {
+  font: 400 11px/1 var(--gmono, ui-monospace), monospace;
+  letter-spacing: .1em; text-transform: uppercase;
+  color: color-mix(in srgb, var(--ink, #0e0e11) 52%, #fff);
+}
+.zo { color: color-mix(in srgb, var(--ink, #0e0e11) 32%, #fff); }
+.spustenie {
+  font: 600 10.5px/1.3 var(--gmono, ui-monospace), monospace;
+  letter-spacing: .06em; text-transform: uppercase;
+  color: var(--c); text-align: right;
+}
 
 .ikona {
   display: grid; place-items: center;
-  width: 44px; height: 44px;
-  border-radius: 12px;
-  color: var(--accent, #ff5a01);
-  background: color-mix(in srgb, var(--accent, #ff5a01) 12%, transparent);
+  width: 46px; height: 46px; margin-bottom: 16px;
+  border-radius: 13px;
+  color: var(--c);
+  background: color-mix(in srgb, var(--c) 12%, transparent);
 }
-.ikona svg { width: 22px; height: 22px; }
+.ikona svg { width: 23px; height: 23px; }
 
-.text { display: grid; gap: 3px; min-width: 0; }
-.nazov { margin: 0; font: 700 clamp(16px, 1.3vw, 19px)/1.25 var(--manrope, system-ui), sans-serif; }
-.veta { margin: 0; font-size: 14.5px; line-height: 1.45; color: color-mix(in srgb, var(--ink, #0e0e11) 70%, #fff); }
+.nazov {
+  margin: 0 0 8px;
+  font: 800 clamp(17px, 1.35vw, 20px)/1.25 var(--manrope, system-ui), sans-serif;
+  letter-spacing: -.01em;
+}
+.veta {
+  margin: 0 0 clamp(16px, 1.6vw, 20px);
+  font-size: 14.5px; line-height: 1.6;
+  color: color-mix(in srgb, var(--ink, #0e0e11) 70%, #fff);
+}
+
+/* ── čo k tomu treba ──────────────────────────────────────────────── */
 .treba {
-  margin: 2px 0 0;
-  font: 400 12.5px/1.45 var(--gmono, ui-monospace), monospace;
-  color: color-mix(in srgb, var(--ink, #0e0e11) 50%, #fff);
+  margin-bottom: clamp(18px, 1.8vw, 24px);
+  padding-top: 14px;
+  border-top: 1px solid var(--fig-ram, rgba(14, 14, 17, .1));
 }
-.treba b { font-weight: 600; letter-spacing: .06em; text-transform: uppercase; font-size: 11px; }
+.trebaPopis {
+  display: block; margin-bottom: 7px;
+  font: 600 10.5px/1 var(--gmono, ui-monospace), monospace;
+  letter-spacing: .1em; text-transform: uppercase;
+  color: color-mix(in srgb, var(--ink, #0e0e11) 45%, #fff);
+}
+.treba ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 5px; }
+/* Každá požiadavka na vlastnom riadku. V jednom riadku oddelenom
+   bodkami sa to pri troch položkách už nedalo prečítať. */
+.treba li {
+  position: relative; padding-left: 14px;
+  font-size: 13px; line-height: 1.5;
+  color: color-mix(in srgb, var(--ink, #0e0e11) 62%, #fff);
+}
+.treba li::before {
+  content: ""; position: absolute; left: 0; top: .62em;
+  width: 5px; height: 5px; border-radius: 50%;
+  background: color-mix(in srgb, var(--c) 60%, transparent);
+}
 
-/* Cena: popis vľavo, suma vpravo. Vďaka mriežke sedia sumy všetkých
-   agentov na jednej hrane a dajú sa porovnať očami. */
-.cena {
-  display: grid; grid-template-columns: auto auto;
-  column-gap: 16px; row-gap: 4px;
-  align-items: baseline; white-space: nowrap;
+/* ── ceny ─────────────────────────────────────────────────────────── */
+.ceny {
+  margin-top: auto;
+  display: grid; gap: 12px;
+  padding: clamp(14px, 1.4vw, 18px);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--ink, #0e0e11) 3.5%, #fff);
 }
-.cena i {
-  font: 400 11.5px/1 var(--gmono, ui-monospace), monospace; font-style: normal;
-  letter-spacing: .06em; text-transform: uppercase;
+.cena { display: grid; gap: 2px; }
+
+.cenaPopis {
+  font: 600 10.5px/1.3 var(--gmono, ui-monospace), monospace;
+  letter-spacing: .08em; text-transform: uppercase;
   color: color-mix(in srgb, var(--ink, #0e0e11) 48%, #fff);
 }
-.cena b {
-  justify-self: end; display: flex; align-items: baseline;
-  font: 700 clamp(18px, 1.5vw, 22px)/1.2 var(--manrope, system-ui), sans-serif;
+/* Suma s DPH je veľká, suma bez DPH pod ňou drobná — a obe sú
+   popísané. Predtým bolo „s DPH" uvedené raz pod oboma číslami
+   a nedalo sa rozoznať, čo ktoré číslo znamená. */
+.cenaHlavna {
+  display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px;
+  font: 800 clamp(19px, 1.5vw, 23px)/1.15 var(--manrope, system-ui), sans-serif;
   font-variant-numeric: tabular-nums;
 }
-.mesacne { font-size: clamp(15px, 1.2vw, 17px) !important; color: color-mix(in srgb, var(--ink, #0e0e11) 76%, #fff); }
-.cena small { font: 600 11.5px/1 var(--gmono, ui-monospace), monospace; color: color-mix(in srgb, var(--ink, #0e0e11) 46%, #fff); }
-.sDph {
-  grid-column: 1 / -1; justify-self: end; margin-top: 2px;
-  font: 400 11.5px/1.4 var(--gmono, ui-monospace), monospace;
-  color: color-mix(in srgb, var(--ink, #0e0e11) 44%, #fff);
+.cenaHlavna small { font-size: 12.5px; font-weight: 600; opacity: .62; }
+.cenaDph {
+  margin-left: 5px;
+  font: 600 10.5px/1 var(--gmono, ui-monospace), monospace;
+  letter-spacing: .06em; text-transform: uppercase;
+  color: var(--c);
+  align-self: center;
+}
+.cenaVedlajsia {
+  font: 400 12px/1.4 var(--gmono, ui-monospace), monospace;
+  color: color-mix(in srgb, var(--ink, #0e0e11) 48%, #fff);
+  font-variant-numeric: tabular-nums;
 }
 
-.akcia { display: grid; gap: 6px; justify-items: end; }
+/* ── akcia ────────────────────────────────────────────────────────── */
+.akcia { margin-top: clamp(14px, 1.4vw, 18px); }
 .tlacidlo {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  min-height: 46px; padding: 12px 22px; border: 0;
-  border-radius: var(--radius-pill, 999px);
+  width: 100%; min-height: 46px; padding: 0 18px;
+  border: 0; border-radius: var(--radius-pill, 999px);
   background: var(--ink, #0e0e11); color: #fff;
-  font: 600 15px/1 var(--manrope, system-ui), sans-serif;
-  text-decoration: none; cursor: pointer; white-space: nowrap;
-  transition: background .2s ease;
+  font: 800 13px/1 var(--manrope, system-ui), sans-serif;
+  letter-spacing: .04em; text-transform: uppercase; text-decoration: none;
+  cursor: pointer;
+  transition: background .25s, transform .25s cubic-bezier(.2, .8, .2, 1);
 }
-.tlacidlo:hover { background: var(--accent, #ff5a01); }
-.tlacidlo:disabled { opacity: .65; cursor: default; }
-.zle { margin: 0; max-width: 34ch; font-size: 13px; line-height: 1.4; color: #b3300a; text-align: right; }
+.tlacidlo:hover { background: var(--c); transform: translateY(-2px); }
+.tlacidlo:disabled { opacity: .6; cursor: progress; transform: none; }
+.zle { margin: 8px 0 0; font-size: 12.5px; color: #c0392b; }
+
+/* Farebný pruh pri spodnej hrane — rovnaký signál ako ukazovateľ
+   pri krokoch v sekcii nižšie. */
+.pruh {
+  position: absolute; left: clamp(18px, 1.6vw, 24px); right: clamp(18px, 1.6vw, 24px);
+  bottom: 0; height: 3px; border-radius: 3px 3px 0 0;
+  background: var(--c); opacity: .9;
+}
 
 .poznamka {
-  margin: clamp(16px, 2vw, 24px) 0 0;
-  max-width: 78ch; font-size: 13px; line-height: 1.6;
-  color: color-mix(in srgb, var(--ink, #0e0e11) 55%, #fff);
+  max-width: 78ch; margin: clamp(22px, 2.6vw, 32px) 0 0;
+  font-size: 13px; line-height: 1.65;
+  color: color-mix(in srgb, var(--ink, #0e0e11) 52%, #fff);
 }
 .poznamka a { color: inherit; text-underline-offset: 3px; }
 
-@media (max-width: 960px) {
-  .riadok { grid-template-columns: 44px minmax(0, 1fr) auto; row-gap: 14px; }
-  /* Tlačidlo ide pod text, cez celú šírku riadku. */
-  .akcia { grid-column: 1 / -1; justify-items: stretch; }
-  .tlacidlo { width: 100%; }
-}
-@media (max-width: 560px) {
-  /* Ikona patrí k nadpisu, nie doprostred riadku. */
-  .riadok { grid-template-columns: 44px minmax(0, 1fr); align-items: start; }
-  .cena { grid-column: 1 / -1; justify-content: start; column-gap: 14px; }
-  .sDph { justify-self: start; }
-}
+/* ── užšie obrazovky ──────────────────────────────────────────────── */
+@media (max-width: 1100px) { .mriezka { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 620px)  { .mriezka { grid-template-columns: 1fr; } }
