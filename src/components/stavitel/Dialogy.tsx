@@ -115,7 +115,7 @@ function ObjednavkaSoZalohou({ stav, odkaz, naOdkaz, zavri, cennik, chyb, naKont
   ];
   return (
     <Dialog nazov="Chcem tento web" zavri={zavri} siroky><div className={s.objednavka}><div>
-      <div style={{ display: "grid", height: 220, borderRadius: 18, overflow: "hidden", border: "1px solid rgba(255,255,255,.16)", width: "100%" }}>
+      <div className={s.nahladDialog}>
         <Nahlad stav={stav} zariadenie="pocitac" nehybny />
       </div>
       <ol className={s.cesta}>{kroky.map(([kedy, suma, popis], i) => (
