@@ -60,6 +60,17 @@ export default function RychlyStart() {
   return (
     <section id="rychly-start" className={`fig-section ${styles.sekcia}`}>
       <div className="fig-inner">
+        {/* Ručne kreslená šípka nad kartou. Jediná úloha: aby si človek
+            pri scrollovaní všimol, že si web môže postaviť sám. */}
+        <div className={styles.navnada} aria-hidden>
+          <span className={styles.navnadaText}>{t("rs_sipka")}</span>
+          <svg className={styles.sipka} viewBox="0 0 120 86" fill="none">
+            <path d="M6 6c34 2 62 16 76 38c7 11 9 23 7 34" stroke="currentColor" strokeWidth="3.2"
+                  strokeLinecap="round" strokeDasharray="0.1 9" />
+            <path d="M74 70l15 10l6-17" stroke="currentColor" strokeWidth="3.2"
+                  strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </div>
         <form className={styles.karta} onSubmit={posli}>
           <div className="fig-label">{t("rs_label")}</div>
           <h2 className={`fig-title ${styles.nadpis}`}>{t("rs_title")}</h2>

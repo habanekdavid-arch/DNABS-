@@ -6,7 +6,7 @@
 
 .karta{
   position:relative;
-  max-width:880px;
+  max-width:1120px;
   margin:0 auto;
   display:grid;
   gap:18px;
@@ -19,6 +19,40 @@
   backdrop-filter:blur(18px);
   box-shadow:0 30px 80px -40px rgba(14,14,17,.4);
 }
+
+/* ── Návnada nad kartou ──────────────────────────────────────────────
+   Šípka s rukou písaným popisom. Na úzkych obrazovkách je preč: tam by
+   kradla miesto a karta je aj tak cez celú šírku. */
+.navnada{
+  position:relative;
+  max-width:1120px;
+  margin:0 auto 4px;
+  display:flex;
+  align-items:flex-end;
+  gap:10px;
+  padding-left:clamp(8px,3vw,48px);
+  color:var(--accent,#ff5a01);
+  pointer-events:none;
+}
+.navnadaText{
+  font-family:var(--script),cursive;
+  font-size:clamp(22px,2.4vw,34px);
+  line-height:1;
+  transform:rotate(-4deg);
+  white-space:nowrap;
+}
+.sipka{
+  width:clamp(58px,6vw,86px);
+  height:auto;
+  transform:scaleX(-1) rotate(8deg);
+  animation:ukaz 3.2s ease-in-out infinite;
+}
+@keyframes ukaz{
+  0%,100%{transform:scaleX(-1) rotate(8deg) translateY(0);}
+  50%{transform:scaleX(-1) rotate(8deg) translateY(6px);}
+}
+@media (prefers-reduced-motion:reduce){ .sipka{animation:none;} }
+@media (max-width:760px){ .navnada{display:none;} }
 
 .nadpis{margin:0;}
 .sub{margin:0;max-width:52ch;font-size:clamp(16px,1.3vw,18.5px);line-height:1.5;color:var(--fig-ink-2);}

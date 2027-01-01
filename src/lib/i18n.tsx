@@ -466,6 +466,7 @@ const dict = {
   /* ── Rýchly štart na úvodnej stránke ──────────────────────────────
      Blok hneď pod hero: názov firmy + odbor → tri hotové návrhy.
      Odborov je osem a „Iné“; viac ich je až v staviteľovi. */
+  rs_sipka: { sk: "Postav si ho sám, zadarmo", en: "Build it yourself, free", cs: "Postav si ho sám, zdarma", hu: "Építsd meg magad, ingyen", de: "Bau sie selbst, kostenlos" },
   rs_label: { sk: "[ FIG.01 — tvoj web ]", en: "[ FIG.01 — your website ]", cs: "[ FIG.01 — tvůj web ]", hu: "[ FIG.01 — a weboldalad ]", de: "[ FIG.01 — deine Website ]" },
   rs_title: { sk: "Tvoj web za 10 minút", en: "Your website in 10 minutes", cs: "Tvůj web za 10 minut", hu: "A weboldalad 10 perc alatt", de: "Deine Website in 10 Minuten" },
   rs_sub: {
