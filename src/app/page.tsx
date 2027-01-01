@@ -3,6 +3,7 @@ import TopNav from "@/components/hero/TopNav";
 import HeroTop from "@/components/hero/HeroTop";
 import RychlyStart from "@/components/RychlyStart";
 import AiAutomatizacie from "@/components/AiAutomatizacie";
+import Agenti from "@/components/Agenti";
 import HowItWorks from "@/components/HowItWorks";
 import ServicesMarquee from "@/components/ServicesMarquee";
 import Services from "@/components/Services";
@@ -46,6 +47,9 @@ export default function Home() {
         {/* AI automatizácie tesne pred otázkami — kto sa sem doscrolluje,
             už vie, čo robíme, a FAQ potom odpovie aj na otázky o AI. */}
         <AiAutomatizacie />
+        {/* Hneď za vysvetlením, ako automatizácia funguje, nech si ju
+            vie človek rovno aj kúpiť. */}
+        <Agenti />
         <HomeFaq />
         <Referencie />
         <Contact />

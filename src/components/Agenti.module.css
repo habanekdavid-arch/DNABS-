@@ -1,0 +1,111 @@
+/* Karty agentov. Rovnaká reč ako zvyšok webu: tenký rám, mono štítky,
+   pokojné plochy. Cena je na karte naschvál veľká — je to prvé, čo
+   človek hľadá, a my ju nemáme čo skrývať. */
+
+.sekcia { padding-block: clamp(64px, 9vw, 120px); }
+.uvod { max-width: 62ch; margin-bottom: clamp(28px, 4vw, 48px); }
+
+.mriezka {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(16px, 2vw, 24px);
+  align-items: stretch;
+}
+.mriezka > * { display: flex; }
+
+.karta {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  padding: clamp(20px, 2.4vw, 30px);
+  border: 1px solid var(--fig-ram, rgba(14, 14, 17, .12));
+  border-radius: var(--radius, 18px);
+  background: color-mix(in srgb, var(--ink, #0e0e11) 2%, #fff);
+  transition: border-color .25s ease, transform .25s ease;
+}
+.karta:hover { border-color: color-mix(in srgb, var(--accent, #ff5a01) 55%, transparent); transform: translateY(-3px); }
+@media (prefers-reduced-motion: reduce) { .karta:hover { transform: none; } }
+
+.hlava { display: flex; align-items: center; gap: 12px; }
+.ikona {
+  display: grid; place-items: center;
+  width: 42px; height: 42px; flex: 0 0 42px;
+  border-radius: 12px;
+  color: var(--accent, #ff5a01);
+  background: color-mix(in srgb, var(--accent, #ff5a01) 12%, transparent);
+}
+.ikona svg { width: 22px; height: 22px; }
+.nazov { margin: 0; font: 700 clamp(18px, 1.5vw, 21px)/1.25 var(--manrope, system-ui), sans-serif; }
+
+.veta { margin: 0; color: color-mix(in srgb, var(--ink, #0e0e11) 72%, #fff); line-height: 1.55; }
+
+.blok { display: grid; gap: 7px; }
+.podnadpis {
+  font: 600 11px/1 var(--gmono, ui-monospace), monospace;
+  letter-spacing: .12em; text-transform: uppercase;
+  color: color-mix(in srgb, var(--ink, #0e0e11) 52%, #fff);
+}
+.zoznam { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.zoznam li {
+  position: relative; padding-left: 20px; line-height: 1.5;
+  color: color-mix(in srgb, var(--ink, #0e0e11) 82%, #fff);
+}
+.zoznam li::before {
+  content: ""; position: absolute; left: 4px; top: .62em;
+  width: 7px; height: 7px; border-radius: 2px;
+  background: var(--accent, #ff5a01);
+}
+/* Čo potrebujeme od klienta — tichšie, nie je to predajný argument. */
+.treba li::before { background: none; border: 1.5px solid color-mix(in srgb, var(--ink, #0e0e11) 40%, #fff); }
+
+/* Cena, strop a pätka držia spolu pri spodnej hrane, aby v susedných
+   kartách sedeli v jednej línii aj keď je obsah nad nimi rôzne dlhý. */
+.spodok { margin-top: auto; display: grid; gap: 14px; }
+
+.cena {
+  display: grid; gap: 6px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--ink, #0e0e11) 5%, #fff);
+}
+.cenaRiadok { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.cenaPopis { font-size: 14px; color: color-mix(in srgb, var(--ink, #0e0e11) 62%, #fff); }
+.cenaSuma { font: 700 clamp(17px, 1.5vw, 20px)/1.2 var(--manrope, system-ui), sans-serif; white-space: nowrap; }
+.cenaSuma i { font: 500 12px/1 inherit; font-style: normal; color: color-mix(in srgb, var(--ink, #0e0e11) 52%, #fff); }
+.sDph {
+  font: 500 12px/1.4 var(--gmono, ui-monospace), monospace;
+  color: color-mix(in srgb, var(--ink, #0e0e11) 48%, #fff);
+}
+
+.strop {
+  margin: 0; font-size: 13px; line-height: 1.5;
+  color: color-mix(in srgb, var(--ink, #0e0e11) 58%, #fff);
+}
+
+.pata { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.spustenie {
+  font: 600 11px/1 var(--gmono, ui-monospace), monospace;
+  letter-spacing: .1em; text-transform: uppercase;
+  color: color-mix(in srgb, var(--ink, #0e0e11) 52%, #fff);
+}
+.tlacidlo {
+  display: inline-flex; align-items: center; gap: 8px;
+  min-height: 44px; padding: 11px 20px;
+  border-radius: var(--radius-pill, 999px);
+  background: var(--ink, #0e0e11); color: #fff;
+  font: 600 15px/1 var(--manrope, system-ui), sans-serif;
+  text-decoration: none;
+  transition: background .2s ease;
+}
+.tlacidlo:hover { background: var(--accent, #ff5a01); }
+
+.poznamka {
+  margin: clamp(20px, 2.5vw, 30px) 0 0;
+  max-width: 72ch; font-size: 13px; line-height: 1.6;
+  color: color-mix(in srgb, var(--ink, #0e0e11) 55%, #fff);
+}
+
+@media (max-width: 860px) {
+  .mriezka { grid-template-columns: minmax(0, 1fr); }
+}
