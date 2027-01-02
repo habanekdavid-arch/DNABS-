@@ -283,6 +283,9 @@ export function poskladaj(x: Obsah): Stav {
         if (x.nadpis) d.nadpis = x.nadpis; else if (z.odbor === "ine") d.nadpis = nazov;
         if (x.podnadpis) d.podnadpis = x.podnadpis; else if (ine) d.podnadpis = "Povedzte nám, čo potrebujete. Zvyšok je na nás.";
         if (d.ciel2 === "galeria" || (d.ciel2 === "cennik" && x.sluzby.length > 0 && bezCien)) Object.assign(d, { tlacidlo2: "Čo robíme", ciel2: "sluzby" });
+        /* Tmavý barbershop sa k svetlému salónu nehodí. */
+        if (z.odbor === "kadernictvo" && z.styl.tema !== "britva" && String(d.obrazok).includes("foto-britva"))
+          Object.assign(d, { obrazok: odbor("salon").foto, alt: odbor("salon").fotoAlt });
         if (s.variant === "trojica" || !d.obrazok) s2.variant = d.obrazok ? "rozdelene" : "typo";
       }
       if (s.typ === "sluzby") {
