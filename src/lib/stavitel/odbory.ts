@@ -15,6 +15,8 @@ type Kalk = { otazka: string; mnozstvo: string; jednotka: string; rozsah: [numbe
 export type Odbor = {
   id: string; nazov: string; tema: string; ciel: Ciel;
   nadpis: string; podnadpis: string; heroVariant: string;
+  /** Fotka do úvodu. Bez nej ostane úvod len s textom. */
+  foto?: string; fotoAlt?: string;
   /** ikona, názov, popis, cena */
   sluzby: [string, string, string, string?][];
   kalk: Kalk;
@@ -27,13 +29,15 @@ const KROKY: [string, string][] = [["Napíšete alebo zavoláte", "Stačí pár 
 
 export const ODBORY: Odbor[] = [
   { id: "upratovanie", nazov: "Upratovanie", tema: "cisty", ciel: "cena", heroVariant: "rozdelene",
+    foto: "/stavitel/koncepty/foto-upratovanie.webp", fotoAlt: "Čisto upratená svetlá obývačka",
     nadpis: "Prídete domov a je upratané", podnadpis: "Upratujeme byty, domy a kancelárie. Cenu si vypočítate sami za pár sekúnd.",
     sluzby: [["dom", "Pravidelné upratovanie", "Každý týždeň alebo raz za dva týždne, vždy v rovnaký deň."], ["sprej", "Hĺbkové upratovanie", "Kúpeľňa, kuchyňa, spotrebiče aj miesta, na ktoré bežne nie je čas."], ["hviezda", "Po rekonštrukcii", "Odstránime prach, zvyšky farby aj lepidla."], ["kvapka", "Umývanie okien", "Sklá, rámy aj parapety z oboch strán."]],
     kalk: { otazka: "Aké upratovanie?", mnozstvo: "Aká veľká je plocha?", jednotka: "m²", rozsah: [20, 250, 5, 65], zaklad: 15, min: 40, typy: [["Pravidelné", 0.9], ["Hĺbkové", 1.8], ["Po rekonštrukcii", 2.6]], doplnky: [["Okná", 25], ["Rúra a chladnička", 20], ["Vlastné prostriedky", 8]] },
     onas: "Upratujeme tak, ako by sme chceli mať upratané doma.\n\nK vám domov chodí vždy ten istý človek, ktorého poznáte menom. Keď niečo nesedí, zavoláte a vrátime sa.",
     postup: [["Vypočítate si cenu", "Zadáte plochu a typ upratovania."], ["Dohodneme deň", "Ozveme sa vám a potvrdíme termín."], ["Upraceme", "Skontrolujete výsledok a až potom platíte."]],
     faq: [["Musím byť pri upratovaní doma?", "Nemusíte. Kľúče preberieme oproti podpisu a po práci vám dáme vedieť."], ["Máte vlastné prostriedky?", "Áno, vieme priniesť všetko potrebné. Ak máte svoje obľúbené, použijeme vaše."], ["Čo ak nebudem spokojný?", "Zavolajte nám do druhého dňa a miesto opravíme."]] },
-  { id: "remeselnik", nazov: "Stavba a rekonštrukcie", tema: "smely", ciel: "cena", heroVariant: "typo",
+  { id: "remeselnik", nazov: "Stavba a rekonštrukcie", tema: "smely", ciel: "cena", heroVariant: "rozdelene",
+    foto: "/stavitel/koncepty/foto-remeslo.webp", fotoAlt: "Rozrobená kúpeľňa počas rekonštrukcie",
     nadpis: "Rekonštrukcia bez prekvapení na faktúre", podnadpis: "Byty, kúpeľne a rodinné domy. Rozpočet dostanete na papieri skôr, než začneme búrať.",
     sluzby: [["kluc", "Kúpeľne na kľúč", "Búranie, rozvody, obklad aj montáž sanity."], ["dom", "Rekonštrukcie bytov", "Jedna partia od prvého dňa po odovzdanie."], ["blesk", "Elektrina a voda", "Nové rozvody vrátane revízie."], ["stit", "Fasády a zateplenie", "Vrátane lešenia a odvozu odpadu."]],
     kalk: { otazka: "Čo chcete robiť?", mnozstvo: "Aká veľká je plocha?", jednotka: "m²", rozsah: [5, 200, 5, 60], min: 800, typy: [["Maľovanie a podlahy", 45], ["Čiastočná rekonštrukcia", 280], ["Kompletná rekonštrukcia", 620]], doplnky: [["Projekt a návrh", 600], ["Nová elektrina", 40, true], ["Odvoz odpadu", 350]] },
@@ -41,6 +45,7 @@ export const ODBORY: Odbor[] = [
     postup: [["Obhliadka", "Prídeme, premeriame a vypočujeme si predstavu."], ["Rozpočet", "Dostanete položky a ceny na papieri."], ["Práca", "Priebežne vidíte, čo je hotové."], ["Odovzdanie", "Prejdeme všetko spolu a opravíme detaily."]],
     faq: [["Koľko trvá rekonštrukcia?", "Kúpeľňa zvyčajne niekoľko týždňov, celý byt podľa rozsahu. Termín dostanete s rozpočtom."], ["Zabezpečíte aj materiál?", "Áno. Môžete si ho vybrať s nami alebo ho kúpiť sami."], ["Dávate záruku?", "Áno, záruku na práce uvádzame priamo v zmluve."]] },
   { id: "autoservis", nazov: "Auto: servis a detailing", tema: "nocny", ciel: "cena", heroVariant: "plne",
+    foto: "/stavitel/koncepty/foto-autoservis.webp", fotoAlt: "Autoservis so zdvihákom a náradím",
     nadpis: "Auto, do ktorého sa zase tešíte", podnadpis: "Ručné umytie, tepovanie a ochrana laku. Vyberte veľkosť auta a cenu vidíte hneď.",
     sluzby: [["kvapka", "Ručné umytie", "Dvojvedrová metóda, kolesá aj medzidverné priestory."], ["sprej", "Tepovanie interiéru", "Sedadlá, koberce a čalúnenie dverí."], ["hviezda", "Leštenie laku", "Odstránime škrabance z umývacích liniek."], ["stit", "Keramická ochrana", "Lak odpudzuje vodu a ľahšie sa čistí."]],
     kalk: { otazka: "Aké veľké auto?", mnozstvo: "Koľko áut?", jednotka: "ks", rozsah: [1, 10, 1, 1], typy: [["Malé", 60], ["Kombi", 75], ["SUV alebo dodávka", 95]], doplnky: [["Tepovanie sedadiel", 70, true], ["Leštenie laku", 180, true], ["Keramická ochrana", 320, true], ["Vyzdvihnutie auta", 25]] },
@@ -48,24 +53,28 @@ export const ODBORY: Odbor[] = [
     postup: [["Vyberiete služby", "Cenu vidíte hneď v kalkulačke."], ["Prinesiete auto", "Prezrieme ho spolu a potvrdíme rozsah."], ["Preberiete si ho", "Ukážeme vám, ako ho udržať čisté."]],
     faq: [["Ako dlho budem bez auta?", "Umytie s interiérom stihneme za deň. Leštenie s ochranou trvá dlhšie, termín potvrdíme vopred."], ["Dá sa škrabanec vyleštiť?", "Ak ho necítite nechtom, väčšinou áno. Hlbšie vieme zmierniť."], ["Môžem čakať na mieste?", "Pri kratších službách áno."]] },
   { id: "kadernictvo", nazov: "Kaderníctvo a barber", tema: "redakcny", ciel: "termin", heroVariant: "rozdelene",
+    foto: "/stavitel/koncepty/foto-britva.webp", fotoAlt: "Interiér barbershopu s kresľom a zrkadlom",
     nadpis: "Strih, ktorý vydrží aj doma", podnadpis: "Poradíme, čo vašim vlasom sadne a čo zvládnete upraviť sami. Termín si vyberiete online.",
     sluzby: [["noznice", "Dámsky strih", "Umytie, strih a styling.", "od 35 €"], ["noznice", "Pánsky strih", "Nožnicami alebo strojčekom, s umytím.", "od 18 €"], ["kvapka", "Farbenie", "Celé vlasy, odrasty alebo melír.", "od 60 €"], ["hviezda", "Spoločenský účes", "Na svadbu, ples aj fotenie.", "od 40 €"]],
     kalk: { otazka: "Čo si želáte?", mnozstvo: "Koľko ľudí?", jednotka: "os.", rozsah: [1, 8, 1, 1], typy: [["Pánsky strih", 18], ["Dámsky strih", 35], ["Farbenie", 60]], doplnky: [["Umytie a masáž", 5, true], ["Úprava brady", 12, true]] },
     onas: "Sme malé štúdio, kde na vás máme čas.\n\nNajprv sa pýtame, až potom striháme. Povieme vám aj to, keď by zmena vlasom neprospela.",
     postup: KROKY, faq: [["Ako zruším termín?", "Zavolajte alebo napíšte aspoň deň vopred."], ["Striháte aj deti?", "Áno, radi. Prvý strih si necháme na pokojnejšiu časť dňa."], ["Dá sa platiť kartou?", "Áno, kartou aj v hotovosti."]] },
   { id: "salon", nazov: "Kozmetika a masáže", tema: "jemny", ciel: "termin", heroVariant: "rozdelene",
+    foto: "/stavitel/koncepty/foto-ticho.webp", fotoAlt: "Wellness miestnosť s uterákmi a sviečkou",
     nadpis: "Hodina, ktorá patrí len vám", podnadpis: "Ošetrenia pleti, masáže a starostlivosť o ruky v pokojnom salóne.",
     sluzby: [["srdce", "Ošetrenie pleti", "Podľa typu pleti, s čistením a maskou.", "od 45 €"], ["list", "Klasická masáž", "Chrbát a šija alebo celé telo.", "od 30 €"], ["hviezda", "Manikúra", "Úprava nechtov, lak alebo gél.", "od 25 €"], ["kvapka", "Obočie a mihalnice", "Tvarovanie, farbenie a laminácia.", "od 15 €"]],
     kalk: { otazka: "Aké ošetrenie?", mnozstvo: "Koľko návštev?", jednotka: "×", rozsah: [1, 10, 1, 1], typy: [["Pleť", 45], ["Masáž", 30], ["Manikúra", 25]], doplnky: [["Darčekové balenie", 5], ["Aromaterapia", 6, true]] },
     onas: "Do salónu prichádzate oddychovať, nie počúvať predajné reči.\n\nPri prvej návšteve si prejdeme, čo vaša pleť potrebuje, a odporučíme len to, čo má zmysel.",
     postup: KROKY, faq: [["Čo si mám priniesť?", "Nič. Všetko potrebné máme v salóne."], ["Predávate darčekové poukazy?", "Áno, na sumu aj na konkrétne ošetrenie."], ["Som tehotná, môžem prísť?", "Povedzte nám to pri objednaní. Niektoré ošetrenia vynecháme alebo upravíme."]] },
   { id: "gastro", nazov: "Kaviareň a reštaurácia", tema: "remeselny", ciel: "termin", heroVariant: "ramik",
+    foto: "/stavitel/koncepty/foto-trattoria.webp", fotoAlt: "Pec na drevo a cesto na pizzu",
     nadpis: "Káva, koláče a miesto, kde sa dá posedieť", podnadpis: "Pečieme každé ráno. Stôl si zarezervujete online.",
     sluzby: [["salka", "Raňajky", "Podávame celé dopoludnie."], ["list", "Obedy", "Krátke menu, ktoré sa mení podľa sezóny."], ["srdce", "Koláče a torty", "Z vlastnej kuchyne, aj na objednávku."], ["bublina", "Oslavy", "Priestor vám vieme vyhradiť."]],
     kalk: { otazka: "Akú akciu plánujete?", mnozstvo: "Koľko hostí?", jednotka: "hostí", rozsah: [10, 80, 5, 25], min: 150, typy: [["Káva a koláče", 9], ["Raut", 19], ["Večera s menu", 32]], doplnky: [["Torta", 60], ["Výzdoba", 80], ["Uzavretá spoločnosť", 200]] },
     onas: "Začali sme preto, že nám v okolí chýbalo miesto, kam by sme sami radi chodili.\n\nVaríme z toho, čo je práve dobré, a menu držíme krátke.",
     postup: KROKY, faq: [["Máte bezlepkové možnosti?", "Áno. Pri alergii to povedzte obsluhe, aby sme dali pozor aj pri príprave."], ["Môžem prísť so psom?", "Áno, misku s vodou prinesieme."], ["Dá sa objednať torta?", "Áno, ideálne niekoľko dní vopred."]] },
-  { id: "fitness", nazov: "Fitness a tréningy", tema: "nocny", ciel: "termin", heroVariant: "typo",
+  { id: "fitness", nazov: "Fitness a tréningy", tema: "nocny", ciel: "termin", heroVariant: "stred",
+    foto: "/stavitel/koncepty/foto-zelezo.webp", fotoAlt: "Posilňovňa s činkami a kotúčmi",
     nadpis: "Tréning, na ktorý si nájdete čas", podnadpis: "Osobné aj skupinové tréningy. Prvý raz sa len porozprávame a vyskúšate si to.",
     sluzby: [["cinka", "Osobný tréning", "Plán podľa vášho cieľa a zdravia."], ["srdce", "Skupinové hodiny", "Malé skupiny, aby mal tréner prehľad."], ["graf", "Tréningový plán", "Na samostatné cvičenie, s kontrolou techniky."]],
     kalk: { otazka: "Aký tréning?", mnozstvo: "Koľkokrát za mesiac?", jednotka: "×", rozsah: [1, 20, 1, 4], typy: [["Osobný", 28], ["Vo dvojici", 18], ["Skupinový", 9]], doplnky: [["Úvodná diagnostika", 35], ["Plán na doma", 25]] },
@@ -73,6 +82,7 @@ export const ODBORY: Odbor[] = [
     postup: [["Prvé stretnutie", "Zistíme, čo chcete a čo vás brzdí."], ["Plán", "Dostanete tréningy, ktoré sa dajú stihnúť."], ["Tréning", "Technika má prednosť pred váhou."]],
     faq: [["Som úplný začiatočník. Vadí to?", "Vôbec nie. Začneme od základov."], ["Čo ak ma niečo bolí?", "Povedzte nám to vopred. Pri zdravotných ťažkostiach sa najprv poraďte s lekárom."], ["Čo si mám priniesť?", "Oblečenie, čistú obuv, uterák a vodu."]] },
   { id: "poradenstvo", nazov: "Účtovníctvo a poradenstvo", tema: "redakcny", ciel: "cena", heroVariant: "rozdelene",
+    foto: "/stavitel/koncepty/foto-ucty.webp", fotoAlt: "Pokojná kancelária s dokladmi na stole",
     nadpis: "Čísla v poriadku, hlava voľná", podnadpis: "Účtovníctvo, mzdy a dane pre živnostníkov a menšie firmy. Rozprávame po slovensky, nie po úradnícky.",
     sluzby: [["graf", "Vedenie účtovníctva", "Jednoduché aj podvojné, priebežne každý mesiac."], ["kniha", "Mzdy", "Výplatné pásky, prihlásenia a výkazy."], ["stit", "Daňové priznania", "Pripravíme, podáme a postrážime termíny."], ["bublina", "Konzultácie", "Skôr než podpíšete alebo kúpite niečo veľké."]],
     kalk: { otazka: "Aká je vaša forma?", mnozstvo: "Koľko dokladov mesačne?", jednotka: "dokladov", rozsah: [10, 300, 10, 40], zaklad: 40, min: 60, typy: [["Živnostník", 1], ["Firma bez DPH", 1.6], ["Platiteľ DPH", 2.2]], doplnky: [["Mzdy pre 1 – 5 ľudí", 60], ["Daňové priznanie", 25]] },
@@ -106,13 +116,15 @@ export const ODBORY: Odbor[] = [
     onas: "Zvieraťu dáme čas, aby si zvyklo.\n\nKeď sa bojí, spravíme prestávku. Nič nerobíme nasilu.",
     postup: KROKY, faq: [["Čo ak sa môj pes bojí?", "Povedzte nám to. Prvú návštevu spravíme kratšiu."], ["Potrebujem očkovací preukaz?", "Áno, prineste ho na prvú návštevu."], ["Môžem počkať pri ňom?", "Áno, ak ho to upokojí."]] },
   { id: "kvety", nazov: "Kvetinárstvo", tema: "zahon", ciel: "dopyt", heroVariant: "stred",
+    foto: "/stavitel/koncepty/foto-zahon.webp", fotoAlt: "Kvetinárstvo s čerstvými kvetmi vo vedrách",
     nadpis: "Kytica, ktorá vyzerá ako *natrhaná ráno*", podnadpis: "Viažeme zo sezónnych kvetov. Na stôl, na svadbu aj len tak.",
     sluzby: [["kvapka", "Kytice", "Zo sezónnych kvetov, vo farbách podľa vás.", "od 25 €"], ["srdce", "Svadby", "Kytica, pierka aj výzdoba stolov."], ["list", "Vence", "Na dvere, na stôl aj na rozlúčku.", "od 35 €"]],
     kalk: { otazka: "Čo uviažeme?", mnozstvo: "Koľko kusov?", jednotka: "ks", rozsah: [1, 20, 1, 1], typy: [["Malá kytica", 25], ["Veľká kytica", 45], ["Veniec", 35]], doplnky: [["Doručenie", 8], ["Kartička s odkazom", 2, true]] },
     onas: "Kvety vyberáme podľa toho, čo práve kvitne.\n\nPreto dve kytice od nás nikdy nie sú rovnaké.",
     postup: [["Napíšete nám", "Príležitosť, farby a rozpočet."], ["Navrhneme", "Povieme vám, čo bude v ten deň najkrajšie."], ["Uviažeme", "Vyzdvihnete si ju alebo ju doručíme."]],
     faq: [["Dá sa vybrať konkrétny kvet?", "Ak je práve v sezóne, áno. Inak navrhneme podobný."], ["Doručujete?", "Áno, po meste a okolí."], ["Ako dlho kytica vydrží?", "Pri výmene vody každé dva dni zvyčajne týždeň."]] },
-  { id: "obchod", nazov: "Obchod", tema: "vzor", ciel: "dopyt", heroVariant: "typo",
+  { id: "obchod", nazov: "Obchod", tema: "vzor", ciel: "dopyt", heroVariant: "rozdelene",
+    foto: "/stavitel/koncepty/foto-obchod.webp", fotoAlt: "Interiér malého obchodu s drevenými policami",
     nadpis: "Veci, ktoré *majú príbeh*", podnadpis: "Malá ponuka, ktorú poznáme do posledného kusu. Vyberte si a napíšte nám.",
     sluzby: [["hviezda", "Prvý produkt", "Krátky popis, materiál alebo veľkosť.", "29 €"], ["hviezda", "Druhý produkt", "Krátky popis, materiál alebo veľkosť.", "39 €"], ["hviezda", "Tretí produkt", "Krátky popis, materiál alebo veľkosť.", "49 €"], ["hviezda", "Štvrtý produkt", "Krátky popis, materiál alebo veľkosť.", "35 €"]],
     kalk: { otazka: "Čo chcete objednať?", mnozstvo: "Koľko kusov?", jednotka: "ks", rozsah: [1, 100, 1, 1], typy: [["Základný", 29], ["Vlastný návrh", 45]], doplnky: [["Darčekové balenie", 4, true], ["Doprava", 5]] },
@@ -150,7 +162,7 @@ export const vzorovaKalkulacka = (o: Odbor) => novaSekcia("kalkulacka", {
 export function sekciaPreOdbor(typ: TypSekcie, o: Odbor): Sekcia {
   const poz = (p: Polozka[]) => ({ zoznamy: { polozky: p } });
   switch (typ) {
-    case "hero": return novaSekcia("hero", { variant: o.heroVariant, data: { nadpis: o.nadpis, podnadpis: o.podnadpis } });
+    case "hero": return novaSekcia("hero", { variant: o.heroVariant, data: { nadpis: o.nadpis, podnadpis: o.podnadpis, obrazok: o.foto ?? "", alt: o.fotoAlt ?? "" } });
     case "sluzby": return novaSekcia("sluzby", poz(o.sluzby.map(([ikona, nazov, text, cena]) => ({ ikona, nazov, text, cena: cena ?? "" }))));
     case "kalkulacka": return vzorovaKalkulacka(o);
     case "rezervacia": return novaSekcia("rezervacia", poz(o.sluzby.map(([, nazov]) => ({ nazov }))));
