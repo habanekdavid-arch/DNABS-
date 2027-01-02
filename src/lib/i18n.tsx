@@ -467,26 +467,6 @@ const dict = {
   /* ── Rýchly štart na úvodnej stránke ──────────────────────────────
      Blok hneď pod hero: názov firmy + odbor → tri hotové návrhy.
      Odborov je osem a „Iné“; viac ich je až v staviteľovi. */
-  rs_sipka: { sk: "Postav si ho sám, zadarmo", en: "Build it yourself, free", cs: "Postav si ho sám, zdarma", hu: "Építsd meg magad, ingyen", de: "Bau sie selbst, kostenlos" },
-  rs_label: { sk: "[ FIG.01 — tvoj web ]", en: "[ FIG.01 — your website ]", cs: "[ FIG.01 — tvůj web ]", hu: "[ FIG.01 — a weboldalad ]", de: "[ FIG.01 — deine Website ]" },
-  rs_title: { sk: "Tvoj web za 10 minút", en: "Your website in 10 minutes", cs: "Tvůj web za 10 minut", hu: "A weboldalad 10 perc alatt", de: "Deine Website in 10 Minuten" },
-  rs_sub: {
-    sk: "Napíš názov firmy a hneď uvidíš tri hotové návrhy. Zadarmo a bez registrácie.",
-    en: "Type your business name and you'll see three finished designs right away. Free and without signing up.",
-    cs: "Napiš název firmy a hned uvidíš tři hotové návrhy. Zdarma a bez registrace.",
-    hu: "Írd be a céged nevét, és azonnal látsz három kész tervet. Ingyenes, regisztráció nélkül.",
-    de: "Schreib deinen Firmennamen und du siehst sofort drei fertige Entwürfe. Kostenlos und ohne Registrierung.",
-  },
-  rs_nazov: { sk: "Názov firmy", en: "Business name", cs: "Název firmy", hu: "A cég neve", de: "Firmenname" },
-  rs_chyba: {
-    sk: "Napíš názov firmy, nech ho hneď uvidíš na webe.",
-    en: "Type your business name so you can see it on the site right away.",
-    cs: "Napiš název firmy, ať ho hned uvidíš na webu.",
-    hu: "Írd be a céged nevét, hogy azonnal lásd a weboldalon.",
-    de: "Schreib deinen Firmennamen, damit du ihn sofort auf der Website siehst.",
-  },
-  rs_odbor: { sk: "Čomu sa venuješ?", en: "What do you do?", cs: "Čemu se věnuješ?", hu: "Mivel foglalkozol?", de: "Was machst du?" },
-  rs_cta: { sk: "Ukáž mi môj web →", en: "Show me my website →", cs: "Ukaž mi můj web →", hu: "Mutasd a weboldalamat →", de: "Zeig mir meine Website →" },
   rs_cena: {
     sk: "Web 500 € bez DPH, 615 € s DPH. Platíš, až keď si návrh vyberieš.",
     en: "Website €500 excl. VAT, €615 incl. VAT. You pay only once you pick a design.",
@@ -494,14 +474,6 @@ const dict = {
     hu: "Weboldal 500 € + áfa, 615 € áfával. Csak akkor fizetsz, ha kiválasztottad a tervet.",
     de: "Website 500 € netto, 615 € brutto. Du zahlst erst, wenn du einen Entwurf wählst.",
   },
-  rs_inak: {
-    sk: "Chceš niečo úplne na mieru? Napíš nám a vymyslíme to spolu.",
-    en: "Want something fully custom? Write to us and we'll work it out together.",
-    cs: "Chceš něco úplně na míru? Napiš nám a vymyslíme to spolu.",
-    hu: "Valami teljesen egyedit szeretnél? Írj nekünk, és közösen kitaláljuk.",
-    de: "Willst du etwas ganz Maßgeschneidertes? Schreib uns und wir finden es gemeinsam heraus.",
-  },
-  rs_inak_odkaz: { sk: "Napísať nám", en: "Write to us", cs: "Napsat nám", hu: "Írj nekünk", de: "Schreib uns" },
   rs_o_kadernictvo: { sk: "Kaderníctvo a barber", en: "Hair & barber", cs: "Kadeřnictví a barber", hu: "Fodrászat és barber", de: "Friseur & Barbier" },
   rs_o_salon: { sk: "Kozmetika a masáže", en: "Beauty & massage", cs: "Kosmetika a masáže", hu: "Kozmetika és masszázs", de: "Kosmetik & Massage" },
   rs_o_gastro: { sk: "Kaviareň a reštaurácia", en: "Café & restaurant", cs: "Kavárna a restaurace", hu: "Kávézó és étterem", de: "Café & Restaurant" },

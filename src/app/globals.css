@@ -149,6 +149,10 @@ input::placeholder,textarea::placeholder{color:rgba(255,255,255,.35);}
   color:rgba(14,14,17,.58);
 }
 
+/* Delič medzi dvoma cestami k webu: čiara, „alebo“, čiara. */
+.fig-alebo{display:flex;align-items:center;gap:clamp(14px,2vw,26px);max-width:1080px;width:100%;margin:clamp(22px,3vw,38px) auto;color:#563387;font:800 clamp(20px,1.9vw,28px)/1 var(--manrope),system-ui,sans-serif;text-transform:uppercase;letter-spacing:-.01em;}
+.fig-alebo::before,.fig-alebo::after{content:"";flex:1;height:1px;background:var(--fig-ram);}
+
 /* Blikajúci kurzor za nadpisom, ako v termináli. */
 .fig-caret{
   display:inline-block;
