@@ -1,0 +1,29 @@
+/* Konfigurátor: druhá cesta hneď pod poľom na pár viet, preto bez
+   horného odsadenia sekcie. */
+.sekcia{padding-block:0;}
+.hlava{display:grid;gap:14px;justify-items:center;text-align:center;}
+.nadpis{max-width:20ch;text-wrap:balance;font-size:clamp(30px,3.6vw,56px);}
+.hlava p{margin:0;max-width:58ch;text-wrap:balance;font-size:clamp(17px,1.3vw,19px);line-height:1.5;color:var(--fig-ink-2);}
+
+.odbory{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;max-width:1080px;margin:clamp(18px,2vw,26px) auto;}
+.odbory a{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:8px 18px 8px 14px;border:1px solid var(--fig-ram);border-radius:999px;background:#fff;color:var(--fig-ink);font:500 15.5px/1.2 var(--font-geist),system-ui,sans-serif;text-decoration:none;transition:border-color .2s ease,color .2s ease;}
+.odbory a:hover{border-color:#563387;color:#563387;}
+.odbory svg{width:22px;height:22px;flex:none;color:#563387;}
+
+.ukazka{position:relative;display:block;max-width:1080px;margin:0 auto;border:1px solid var(--fig-ram);border-radius:clamp(20px,2.4vw,32px);overflow:hidden;background:#e9e8ec;box-shadow:0 34px 90px -44px rgba(86,51,135,.55);}
+.ukazka img{display:block;width:100%;height:clamp(240px,37vw,520px);object-fit:cover;object-position:top;transition:transform .6s cubic-bezier(.2,.7,.2,1);}
+.ukazka::after{content:"";position:absolute;inset:auto 0 0;height:34%;background:linear-gradient(transparent,rgba(28,15,48,.7));pointer-events:none;}
+.tlacidlo{position:absolute;z-index:1;left:50%;bottom:clamp(18px,2.4vw,32px);transform:translateX(-50%);display:inline-flex;align-items:center;gap:12px;min-height:58px;padding:12px 30px;border-radius:999px;background:#FF5A1F;color:#0E0E11;font:800 clamp(16px,1.3vw,19px)/1.1 var(--manrope),system-ui,sans-serif;white-space:nowrap;transition:background .25s ease,color .25s ease;}
+.tlacidlo i{font-style:normal;}
+.ukazka:hover img{transform:scale(1.02);}
+.ukazka:hover .tlacidlo{background:#0E0E11;color:#fff;}
+.cena{margin:16px 6px 0;text-align:center;font-size:16px;color:var(--fig-ink-2);}
+
+@media(max-width:760px){
+  .odbory{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+  .odbory a{min-height:50px;padding:7px 12px;border-radius:16px;font-size:14.5px;gap:8px;}
+  .odbory a:last-child{grid-column:1/-1;justify-content:center;}
+  /* Na telefóne vidno panel s farbami aj kus webu, nie zmenšeninu celku. */
+  .ukazka img{height:270px;object-position:left top;}
+}
+@media(prefers-reduced-motion:reduce){.ukazka img{transition:none;}.ukazka:hover img{transform:none;}}

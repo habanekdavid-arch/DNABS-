@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import TopNav from "@/components/hero/TopNav";
 import HeroTop from "@/components/hero/HeroTop";
 import WebZPromptu from "@/components/WebZPromptu";
+import Konfigurator from "@/components/Konfigurator";
 import AiAutomatizacie from "@/components/AiAutomatizacie";
 import Agenti from "@/components/Agenti";
 import { agentiSaPlatia } from "@/lib/agenti/platby";
@@ -33,9 +34,10 @@ export default function Home() {
             s jedným projektom už len opakovala to isté. */}
         <HeroTop />
         {/* Hneď pod hero: pár viet o firme, fotky a z toho hotový web.
-            Najrýchlejšia cesta od návštevy k objednávke. Výber z hotových
-            návrhov, formulár aj kontakt ostávajú ako druhá možnosť. */}
+            Najrýchlejšia cesta od návštevy k objednávke. */}
         <WebZPromptu />
+        {/* Alebo druhá cesta: konfigurátor, kde si web poskladá sám. */}
+        <Konfigurator />
         {/* Hneď pod staviteľom: hotové veci, ktoré sa dajú kúpiť na
             jedno kliknutie. Kto si web stavať nechce, má tu druhý
             dôvod ostať. */}

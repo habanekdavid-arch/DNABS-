@@ -173,7 +173,7 @@ export default function WebZPromptu({ h1 = false }: { h1?: boolean }) {
           <input ref={vFotky} type="file" accept="image/*" multiple hidden onChange={(e) => { pridaj([...(e.target.files ?? [])]); e.target.value = ""; }} />
           <input ref={vLogo} type="file" accept="image/*" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) setLogo({ subor: f, url: URL.createObjectURL(f) }); }} />
         </form>
-        <p className={s.pod}>{t.cena}{!h1 && <> {t.inak} <a href="/stavitel#navrhy">{t.inakOdkaz}</a></>}</p>
+        <p className={s.pod}>{t.cena}</p>
       </div>
     </section>
   );

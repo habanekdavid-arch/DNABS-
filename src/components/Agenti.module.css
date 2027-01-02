@@ -5,8 +5,10 @@
    Predtým to boli úzke riadky, v ktorých sa text aj ceny tlačili na
    jednu výšku a nedali sa čítať. */
 
-.sekcia { padding-block: clamp(48px, 6.5vw, 88px); }
-.uvod { max-width: 62ch; margin-bottom: clamp(26px, 3.4vw, 42px); }
+.sekcia { padding-block: clamp(44px, 5vw, 72px) clamp(40px, 5vw, 72px); }
+.uvod { display: grid; justify-items: center; text-align: center; margin-bottom: clamp(22px, 2.6vw, 34px); }
+.uvod :global(.fig-title) { max-width: 20ch; text-wrap: balance; font-size: clamp(30px, 3.6vw, 56px); }
+.uvod :global(.fig-sub) { max-width: 56ch; margin-top: 14px; font-size: 17px; text-wrap: balance; }
 
 .mriezka {
   display: grid;
@@ -157,7 +159,7 @@
 }
 
 .poznamka {
-  max-width: 78ch; margin: clamp(22px, 2.6vw, 32px) 0 0;
+  max-width: 78ch; margin: clamp(20px, 2.2vw, 28px) auto 0; text-align: center;
   font-size: 13px; line-height: 1.65;
   color: color-mix(in srgb, var(--ink, #0e0e11) 52%, #fff);
 }
@@ -165,4 +167,12 @@
 
 /* ── užšie obrazovky ──────────────────────────────────────────────── */
 @media (max-width: 1100px) { .mriezka { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 620px)  { .mriezka { grid-template-columns: 1fr; } }
+/* Na telefóne sa karty posúvajú do strany, kúsok ďalšej vždy vidno. */
+@media (max-width: 620px) {
+  .mriezka {
+    grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: min(84%, 330px); gap: 12px;
+    overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
+    margin-inline: -20px; padding: 6px 20px 18px; scroll-padding-inline: 20px;
+  }
+  .mriezka > * { scroll-snap-align: start; }
+}

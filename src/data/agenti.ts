@@ -78,7 +78,7 @@ export const AGENTI: Agent[] = [
     robi: [
       { sk: "Ponúkne len časy, ktoré máte naozaj voľné.", cs: "Nabídne jen časy, které máte opravdu volné.", en: "Offers only times you actually have free.", hu: "Csak a valóban szabad időpontokat ajánlja.", de: "Bietet nur Zeiten an, die wirklich frei sind." },
       { sk: "Termín zapíše do kalendára a pošle potvrdenie.", cs: "Termín zapíše do kalendáře a pošle potvrzení.", en: "Writes the booking into the calendar and sends confirmation.", hu: "Beírja a foglalást a naptárba és visszaigazolást küld.", de: "Trägt den Termin in den Kalender ein und bestätigt ihn." },
-      { sk: "Deň vopred pripomenie, aby zákazník neprišiel.", cs: "Den předem připomene, aby zákazník nezapomněl.", en: "Reminds the day before so nobody forgets.", hu: "Egy nappal előtte emlékeztet, hogy senki ne feledkezzen meg róla.", de: "Erinnert einen Tag vorher, damit niemand es vergisst." },
+      { sk: "Deň vopred pripomenie, aby zákazník nezabudol.", cs: "Den předem připomene, aby zákazník nezapomněl.", en: "Reminds the day before so nobody forgets.", hu: "Egy nappal előtte emlékeztet, hogy senki ne feledkezzen meg róla.", de: "Erinnert einen Tag vorher, damit niemand es vergisst." },
     ],
     treba: [
       { sk: "Kalendár, do ktorého môže zapisovať", cs: "Kalendář, do kterého může zapisovat", en: "A calendar it may write to", hu: "Egy naptár, amelybe írhat", de: "Einen Kalender, in den er schreiben darf" },
