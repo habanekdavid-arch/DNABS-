@@ -1,14 +1,5 @@
 import type { Metadata } from "next";
-import {
-  Space_Grotesk,
-  Space_Mono,
-  Instrument_Serif,
-  Bricolage_Grotesque,
-  Allura,
-  Manrope,
-  Geist,
-  Geist_Mono,
-} from "next/font/google";
+import localFont from "next/font/local";
 import CookieConsent from "@/components/CookieConsent";
 import Meranie from "@/components/Meranie";
 import { LanguageProvider } from "@/lib/i18n";
@@ -16,54 +7,60 @@ import Dekoracie from "@/components/Dekoracie";
 import SmoothAnchors from "@/components/SmoothAnchors";
 import "./globals.css";
 
-/* Vrchná časť webu — nadpisy Manrope 800, text Geist, štítky Geist Mono. */
-const manrope = Manrope({
+/* Písma sú v repe, nie z Google Fonts.
+   `next/font/google` si ich sťahuje pri builde, a keď sa sieť na Verceli
+   nechytí, build spadne na „module not found" — stalo sa to pri PR #59
+   aj #60. Lokálne súbory túto závislosť rušia: build už nepotrebuje
+   sieť. Súbory sú zlúčené podmnožiny latin + latin-ext, takže slovenská
+   diakritika je celá.
+
+   Vrchná časť webu — nadpisy Manrope 800, text Geist, štítky Geist Mono. */
+const manrope = localFont({
   variable: "--font-manrope",
-  subsets: ["latin", "latin-ext"],
-  weight: ["800"],
+  display: "swap",
+  src: [{ path: "./pisma/manrope-800-normal.woff2", weight: "800", style: "normal" }],
 });
 
-const geist = Geist({
+const geist = localFont({
   variable: "--font-geist",
-  subsets: ["latin", "latin-ext"],
-  weight: ["400", "500"],
+  display: "swap",
+  src: [{ path: "./pisma/geist-400-normal.woff2", weight: "400", style: "normal" }, { path: "./pisma/geist-500-normal.woff2", weight: "500", style: "normal" }],
 });
 
-const geistMono = Geist_Mono({
+const geistMono = localFont({
   variable: "--font-geist-mono",
-  subsets: ["latin", "latin-ext"],
-  weight: ["400"],
+  display: "swap",
+  src: [{ path: "./pisma/geist-mono-400-normal.woff2", weight: "400", style: "normal" }],
 });
 
-const spaceGrotesk = Space_Grotesk({
+const spaceGrotesk = localFont({
   variable: "--font-space-grotesk",
-  subsets: ["latin", "latin-ext"],
-  weight: ["400", "500", "600", "700"],
+  display: "swap",
+  src: [{ path: "./pisma/space-grotesk-400-normal.woff2", weight: "400", style: "normal" }, { path: "./pisma/space-grotesk-500-normal.woff2", weight: "500", style: "normal" }, { path: "./pisma/space-grotesk-600-normal.woff2", weight: "600", style: "normal" }, { path: "./pisma/space-grotesk-700-normal.woff2", weight: "700", style: "normal" }],
 });
 
-const spaceMono = Space_Mono({
+const spaceMono = localFont({
   variable: "--font-space-mono",
-  subsets: ["latin", "latin-ext"],
-  weight: ["400", "700"],
+  display: "swap",
+  src: [{ path: "./pisma/space-mono-400-normal.woff2", weight: "400", style: "normal" }, { path: "./pisma/space-mono-700-normal.woff2", weight: "700", style: "normal" }],
 });
 
-const instrumentSerif = Instrument_Serif({
+const instrumentSerif = localFont({
   variable: "--font-instrument-serif",
-  subsets: ["latin", "latin-ext"],
-  weight: ["400"],
-  style: ["normal", "italic"],
+  display: "swap",
+  src: [{ path: "./pisma/instrument-serif-400-normal.woff2", weight: "400", style: "normal" }, { path: "./pisma/instrument-serif-400-italic.woff2", weight: "400", style: "italic" }],
 });
 
-const bricolage = Bricolage_Grotesque({
+const bricolage = localFont({
   variable: "--font-bricolage",
-  subsets: ["latin", "latin-ext"],
-  weight: ["600", "700", "800"],
+  display: "swap",
+  src: [{ path: "./pisma/bricolage-grotesque-600-normal.woff2", weight: "600", style: "normal" }, { path: "./pisma/bricolage-grotesque-700-normal.woff2", weight: "700", style: "normal" }, { path: "./pisma/bricolage-grotesque-800-normal.woff2", weight: "800", style: "normal" }],
 });
 
-const allura = Allura({
+const allura = localFont({
   variable: "--font-allura",
-  subsets: ["latin"],
-  weight: ["400"],
+  display: "swap",
+  src: [{ path: "./pisma/allura-400-normal.woff2", weight: "400", style: "normal" }],
 });
 
 /* Jedna adresa na jednom mieste — používa ju metadata aj štruktúrované dáta. */
