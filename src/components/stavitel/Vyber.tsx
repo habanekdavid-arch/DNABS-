@@ -12,6 +12,7 @@ import { precitajStart } from "@/lib/stavitel/start";
 import { tema } from "@/lib/stavitel/temy";
 import type { Stav } from "@/lib/stavitel/typy";
 import Nahlad from "./Nahlad";
+import WebZPromptu from "@/components/WebZPromptu";
 import u from "./Uvod.module.css";
 
 /* ── VÝBER NÁVRHU ────────────────────────────────────────────────────
@@ -135,8 +136,9 @@ export default function Vyber({ naHotovo, naVsetky, rozrobene, naPokracuj }: Pro
                   <button type="button" className={u.textovy} onClick={() => setNavrhy(false)}>Zmeniť názov alebo odbor</button>
                 </div>
               </>) : (<>
+                <WebZPromptu h1 />
                 <header className={u.rychlyHlava}>
-                  <h1>Tvoj web za 10 minút</h1>
+                  <h2 id="navrhy">Alebo si vyber z hotových návrhov</h2>
                   <p>Napíš názov firmy a vyber, čomu sa venuješ. Tri hotové návrhy uvidíš hneď. Zadarmo a bez registrácie.</p>
                 </header>
                 {pokracovanie}

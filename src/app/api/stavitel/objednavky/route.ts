@@ -1,7 +1,8 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { normalizuj } from "@/lib/stavitel/normalizuj";
-import { objednavkaPodlaKluca, vytvorObjednavku, type Objednavka } from "@/lib/stavitel/objednavky";
+import { objednavkaPodlaKluca, objednavkaPodlaTokenu, vytvorObjednavku, type Objednavka } from "@/lib/stavitel/objednavky";
 import { cennik, skusobnePlatby, vytvorPlatbu } from "@/lib/stavitel/platby";
+import { postaNovaObjednavka } from "@/lib/stavitel/posta";
 import { nacitajNavrh, privela, ulozNavrh } from "@/lib/stavitel/ulozisko";
 
 const chyba = (error: string, status: number) => NextResponse.json({ error }, { status });
@@ -31,15 +32,17 @@ export async function POST(request: Request) {
 
   const web = new URL(request.url).origin;
   const odpoved = async (o: Objednavka) => {
-    if (skusobnePlatby()) return NextResponse.json({ url: `${web}/stavitel/objednavka/${o.token}` });
+    /* `token` si prehliadač zapamätá, aby vedel ponúknuť dokončenie. */
+    const stranka = { url: `${web}/stavitel/objednavka/${o.token}`, token: o.token };
+    if (skusobnePlatby()) return NextResponse.json(stranka);
     try {
       const s = await vytvorPlatbu(o, "zaloha", web);
       if (!s.url) throw new Error("Stripe nevrátil adresu platby.");
-      return NextResponse.json({ url: s.url });
+      return NextResponse.json({ ...stranka, url: s.url });
     } catch (e) {
       console.error("stavitel: platba sa nevytvorila:", e);
       /* Objednávka je uložená, klient môže zaplatiť z jej stránky. */
-      return NextResponse.json({ url: `${web}/stavitel/objednavka/${o.token}` });
+      return NextResponse.json(stranka);
     }
   };
 
@@ -49,7 +52,7 @@ export async function POST(request: Request) {
     const kluc = KLUC_RE.test(t("kluc", 64)) ? t("kluc", 64) : "";
     if (kluc) {
       const uz = await objednavkaPodlaKluca(kluc);
-      if (uz) return uz.stav === "caka" ? odpoved(uz) : NextResponse.json({ url: `${web}/stavitel/objednavka/${uz.token}` });
+      if (uz) return uz.stav === "caka" ? odpoved(uz) : NextResponse.json({ url: `${web}/stavitel/objednavka/${uz.token}`, token: uz.token });
     }
     const z = await nacitajNavrh(t("navrh", 20));
     const stav = z && normalizuj(z.data);
@@ -61,9 +64,17 @@ export async function POST(request: Request) {
       /* Sumy s DPH, v centoch, z cenníka na serveri. */
       cena: ceny.cena, zaloha: ceny.zaloha,
     });
+    after(() => postaNovaObjednavka(o));
     return odpoved(o);
   } catch (e) {
     console.error("stavitel: objednávka zlyhala:", e);
     return chyba("Objednávku sa nepodarilo uložiť. Nič si nezaplatil, skús to znova.", 502);
   }
+}
+
+/** Čaká ešte objednávka na zálohu? Pýta sa na to pripomienka v prehliadači,
+ *  ktorý token pozná. Nič iné o objednávke nevracia. */
+export async function GET(request: Request) {
+  const o = await objednavkaPodlaTokenu(new URL(request.url).searchParams.get("token") ?? "").catch(() => null);
+  return NextResponse.json({ caka: o?.stav === "caka" });
 }

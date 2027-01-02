@@ -47,3 +47,13 @@ export function akcentAkoText(akcent: string, pozadie: string, text: string): st
   }
   return text;
 }
+
+export type Farby = { pozadie: string; text: string; akcent: string; akcent2: string };
+
+/** Keď sa text na pozadí nedá prečítať, vymení ho za čitateľný.
+ *  Akcent, ktorý by s pozadím splynul, posunie na opačnú stranu. */
+export function citatelne(f: Farby): Farby {
+  const text = kontrast(f.text, f.pozadie) >= 4.5 ? f.text : naPodklad(f.pozadie, "#f7f5f1", "#17171a");
+  const a = (x: string) => (kontrast(x, f.pozadie) >= 1.35 ? x : text);
+  return { ...f, text, akcent: a(f.akcent), akcent2: a(f.akcent2) };
+}

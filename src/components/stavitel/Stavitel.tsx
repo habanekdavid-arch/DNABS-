@@ -13,6 +13,7 @@ import { noveId, SCHEMA } from "@/lib/stavitel/schema";
 import { skontroluj } from "@/lib/stavitel/kontrola";
 import { zabudniStart } from "@/lib/stavitel/start";
 import { vsetkyPismaUrl } from "@/lib/stavitel/vykresli";
+import { mojNavrh } from "@/lib/stavitel/moje";
 import { nacitajRozrobene, stiahni, ulozRozrobene, zmensi, type Rozrobene } from "@/lib/stavitel/lokalne";
 import Nahlad, { type SpravaNahladu, type Zariadenie } from "./Nahlad";
 import { PanelFirma, PanelKontrola, PanelSekcia, PanelSekcie, PanelStyl, PanelWeb, type Uprav } from "./Panely";
@@ -79,8 +80,9 @@ export default function Stavitel({ lokalne, cennik }: { lokalne: boolean; cennik
       if (!id) return;
       try {
         const o = await fetch(`/api/stavitel/navrhy?id=${encodeURIComponent(id)}`);
-        const x = o.ok && normalizuj(((await o.json()) as { stav: unknown }).stav);
-        if (x) otvor(x); else setOznam("Tento návrh sa nenašiel.");
+        const d = o.ok ? ((await o.json()) as { stav: unknown; moj?: boolean }) : null, x = d && normalizuj(d.stav);
+        /* Autor pokračuje vo svojom návrhu, ostatní dostanú kópiu. */
+        if (x) otvor(x, mojNavrh(id) ?? (d?.moj ? { id, kluc: "" } : null)); else setOznam("Tento návrh sa nenašiel.");
       } catch { setOznam("Návrh sa nepodarilo načítať."); }
       window.history.replaceState(null, "", window.location.pathname);
     })();
@@ -219,7 +221,7 @@ export default function Stavitel({ lokalne, cennik }: { lokalne: boolean; cennik
   const naKontrolu = () => { setViac(true); setDetail(""); setKarta("kontrola"); };
 
   return (
-    <div className={s.editor} data-viac={viac && !detail ? "" : undefined} data-cisty={cisty ? "" : undefined}>
+    <div className={s.editor} data-cela-obrazovka data-viac={viac && !detail ? "" : undefined} data-cisty={cisty ? "" : undefined}>
       {pisma}
       {cisty ? (
         <button type="button" className={s.spatKUpravam} onClick={() => setCisty(false)}>← Späť k úpravám</button>

@@ -195,6 +195,9 @@ export function trackContactClick(kind: "phone" | "email", where: string) {
    ─────────────────────────────────────────────────────────────────── */
 export type StavitelEvent =
   | "stavitel_start"
+  | "stavitel_prompt"
+  | "stavitel_prompt_hotovo"
+  | "stavitel_ponuka"
   | "stavitel_navrh_vybrany"
   | "stavitel_krok"
   | "stavitel_asistent_skryty"

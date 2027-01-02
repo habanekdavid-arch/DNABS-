@@ -69,6 +69,26 @@ Zdieľať, odkaz vlož do „Ďalšie možnosti → Vymeniť návrh“ a nahoď 
 Kto si chce web nahodiť sám, môže ho stiahnuť s kódom zo `STAVITEL_KODY`.
 Kódy sú spoločné, po každom použití ich vymeň.
 
+### Web z pár viet
+
+Na úvode aj na `/stavitel` je veľké pole. Človek opíše firmu, pridá fotky a
+logo a dostane sa na náhľad `/navrh/…`, kde si zmení farby, web upraví alebo
+ho kúpi. Ponuka na kúpu vyskočí po piatich sekundách.
+
+- **Bez kľúča** web poskladá vlastný postup v `src/lib/stavitel/zPromptu.ts`:
+  nájde názov, mesto, služby, ceny, kontakt, farby a odbor.
+- **S kľúčom** texty napíše Claude. Vo Verceli pridaj premennú
+  `ANTHROPIC_API_KEY` (Production) a sprav nový deploy. Iný model sa dá
+  nastaviť cez `STAVITEL_MODEL`. Keď Claude zlyhá, použije sa vlastný postup.
+- Čísla a kontakty, ktoré človek nenapísal, sa na web od Claude nedostanú.
+
+### Účty a nedokončené objednávky
+
+- `/ucet`: prihlásenie odkazom z e-mailu, bez hesla. Zákazník tam vidí
+  objednávky na svoj e-mail a svoje návrhy. E-maily idú cez Gmail ako ostatné.
+- Kto sa vráti z platby bez zaplatenia, skončí na stránke, kde objednávku
+  dokončí. Odkaz na ňu dostane aj e-mailom a v prehliadači mu ju pripomenie pás.
+
 ## 3. Nasadenie na dnabs.online
 
 1. **Databáza:** otvor `/admin` a stlač **Pripraviť databázu**. Dorobí
@@ -76,7 +96,7 @@ Kódy sú spoločné, po každom použití ich vymeň.
    existujúcich dát sa nedotkne. To isté tlačidlo použi vždy, keď v
    `migracie/` pribudne nový súbor.
 
-   Ak by si to radšej robil ručne, sú to súbory `migracie/001` až `006`
+   Ak by si to radšej robil ručne, sú to súbory `migracie/001` až `007`
    a dajú sa po poradí vložiť do Neon SQL editora.
 2. V `src/data/stavitelCennik.ts` sú ceny webu bez DPH (záloha 100,
    doplatok 400, DPH 0,23). Ceny agentov sú v `src/data/agenti.ts`

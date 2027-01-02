@@ -5,10 +5,10 @@ import { DNI } from "@/lib/stavitel/preklady";
 import { odbor, sekciaPreOdbor } from "@/lib/stavitel/odbory";
 import { POZADIA, TYPY_SEKCII, type Polozka, type Pozadie, type Sekcia, type Stav, type Styl, type TypSekcie } from "@/lib/stavitel/typy";
 import { SCHEMA, noveId, type Zoznam } from "@/lib/stavitel/schema";
-import { kontrast } from "@/lib/stavitel/farby";
-import { PALETY, PISMA, TEMY, TEMY_KONCEPTOV } from "@/lib/stavitel/temy";
+import { PISMA, TEMY, TEMY_KONCEPTOV } from "@/lib/stavitel/temy";
 import type { Nalez } from "@/lib/stavitel/kontrola";
-import { Farba, Obrazok, PoleFormulara, Posuvnik, Riadok, Tl, Volby, VyberPisma } from "./Prvky";
+import Farebnost from "./Farebnost";
+import { Obrazok, PoleFormulara, Posuvnik, Riadok, Tl, Volby, VyberPisma } from "./Prvky";
 import { VzorTemy } from "./Sprievodca";
 import s from "./Stavitel.module.css";
 
@@ -94,7 +94,6 @@ function ZoznamPoloziek({ z, polozky, zmen, kluc, poZmazani }: SoSpat & { z: Zoz
 export function PanelStyl({ stav, uprav }: P) {
   const st = stav.styl;
   const zmen = (k: Partial<Styl>, kluc?: string) => uprav((x) => ({ ...x, styl: { ...x.styl, ...k } }), kluc);
-  const k = kontrast(st.text, st.pozadie);
   return (<>
     <h2>Štýl</h2>
     <div className={s.temy}>{TEMY.map((t) => <VzorTemy key={t.id} id={t.id} zapnuta={t.id === st.tema} klik={() => zmen({ ...t.styl, animacie: st.animacie })} />)}</div>
@@ -103,12 +102,7 @@ export function PanelStyl({ stav, uprav }: P) {
       <div className={s.temy}>{TEMY_KONCEPTOV.map((t) => <VzorTemy key={t.id} id={t.id} zapnuta={t.id === st.tema} klik={() => zmen({ ...t.styl, animacie: st.animacie })} />)}</div>
     </details>
     <div className={s.skupina}><h3>Farby</h3>
-      <div className={s.palety}>{PALETY.map(([n, a, b, c]) => <button key={n} type="button" title={n} aria-label={`Farby ${n}`} aria-pressed={a === st.pozadie && b === st.text && c === st.akcent} onClick={() => zmen({ pozadie: a, text: b, akcent: c, akcent2: c })}><i style={{ background: a }} /><i style={{ background: b }} /><i style={{ background: c }} /></button>)}</div>
-      <Farba nazov="Hlavná farba" hodnota={st.akcent} zmen={(h) => zmen({ akcent: h }, "akcent")} />
-      <Farba nazov="Druhá farba" hodnota={st.akcent2} zmen={(h) => zmen({ akcent2: h }, "akcent2")} />
-      <Farba nazov="Pozadie" hodnota={st.pozadie} zmen={(h) => zmen({ pozadie: h }, "pozadie")} />
-      <Farba nazov="Text" hodnota={st.text} zmen={(h) => zmen({ text: h }, "text")} />
-      {k < 4.5 && <p className={s.zle} role="status">Text sa na tomto pozadí zle číta. Daj tmavší text alebo svetlejšie pozadie.</p>}
+      <Farebnost styl={st} zmen={zmen} />
     </div>
     <div className={s.skupina}><h3>Písmo</h3>
       <VyberPisma nazov="Nadpisy" vybrane={st.pismoNadpis} vlastne={st.vlastneNadpis} pisma={PISMA.filter((p) => p.druh !== "text")} zmen={(id) => zmen({ pismoNadpis: id, vlastneNadpis: null })} nahraj={(p) => zmen({ vlastneNadpis: p })} />

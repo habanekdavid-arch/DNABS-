@@ -87,7 +87,7 @@
 .caka{font-family:var(--gmono);font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:rgba(14,14,17,.6);}
 
 .rychlyHlava{display:grid;gap:12px;justify-items:start;max-width:760px;}
-.rychlyHlava h1{margin:0;font-family:var(--manrope);font-weight:800;font-size:clamp(28px,3.4vw,46px);line-height:1;letter-spacing:-.04em;text-transform:uppercase;word-spacing:.08em;-webkit-text-stroke:.022em currentColor;paint-order:stroke fill;}
+.rychlyHlava h1,.rychlyHlava h2{margin:0;font-family:var(--manrope);font-weight:800;font-size:clamp(28px,3.4vw,46px);line-height:1;letter-spacing:-.04em;text-transform:uppercase;word-spacing:.08em;-webkit-text-stroke:.022em currentColor;paint-order:stroke fill;}
 .rychlyHlava p{margin:0;max-width:52ch;font-size:clamp(16px,1.3vw,18.5px);line-height:1.5;color:rgba(14,14,17,.7);}
 .rychlyHlava b{color:#563387;}
 

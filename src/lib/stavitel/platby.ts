@@ -43,7 +43,7 @@ export function cennik(): Cennik | null {
   return { zaloha, zalohaBez, doplatok, doplatokBez, cena: zaloha + doplatok, cenaBez: zalohaBez + doplatokBez, mesacne: 0, poznamka: C.poznamka };
 }
 export type Session = {
-  id: string; url: string | null; mode: string; payment_status: string; amount_total: number | null; currency: string | null;
+  id: string; status?: string | null; url: string | null; mode: string; payment_status: string; amount_total: number | null; currency: string | null;
   metadata: Record<string, string> | null; subscription?: string | null;
   /** Údaje, ktoré si Stripe vypýtal na svojej stránke. Pri agentoch sa
    *  z nich plní objednávka — formulár u nás preto netreba. */
@@ -91,9 +91,9 @@ export async function vytvorPlatbu(o: Objednavka, co: Co, web: string): Promise<
   if (!(centy > 0)) throw new Error("Suma platby nie je platná.");
   const adresa = `${web}/stavitel/objednavka/${o.token}`;
   const nazov = co === "zaloha" ? `Web pre ${o.firma}: záloha` : `Web pre ${o.firma}: doplatok`;
-  return stripe("checkout/sessions", {
+  const telo = {
     customer_email: o.email, client_reference_id: o.id, locale: "sk", mode: "payment",
-    success_url: `${adresa}?platba={CHECKOUT_SESSION_ID}`, cancel_url: adresa,
+    success_url: `${adresa}?platba={CHECKOUT_SESSION_ID}`, cancel_url: `${adresa}?navrat=1`,
     "metadata[zdroj]": ZDROJ, "metadata[objednavka]": o.id, "metadata[co]": co,
     "payment_intent_data[metadata][zdroj]": ZDROJ, "payment_intent_data[metadata][objednavka]": o.id, "payment_intent_data[metadata][co]": co,
     "line_items[0][quantity]": "1",
@@ -101,7 +101,19 @@ export async function vytvorPlatbu(o: Objednavka, co: Co, web: string): Promise<
     "line_items[0][price_data][unit_amount]": String(centy),
     "line_items[0][price_data][product_data][name]": nazov,
     "line_items[0][price_data][product_data][description]": `${(bezDph(centy) / 100).toFixed(2)} € bez DPH + ${Math.round(C.dph * 100)} % DPH`,
-  }, `${ZDROJ}-${o.id}-${co}`);
+  };
+  /* Rovnaký kľúč vráti tú istú platbu, aj keď už vypršala (Stripe si
+     odpoveď pamätá). Kto sa vráti o deň neskôr, by tak skončil na mŕtvej
+     stránke, preto sa skutočný stav overí a podľa potreby vznikne nová. */
+  let kluc = `${ZDROJ}-${o.id}-${co}-2`;
+  for (let i = 0; i < 4; i++) {
+    const s = await stripe("checkout/sessions", telo, kluc);
+    const teraz = await nacitajSession(s.id).catch(() => s);
+    if (teraz.payment_status === "paid") return { ...teraz, url: `${adresa}?platba=${teraz.id}` };
+    if (teraz.status !== "expired" && (teraz.url ?? s.url)) return { ...teraz, url: teraz.url ?? s.url };
+    kluc = `${ZDROJ}-${o.id}-${co}-${s.id.slice(-24)}`;
+  }
+  throw new Error("Platobnú stránku sa nepodarilo obnoviť.");
 }
 
 /** Overí, že správu naozaj poslal Stripe a že nie je stará. */

@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import CookieConsent from "@/components/CookieConsent";
 import Meranie from "@/components/Meranie";
 import { LanguageProvider } from "@/lib/i18n";
+import DokonciObjednavku from "@/components/DokonciObjednavku";
 import Dekoracie from "@/components/Dekoracie";
 import SmoothAnchors from "@/components/SmoothAnchors";
 import "./globals.css";
@@ -246,6 +247,7 @@ export default function RootLayout({
             platí aj na ostatných aj v cookie lište. */}
         <LanguageProvider>
           {children}
+          <DokonciObjednavku />
           <CookieConsent />
         </LanguageProvider>
         {/* Zachytenie zdroja návštevy a meranie klikov na kontakt.

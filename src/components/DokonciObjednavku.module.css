@@ -1,0 +1,7 @@
+.pas{position:fixed;left:50%;bottom:18px;z-index:60;transform:translateX(-50%);display:flex;align-items:center;gap:14px;width:max-content;max-width:calc(100vw - 24px);padding:10px 10px 10px 22px;border-radius:999px;background:#1C1030;color:#fff;box-shadow:0 20px 60px -16px rgba(28,16,48,.7);font:400 16px/1.35 var(--font-geist),system-ui,sans-serif;}
+.pas p{margin:0;}.pas b{font-weight:500;}
+.pas a{flex:none;display:inline-flex;align-items:center;min-height:46px;padding:8px 24px;border-radius:999px;background:#FF5A1F;color:#0E0E11;font:800 16px var(--manrope),system-ui,sans-serif;text-decoration:none;}.pas a:hover{background:#fff;}
+.pas button{flex:none;width:44px;height:44px;border:0;border-radius:50%;background:transparent;color:#fff;font-size:24px;line-height:1;cursor:pointer;}.pas button:hover{background:rgba(255,255,255,.14);}
+@media(max-width:620px){.pas{width:calc(100vw - 24px);border-radius:24px;padding:12px 8px 12px 18px;gap:8px;font-size:15px;}.pas p{flex:1;}.pas a{padding:8px 16px;}}
+/* Editor a náhľad majú vlastné lišty na spodku, tam by pás prekážal. */
+:global(body:has([data-cela-obrazovka])) .pas{display:none;}

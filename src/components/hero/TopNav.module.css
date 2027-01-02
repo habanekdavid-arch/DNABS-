@@ -320,3 +320,12 @@
   color:rgba(10,10,10,.72); text-decoration:none;
 }
 .panelPodlink:hover{ color:var(--purple); border-left-color:var(--purple); }
+
+/* Ikona účtu vedľa prepínača jazyka. Na telefóne je v menu ako text. */
+.jazykRoh{display:flex;align-items:center;gap:6px;}
+.ucet{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;color:#0a0a0a;transition:background .2s ease,color .2s ease;}
+.ucet svg{width:22px;height:22px;}
+.ucet:hover{background:#0e0e11;color:#fff;}
+.ucetVRade{display:none;}
+@media (max-width:1180px){.jazykRoh{display:none;}.ucetVRade{display:grid;}}
+@media (max-width:860px){.ucetVRade{display:none;}}

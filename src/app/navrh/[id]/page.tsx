@@ -1,29 +1,21 @@
 import type { Metadata } from "next";
-import Image from "next/image";
-import Link from "next/link";
 import { notFound } from "next/navigation";
+import Ukazka from "@/components/stavitel/Ukazka";
 import { normalizuj } from "@/lib/stavitel/normalizuj";
+import { jeObjednany } from "@/lib/stavitel/objednavky";
+import { cennik } from "@/lib/stavitel/platby";
+import { DNI_NA_WEB } from "@/lib/stavitel/posta";
 import { nacitajNavrh } from "@/lib/stavitel/ulozisko";
-import { vykresliDokument } from "@/lib/stavitel/vykresli";
-import logo from "@/assets/dnabs-logo-long.svg";
-import styles from "./page.module.css";
+import { ucet } from "@/lib/ucty";
 
 /* Cudzí obsah na našej doméne: neindexovať a držať v izolovanom ráme. */
-export const metadata: Metadata = { title: "Návrh webu", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Náhľad webu", robots: { index: false, follow: false } };
 
 export default async function Navrh({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const z = await nacitajNavrh(id);
   const stav = z && normalizuj(z.data);
   if (!stav) notFound();
-  return (
-    <div className={styles.obal}>
-      <div className={styles.lista}>
-        <Link href="/" className={styles.znacka} aria-label="DNABS, úvod"><Image src={logo} alt="" /></Link>
-        <span className={styles.nazov}>Ukážka návrhu <b>{stav.firma.nazov}</b></span>
-        <Link href={`/stavitel?navrh=${id}`} className={styles.cta}><i aria-hidden />Upraviť vlastnú kópiu</Link>
-      </div>
-      <iframe title={`Návrh webu ${stav.firma.nazov}`} sandbox="allow-scripts allow-popups allow-forms" srcDoc={vykresliDokument(stav, "ukazka")} />
-    </div>
-  );
+  const [objednany, u] = await Promise.all([jeObjednany(id).catch(() => false), z.ucet_id ? ucet() : null]);
+  return <Ukazka id={id} povodny={stav} cennik={cennik()} dni={DNI_NA_WEB} objednany={objednany} majitel={Boolean(u && u.id === z.ucet_id)} />;
 }
