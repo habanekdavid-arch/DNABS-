@@ -8,9 +8,9 @@ export default clerkMiddleware(async (auth, req) => {
   }
 });
 
+/* Clerk beží len v administrácii. Keby bežal všade, každého nového
+   návštevníka by najprv presmeroval na svoju adresu (clerk.accounts.dev)
+   a späť: pomalšie načítanie a stratené návštevy z reklamy. */
 export const config = {
-  matcher: [
-    "/((?!_next|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest)).*)",
-    "/(api|trpc)(.*)",
-  ],
+  matcher: ["/admin/:path*", "/api/admin/:path*"],
 };
