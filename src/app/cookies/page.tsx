@@ -14,7 +14,7 @@ export default function CookiesPage() {
       <LegalLayout
         kicker="// Právne"
         title="Cookies a ochrana osobných údajov"
-        updated="30. 8. 2026"
+        updated="2. 1. 2027"
       >
         <h2>Čo sú cookies</h2>
         <p>
@@ -26,7 +26,7 @@ export default function CookiesPage() {
         <h2>Aké cookies na dnabs.online používame</h2>
         <p>
           <strong>Nevyhnutné cookies</strong> — potrebné na základné fungovanie webu, napríklad
-          prihlásenie do administrácie (Clerk). Tieto cookies nemožno vypnúť, keďže bez nich by
+          prihlásenie do tvojho účtu (cookie dnabs_ucet, platí 60 dní) a do administrácie (Clerk). Tieto cookies nemožno vypnúť, keďže bez nich by
           web nefungoval, a podľa GDPR/ePrivacy si na ne nevyžadujeme súhlas.
         </p>
         <p>
@@ -50,6 +50,20 @@ export default function CookiesPage() {
           tvojho dopytu a prípadnej realizácie objednanej služby. Tieto údaje neposkytujeme
           tretím stranám okrem nástrojov nevyhnutných na prevádzku webu (napr. e-mailová
           notifikácia, databáza dopytov).
+        </p>
+
+        <h2>Účet, návrhy webov a objednávky</h2>
+        <p>
+          Keď si v staviteľovi vytvoríš web, uložíme jeho návrh vrátane textov, loga a fotiek, ktoré
+          doň vložíš, aby si sa k nemu vedel vrátiť a aby sme ho vedeli dokončiť. Návrh si otvorí každý,
+          kto má jeho odkaz, vo vyhľadávačoch sa neukazuje. V prehliadači si pamätáme, ktoré návrhy a
+          ktorá nedokončená objednávka sú tvoje. Pri účte ukladáme tvoj e-mail a čas prihlásenia, heslo
+          nepoužívame. O vymazanie účtu alebo návrhu nám stačí napísať.
+        </p>
+        <p>
+          Text, z ktorého web skladáme, môže spracovať umelá inteligencia spoločnosti Anthropic (USA).
+          Fotky jej neposielame. Do textu preto nepíš citlivé údaje. Platby spracúva Stripe, údaje o
+          karte nevidíme.
         </p>
 
         <h2>Kontakt</h2>

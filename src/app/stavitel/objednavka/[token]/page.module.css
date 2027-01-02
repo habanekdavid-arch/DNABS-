@@ -23,6 +23,9 @@
 .ceny dt{color:rgba(255,255,255,.76);}.ceny dd{margin:0;font-family:var(--manrope);font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;}
 .pata{margin-top:26px;font-size:15.5px;color:rgba(14,14,17,.7);}.pata a{color:inherit;}
 @media(max-width:860px){.kroky{grid-template-columns:1fr 1fr;gap:12px;}}
-@media(max-width:560px){.obal main{padding-top:150px;}.kroky{grid-template-columns:1fr;}.akcie form,.hlavne,.vedlajsie{width:100%;}.hlavne{justify-content:space-between;}.ceny div{padding:14px 0;}}
+@media(max-width:560px){.obal main{padding-top:150px;}.kroky{gap:8px;margin:30px 0 26px;}.kroky li{padding:14px;}.kroky b{font-size:17px;}.akcie form,.hlavne,.vedlajsie{width:100%;}.hlavne{justify-content:space-between;}.ceny div{padding:14px 0;}}
 .poznamka{margin-top:18px;font-size:14.5px;color:rgba(255,255,255,.72);}
 .ceny dd{text-align:right;}.ceny dd small{display:block;text-align:right;font:400 14px var(--font-geist),system-ui,sans-serif;color:rgba(255,255,255,.72);}
+/* Objednaný web pri nedokončenej platbe. */
+.web{position:relative;height:clamp(240px,38vw,460px);margin:0 0 30px;border-radius:24px;overflow:hidden;box-shadow:0 30px 80px -40px rgba(14,14,17,.5),0 0 0 1px rgba(14,14,17,.1);}
+.web>div{grid-area:auto;position:absolute;inset:0;}

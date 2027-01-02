@@ -100,6 +100,17 @@ export async function objednavkaPodlaKluca(kluc: string): Promise<Objednavka | n
   if (DEV) return (await lokalne()).find((o) => o.kluc === kluc) ?? null;
   return uprav(((await getSql()`SELECT * FROM objednavky WHERE kluc = ${kluc}`) as Objednavka[])[0]);
 }
+/** Objednávky zákazníka. Volať len s e-mailom, ktorý si overil odkazom. */
+export async function objednavkyPodlaEmailu(email: string): Promise<Objednavka[]> {
+  const e = email.trim().toLowerCase();
+  if (DEV) return (await lokalne()).filter((o) => o.email.toLowerCase() === e).sort((a, b) => b.vytvorene.localeCompare(a.vytvorene));
+  return ((await getSql()`SELECT * FROM objednavky WHERE lower(email) = ${e} ORDER BY vytvorene DESC LIMIT 50`) as Objednavka[]).map((x) => uprav(x)!);
+}
+/** Je tento návrh už súčasťou objednávky? Vtedy sa pri ňom nič nepredáva. */
+export async function jeObjednany(navrhId: string): Promise<boolean> {
+  if (DEV) return (await lokalne()).some((o) => o.navrh_id === navrhId);
+  return ((await getSql()`SELECT 1 FROM objednavky WHERE navrh_id = ${navrhId} LIMIT 1`) as unknown[]).length > 0;
+}
 export async function vsetkyObjednavky(): Promise<Objednavka[]> {
   if (DEV) return (await lokalne()).sort((a, b) => b.vytvorene.localeCompare(a.vytvorene));
   return ((await getSql()`SELECT * FROM objednavky ORDER BY vytvorene DESC LIMIT 300`) as Objednavka[]).map((x) => uprav(x)!);

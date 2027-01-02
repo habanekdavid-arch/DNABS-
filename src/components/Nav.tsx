@@ -82,15 +82,16 @@ export default function Nav({ vlastnyKontakt = false }: { vlastnyKontakt?: boole
         </div>
         {/* Staviteľ nie je obyčajný odkaz — je to najrýchlejšia cesta
             k objednávke, tak je z neho tlačidlo viditeľné aj na mobile. */}
-        <Link href="/stavitel" className={styles.stavitel}>
+        <Link href="/stavitel" className={`${styles.stavitel} ${vlastnyKontakt ? styles.lenBezReklamy : ""}`}>
           <span className={styles.stavitelDlhy}>{t("nav_stavitel")}</span>
           <span className={styles.stavitelKratky}>{t("nav_stavitel_short")}</span>
         </Link>
-        <Link href="/o-nas" className={styles.link}>{t("nav_blog")}</Link>
-        <Link href="/o-nas" className={styles.link}>{t("nav_about")}</Link>
-        <Link href={kontakt} className={styles.link}>{t("nav_contact")}</Link>
+        <Link href="/o-nas" className={`${styles.link} ${styles.lenSiroke}`}>{t("nav_blog")}</Link>
+        <Link href="/o-nas" className={`${styles.link} ${styles.lenSiroke}`}>{t("nav_about")}</Link>
+        <Link href={kontakt} className={`${styles.link} ${styles.lenSiroke}`}>{t("nav_contact")}</Link>
+        <Link href="/ucet" className={`${styles.link} ${styles.ucet}`} aria-label={t("nav_ucet")}><span>{t("nav_ucet")}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden><circle cx="12" cy="8" r="3.6" /><path d="M5 20c.8-4 3.5-6 7-6s6.2 2 7 6" /></svg></Link>
         <PrepinacJazyka />
-        <Link href={kontakt} className={styles.cta} data-cursor="cta" data-fx>
+        <Link href={kontakt} className={`${styles.cta} ${vlastnyKontakt ? "" : styles.ctaSiroke}`} data-cursor="cta" data-fx>
           <span className={styles.ctaFull}>{t("nav_cta")}</span>
           <span className={styles.ctaShort}>{t("nav_cta_short")}</span>
         </Link>

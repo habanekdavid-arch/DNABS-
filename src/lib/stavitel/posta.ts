@@ -11,22 +11,33 @@ export const eura = (c: number) => `${(c / 100).toLocaleString("sk-SK", { minimu
 export const sumaText = (c: number) => `${eura(c)} s DPH (${eura(bezDph(c))} bez DPH)`;
 
 /** E-mail nikdy nesmie zhodiť objednávku ani platbu, preto len zapíše chybu. */
-export async function posli(to: string, subject: string, riadky: string[], replyTo = MY) {
+export async function posli(to: string, subject: string, riadky: string[], replyTo = MY): Promise<boolean> {
   const user = process.env.GMAIL_USER, pass = process.env.GMAIL_APP_PASSWORD;
-  if (!to) { console.info(`stavitel: e-mail neodoslaný (nemáme adresu): ${subject}`); return; }
-  if (!user || !pass) { console.info(`stavitel: e-mail neodoslaný (chýba Gmail): ${subject}`); return; }
+  if (!to) { console.info(`stavitel: e-mail neodoslaný (nemáme adresu): ${subject}`); return false; }
+  if (!user || !pass) { console.info(`stavitel: e-mail neodoslaný (chýba Gmail): ${subject}`); return false; }
   try {
     await nodemailer.createTransport({ service: "gmail", auth: { user, pass } }).sendMail({ from: `"DNABS" <${user}>`, to, replyTo, subject: subject.replace(/[\r\n]+/g, " "), text: riadky.join("\n") });
-  } catch (e) { console.error("stavitel: e-mail zlyhal:", subject, e); }
+    return true;
+  } catch (e) { console.error("stavitel: e-mail zlyhal:", subject, (e as { code?: string }).code ?? (e as Error).name); return false; }
 }
 export const PODPIS = ["", "DNABS", `${MY} · ${WEB}`];
 const stranka = (o: Objednavka) => `${WEB}/stavitel/objednavka/${o.token}`;
 const doplatok = (o: Objednavka) => o.cena - o.zaloha;
 /** Do koľkých dní posielame klientovi finálnu verziu webu. Sľubujeme to
  *  v e-maile po zaplatení zálohy, tak nech je to na jednom mieste. */
-const DNI_NA_WEB = 5;
+export const DNI_NA_WEB = 5;
 
 export const upozorni = (co: string, text: string) => posli(MY, `Staviteľ: ${co}`, [text, "", `${WEB}/admin/objednavky`]);
+
+/** Hneď po objednaní, aby sa človek vedel vrátiť a zaplatiť aj neskôr.
+ *  Zámerne bez údajov z formulára: adresu doň môže napísať ktokoľvek. */
+export const postaNovaObjednavka = (o: Objednavka) => posli(o.email, "Odkaz na tvoju objednávku webu", [
+  "Ahoj,", "",
+  "objednávku webu máme uloženú. Jej stav nájdeš tu:", stranka(o), "",
+  `Ak si ešte nezaplatil zálohu ${sumaText(o.zaloha)}, na tej istej stránke objednávku dokončíš. Kým ju nezaplatíš, k ničomu sa nezaväzuješ.`, "",
+  `Všetky svoje objednávky uvidíš aj po prihlásení: ${WEB}/ucet`,
+  ...PODPIS,
+]);
 
 export async function postaPoPlatbe(o: Objednavka, co: Co) {
   if (co === "zaloha") {

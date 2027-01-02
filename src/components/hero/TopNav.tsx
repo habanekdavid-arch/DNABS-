@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { NAV_LINKS, NAV_CTA, NAV_LOGO, NAV_STAVITEL } from "@/data/hlavicka";
 import { VSTUPNE_STRANKY } from "@/data/vstupneStranky";
@@ -17,6 +18,10 @@ function LogoPlaceholder() {
     </svg>
   );
 }
+
+const IkonaUctu = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden><circle cx="12" cy="8" r="3.6" /><path d="M5 20c.8-4 3.5-6 7-6s6.2 2 7 6" /></svg>
+);
 
 export default function TopNav() {
   const { lang, t } = useLanguage();
@@ -157,6 +162,7 @@ export default function TopNav() {
 
           {/* Prepínač jazyka v riadku navigácie — len na užších obrazovkách.
               Na širokých je samostatne v pravom hornom rohu (nižšie). */}
+          <Link href="/ucet" className={`${styles.ucet} ${styles.ucetVRade}`} aria-label={t("nav_ucet")} title={t("nav_ucet")}><IkonaUctu /></Link>
           <PrepinacJazyka className={styles.jazykVRade} />
 
           {/* Na telefóne je namiesto odkazov toto tlačidlo. */}
@@ -190,6 +196,7 @@ export default function TopNav() {
                 ))}
             </div>
           ))}
+          <Link href="/ucet" className={styles.panelLink}>{t("nav_ucet")}</Link>
           <a href={NAV_STAVITEL.href} className={styles.panelStavitel}>
             {NAV_STAVITEL.label[lang]}
           </a>
@@ -206,6 +213,7 @@ export default function TopNav() {
       {/* Na širokej obrazovke prepínač jazyka v pravom hornom rohu,
           mimo pilulky navigácie. */}
       <div className={styles.jazykRoh}>
+        <Link href="/ucet" className={styles.ucet} aria-label={t("nav_ucet")} title={t("nav_ucet")}><IkonaUctu /></Link>
         <PrepinacJazyka />
       </div>
     </header>

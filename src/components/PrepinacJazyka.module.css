@@ -78,3 +78,4 @@
 /* Na tmavom pozadí (podstránky so starou navigáciou). */
 .tmavy .tlacidlo{color:#fff;}
 .tmavy .tlacidlo:hover,.tmavy .tlacidlo[aria-expanded="true"]{background:rgba(255,255,255,.1);color:#fff;}
+@media (max-width:430px){.globus{display:none;}.tlacidlo{padding:13px 8px;}}

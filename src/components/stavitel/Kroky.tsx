@@ -3,12 +3,12 @@
 import { useMemo, useState } from "react";
 import { rady as radyKrokov } from "@/lib/stavitel/asistent";
 import { nastav } from "@/lib/stavitel/cesta";
-import { kontrast } from "@/lib/stavitel/farby";
 import { SCHEMA } from "@/lib/stavitel/schema";
-import { PALETY, PISMA, pismo } from "@/lib/stavitel/temy";
+import { PISMA, pismo } from "@/lib/stavitel/temy";
 import { MOTIVY, type Sekcia, type Stav, type Styl } from "@/lib/stavitel/typy";
 import Asistent from "./Asistent";
-import { Farba, Ik, Posuvnik, Riadok, VyberPisma, chybaEmailu, chybaTelefonu } from "./Prvky";
+import Farebnost from "./Farebnost";
+import { Ik, Posuvnik, Riadok, VyberPisma, chybaEmailu, chybaTelefonu } from "./Prvky";
 import { PanelHodiny, type Uprav } from "./Panely";
 import s from "./Stavitel.module.css";
 
@@ -232,25 +232,10 @@ const DVOJICE: [string, string, string][] = [
 function KrokVzhlad({ stav, uprav }: { stav: Stav; uprav: Uprav }) {
   const st = stav.styl;
   const zmen = (k: Partial<Styl>, kluc?: string) => uprav((x) => ({ ...x, styl: { ...x.styl, ...k } }), kluc);
-  const k = kontrast(st.text, st.pozadie);
   const ukazka = stav.firma.nazov.trim() || "Tvoja firma";
   return (<>
     <h3>Farby</h3>
-    <div className={s.kombinacie}>
-      {PALETY.slice(0, 6).map(([n, pozadie, text, akcent]) => (
-        <button key={n} type="button" aria-label={`Farby ${n}`} aria-pressed={pozadie === st.pozadie && text === st.text && akcent === st.akcent}
-          style={{ background: pozadie, color: text }} onClick={() => zmen({ pozadie, text, akcent, akcent2: akcent })}>
-          <span>{n}</span><i style={{ background: akcent }} />
-        </button>
-      ))}
-    </div>
-    <details className={s.skupina}>
-      <summary>Vlastná farba</summary>
-      <Farba nazov="Hlavná farba" hodnota={st.akcent} zmen={(h) => zmen({ akcent: h }, "akcent")} />
-      <Farba nazov="Pozadie" hodnota={st.pozadie} zmen={(h) => zmen({ pozadie: h }, "pozadie")} />
-      <Farba nazov="Text" hodnota={st.text} zmen={(h) => zmen({ text: h }, "text")} />
-      {k < 4.5 && <p className={s.zle} role="status">Text sa na tomto pozadí zle číta. Daj tmavší text alebo svetlejšie pozadie.</p>}
-    </details>
+    <Farebnost styl={st} zmen={zmen} />
 
     <h3>Písmo</h3>
     <div className={s.dvojice}>

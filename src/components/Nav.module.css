@@ -184,3 +184,16 @@
 
 /* Na telefóne by ďalší odkaz zalomil navigáciu do tretieho riadku. */
 @media (max-width:760px){ .lenSiroke{ display:none; } }
+.ucet svg{display:none;width:24px;height:24px;}
+/* Telefón: jeden riadok. Ostávajú služby, staviteľ, účet a jazyk, ostatné
+   odkazy sú v pätičke. Tlačidlo na formulár ostáva len na stránkach pre
+   reklamu, kde je formulár cieľom. */
+@media (max-width:760px){
+  .right{flex-wrap:nowrap;gap:8px;}
+  .ucet{display:grid;place-items:center;width:44px;height:44px;}.ucet span{display:none;}.ucet svg{display:block;}
+  .ctaSiroke{display:none;}
+  .nav{gap:8px;padding-inline:16px;}
+}
+@media (max-width:420px){.logoImg{height:42px;}.right{gap:5px;}.nav{gap:4px;}.ucet{width:40px;}}
+/* Stránky pre reklamu majú na telefóne tlačidlo na formulár namiesto staviteľa. */
+@media (max-width:760px){.lenBezReklamy{display:none;}}

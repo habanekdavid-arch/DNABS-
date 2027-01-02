@@ -250,3 +250,6 @@
   .kombinacie{grid-template-columns:repeat(2,1fr);}.bodky button span{display:none;}.bodky button{min-height:48px;}
 }
 @media (prefers-reduced-motion:reduce){.dialog[open]{animation:none;}}
+.vlastne{display:grid;gap:12px;margin-top:6px;padding:16px;border:1px solid rgba(14,14,17,.12);border-radius:18px;background:rgba(255,255,255,.6);}
+.vlastne>b{font-weight:500;}.vlastne .odkaz{justify-self:start;}
+.farba input:last-child{width:100%;min-height:44px;padding:8px 12px;border:1px solid rgba(14,14,17,.16);border-radius:12px;background:#fff;color:inherit;}

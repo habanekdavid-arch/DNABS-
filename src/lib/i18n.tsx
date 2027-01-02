@@ -15,6 +15,7 @@ const dict = {
   nav_stavitel: { sk: "Postav si web", en: "Build your site", cs: "Postav si web", hu: "Építs weboldalt", de: "Website bauen" },
   /** Skrátený nápis na tlačidle v navigácii na telefóne. */
   nav_stavitel_short: { sk: "Môj web", en: "My site", cs: "Můj web", hu: "Weboldalam", de: "Meine Website" },
+  nav_ucet: { sk: "Môj účet", en: "My account", cs: "Můj účet", hu: "Fiókom", de: "Mein Konto" },
   nav_about: { sk: "O nás", en: "About", cs: "O nás", hu: "Rólunk", de: "Über uns" },
   nav_contact: { sk: "Kontakt", en: "Contact", cs: "Kontakt", hu: "Kapcsolat", de: "Kontakt" },
   nav_cta: { sk: "Konzultácia zadarmo →", en: "Free consultation →", cs: "Konzultace zdarma →", hu: "Ingyenes konzultáció →", de: "Kostenlose Beratung →" },

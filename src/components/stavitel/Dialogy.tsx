@@ -6,6 +6,7 @@ import { zdrojDoFormulara } from "@/lib/zdroj";
 import { odbor } from "@/lib/stavitel/odbory";
 import { SCHEMA } from "@/lib/stavitel/schema";
 import { stiahni, type Rozrobene } from "@/lib/stavitel/lokalne";
+import { zapamatajNavrh, zapamatajObjednavku } from "@/lib/stavitel/moje";
 import { bezDph } from "@/data/stavitelCennik";
 import type { Cennik } from "@/lib/stavitel/platby";
 import type { Stav } from "@/lib/stavitel/typy";
@@ -29,7 +30,11 @@ async function posli(url: string, telo: unknown): Promise<Response> {
   if (!r.ok) throw new Error(((await r.json().catch(() => null)) as { error?: string } | null)?.error ?? "Niečo sa pokazilo. Skús to znova.");
   return r;
 }
-async function uloz(stav: Stav, o: Odkaz) { return (await (await posli("/api/stavitel/navrhy", { stav, ...o })).json()) as NonNullable<Odkaz>; }
+export async function uloz(stav: Stav, o: Odkaz) {
+  const n = (await (await posli("/api/stavitel/navrhy", { stav, ...o })).json()) as NonNullable<Odkaz>;
+  zapamatajNavrh(n);
+  return n;
+}
 const adresaNavrhu = (id: string) => `${window.location.origin}/navrh/${id}`;
 
 export function DialogZdielat({ stav, odkaz, naOdkaz, zavri }: { stav: Stav; odkaz: Odkaz; naOdkaz: (o: Odkaz) => void; zavri: () => void }) {
@@ -106,7 +111,9 @@ function ObjednavkaSoZalohou({ stav, odkaz, naOdkaz, zavri, cennik, chyb, naKont
         ico: naFirmu ? t("ico") : "", dic: naFirmu ? t("dic") : "", icDph: naFirmu ? t("icDph") : "",
       });
       trackLead({ formLocation: "stavitel", sluzba: "web", leadId: null, email: t("email"), phone: t("phone") });
-      window.location.assign(((await r.json()) as { url: string }).url);
+      const { url, token } = (await r.json()) as { url: string; token?: string };
+      if (token) zapamatajObjednavku(token);
+      window.location.assign(url);
     } catch (x) { setChyba((x as Error).message); setCaka(false); bezi.current = false; }
   };
   const kroky: [string, number, string][] = [
