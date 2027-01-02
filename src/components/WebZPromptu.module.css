@@ -1,10 +1,10 @@
 /* Veľké pole „web z pár viet“. Hlavný prvok hneď pod úvodom, preto je
    nadpis veľký a pole má jediné výrazné tlačidlo. */
-.sekcia{padding-top:clamp(36px,6vh,72px);padding-bottom:0;}
-.sekcia[data-samostatne]{padding-top:0;}
+.sekcia.sekcia{padding-top:clamp(36px,6vh,72px);padding-bottom:0;}
+.sekcia.sekcia[data-samostatne]{padding-top:0;}
 .hlava{display:grid;gap:14px;justify-items:center;text-align:center;margin-bottom:clamp(20px,2.4vw,30px);}
 .hlava p{margin:0;}
-.nadpis{margin:0;max-width:17ch;text-wrap:balance;}
+.nadpis.nadpis{margin:0;max-width:17ch;text-wrap:balance;}
 .sub{max-width:54ch;text-wrap:balance;font-size:clamp(17px,1.4vw,20px);line-height:1.5;color:var(--fig-ink-2);}
 
 .karta{position:relative;max-width:1080px;margin-inline:auto;padding:clamp(14px,1.8vw,24px);border-radius:clamp(24px,2.6vw,34px);background:rgba(255,255,255,.86);border:1px solid var(--fig-ram);box-shadow:0 34px 90px -44px rgba(86,51,135,.55);transition:border-color .2s ease,box-shadow .2s ease;}
