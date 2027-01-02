@@ -5,7 +5,7 @@
    Predtým to boli úzke riadky, v ktorých sa text aj ceny tlačili na
    jednu výšku a nedali sa čítať. */
 
-.sekcia { padding-block: clamp(44px, 5vw, 72px) clamp(40px, 5vw, 72px); }
+.sekcia.sekcia { padding-block: clamp(44px, 5vw, 72px) clamp(40px, 5vw, 72px); }
 .uvod { display: grid; justify-items: center; text-align: center; margin-bottom: clamp(22px, 2.6vw, 34px); }
 .uvod :global(.fig-title) { max-width: 20ch; text-wrap: balance; font-size: clamp(30px, 3.6vw, 56px); }
 .uvod :global(.fig-sub) { max-width: 56ch; margin-top: 14px; font-size: 17px; text-wrap: balance; }

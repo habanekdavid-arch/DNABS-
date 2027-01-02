@@ -148,7 +148,7 @@ button.textovy:hover{color:#563387;}
   .rychleDlazdice button:hover,.rychleTl:hover,.navrhTl:hover{transform:none;}
 }
 .rychlyHlava.naStred{justify-items:center;margin-inline:auto;text-align:center;}
-.alebo{margin-block:0;}
+.alebo.alebo{margin-block:0;}
 .naStred h2{text-wrap:balance;}.naStred p{text-wrap:balance;}
 .rychlyFormular{max-width:1080px;margin-inline:auto;}
 .rychlyFormular .rychleTl,.rychlyFormular .rychlaCena,.rychlyFormular>.textovy{justify-self:center;text-align:center;}
